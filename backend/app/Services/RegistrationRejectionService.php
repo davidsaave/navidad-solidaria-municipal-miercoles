@@ -102,8 +102,10 @@ class RegistrationRejectionService
         Role::query()->where(['guard_name' => 'web', 'name' => RoleNames::ADMINISTRATOR])->sharedLock()->firstOrFail();
         $actor = User::query()->with(['roles.permissions', 'permissions', 'activationApproval'])
             ->lock('FOR NO KEY UPDATE')->findOrFail($original->id);
+        // Misma regla que Gate::before: el Encargado recibe los permisos del portal por su rol.
+        $granted = $actor->operationalPermissions() ?? $actor->getAllPermissions()->where('guard_name', 'web')->pluck('name')->all();
         abort_unless($actor->canSignIn() && (int) $actor->session_generation === (int) $original->session_generation
-            && $actor->getAllPermissions()->where('guard_name', 'web')->contains('name', $permission), 403);
+            && in_array($permission, $granted, true), 403);
 
         return $actor;
     }

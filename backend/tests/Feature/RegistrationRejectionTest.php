@@ -151,6 +151,23 @@ class RegistrationRejectionTest extends TestCase
         $this->getJson('/api/portal/rejections')->assertForbidden();
     }
 
+    public function test_manager_role_can_request_rejection_without_direct_permissions(): void
+    {
+        $manager = User::factory()->create();
+        $manager->assignRole(RoleNames::MANAGER);
+        $this->assertFalse($manager->getAllPermissions()->contains('name', PermissionCatalog::REQUEST_REJECTION));
+        $registration = $this->registration(1, $manager);
+
+        $this->actingAs($manager);
+        $this->postJson('/api/portal/rejections/lookup', ['code' => $registration->code])->assertOk();
+        $this->submit($registration)->assertCreated()->assertJsonPath('data.status', 'pendiente');
+        $this->getJson('/api/portal/rejections')->assertOk()->assertJsonPath('data.0.code', $registration->code);
+
+        $manager->forceFill(['is_active' => false])->save();
+        $this->actingAs($manager->fresh());
+        $this->submit($this->registration(2, $manager))->assertUnauthorized();
+    }
+
     private function registration(int $sequence, ?User $owner = null, RegistrationStatus $status = RegistrationStatus::Registered): CampaignRegistration
     {
         $owner ??= $this->owner;
