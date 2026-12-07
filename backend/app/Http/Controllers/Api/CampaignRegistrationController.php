@@ -80,6 +80,26 @@ class CampaignRegistrationController extends Controller
             ->get(['id', 'toy_id', 'on_hand_quantity', 'reserved_quantity'])]);
     }
 
+    public function portalAvailableToys(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'delivery_point_id' => ['required', 'integer', 'min:1'],
+            'campaign_id' => ['required', 'integer', 'min:1'],
+            'organization_id' => ['nullable', 'integer', 'min:1'],
+        ]);
+        $point = DeliveryPoint::query()->where('is_active', true)
+            ->whereHas('sector', fn (Builder $query) => $query->where('is_active', true))
+            ->whereHas('schedules', fn (Builder $query) => $query->where('campaign_id', $data['campaign_id']))
+            ->findOrFail($data['delivery_point_id']);
+        $this->registrationOrganization($request->user(), [
+            'organization_id' => $data['organization_id'] ?? null,
+            'child' => ['sector_id' => $point->sector_id],
+        ], true);
+        Campaign::query()->where('status', 'open')->findOrFail($data['campaign_id']);
+
+        return $this->availableToys($request);
+    }
+
     public function store(
         Request $request,
         ChildRegistrationService $children,
@@ -119,8 +139,8 @@ class CampaignRegistrationController extends Controller
         ]);
         $actor = $request->user();
         $portal = $request->routeIs('portal.registration.store');
-        if (isset($data['toy_id'])) {
-            abort_unless(! $portal && $actor->can('inventory.manage'), 403);
+        if (isset($data['toy_id']) && ! $portal) {
+            abort_unless($actor->can('inventory.manage'), 403);
         }
 
         return DB::transaction(function () use ($actor, $data, $portal, $children, $guardians, $links, $registrations, $review, $inventory): JsonResponse {
@@ -203,7 +223,7 @@ class CampaignRegistrationController extends Controller
                     throw ValidationException::withMessages(['toy_id' => 'El juguete no es compatible o ya no tiene stock disponible en este punto.']);
                 }
 
-                $inventory->reserve($actor, $registration, $balance->toy, duringRegistration: true);
+                $inventory->reserve($actor, $registration, $balance->toy, duringRegistration: true, portal: $portal);
             }
 
             return response()->json(['data' => $portal ? $this->portalDetails($registration->load(['child', 'campaign', 'deliveryPoint.sector', 'deliveryPoint.schedules', 'latestRejectionRequest'])) : $this->serialize($this->baseQuery()->findOrFail($registration->id))], JsonResponse::HTTP_CREATED);

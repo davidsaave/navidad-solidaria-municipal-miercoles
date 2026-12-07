@@ -144,6 +144,7 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
             Route::post('/rejections', [RegistrationRejectionController::class, 'store'])->middleware('throttle:30,1');
         });
         Route::get('/registration-options', [CampaignRegistrationController::class, 'portalOptions'])->middleware('can:campaign_registrations.create');
+        Route::get('/registration-toys', [CampaignRegistrationController::class, 'portalAvailableToys'])->middleware('can:campaign_registrations.create');
         Route::post('/registrations', [CampaignRegistrationController::class, 'store'])->name('registration.store')->middleware(['can:campaign_registrations.create', 'throttle:30,1']);
         Route::post('/registration-search', [CampaignRegistrationController::class, 'portalSearch'])->middleware(['can:campaign_registrations.view', 'throttle:30,1']);
     });

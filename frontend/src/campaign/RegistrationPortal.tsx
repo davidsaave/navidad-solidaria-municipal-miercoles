@@ -99,6 +99,7 @@ function Choice({ label, value, change, options, disabled }: {
 }
 
 const steps = ['Datos del niño o niña', 'Datos del apoderado', 'Campaña y entrega', 'Revisar y confirmar']
+type PortalToy = { toy_id: number; available_quantity: number; toy: { name: string; sku: string } }
 
 export function PortalWizard() {
   const [step, setStep] = useState(0)
@@ -113,6 +114,9 @@ export function PortalWizard() {
   const [sector, setSector] = useState('')
   const [organization, setOrganization] = useState('')
   const [point, setPoint] = useState('')
+  const [toyChoice, setToyChoice] = useState<{ key: string; id: string }>()
+  const [toyOptions, setToyOptions] = useState<{ key: string; items: PortalToy[]; error?: string }>()
+  const [toyReload, setToyReload] = useState(0)
   const [options, setOptions] = useState<Options | null>(null)
   const [error, setError] = useState('')
   const [receipt, setReceipt] = useState<Result>()
@@ -154,6 +158,7 @@ export function PortalWizard() {
     try {
       const { data } = await api.post<{ data: Result }>('/api/portal/registrations', {
         campaign_id: Number(campaign), delivery_point_id: Number(point), organization_id: organization ? Number(organization) : undefined,
+        toy_id: selectedToy?.toy_id,
         child: { ...child, rut: child.rut || null, sex: sex || null, birth_date: birth, sector_id: Number(sector) },
         guardian, relationship, is_primary: primary, authorized_to_collect: authorized, ...review,
       })
@@ -162,6 +167,11 @@ export function PortalWizard() {
       setCandidates(isAxiosError(error) && error.response?.data?.code === 'DUPLICATE_REVIEW_REQUIRED' ? error.response.data.data : [])
       setResolution('')
       setError(responseMessage(error))
+      if (selectedToy && isAxiosError(error) && (error.response?.data?.errors?.toy_id || error.response?.data?.errors?.quantity)) {
+        setToyChoice(undefined)
+        setToyReload((value) => value + 1)
+        setStep(2)
+      }
     } finally {
       pending.current = false
       setBusy(false)
@@ -173,6 +183,25 @@ export function PortalWizard() {
   const availablePoints = options?.points.filter((item) => String(item.sector_id) === sector) ?? []
   const chosen = availablePoints.find((item) => String(item.id) === point && item.is_active && scheduleForCampaign(item, selectedCampaign))
   const pickup = chosen && { name: chosen.name, address: chosen.address, schedule: scheduleForCampaign(chosen, selectedCampaign) }
+  const age = agePreview?.group ? agePreview.age : undefined
+  const validOrganization = !options?.organization_required
+    || options.organizations.some((item) => String(item.id) === organization && String(item.sector_id) === sector)
+  const toyKey = chosen && validOrganization && age !== undefined ? [campaign, point, organization, age, toyReload].join('|') : ''
+  const currentToys = toyOptions?.key === toyKey ? toyOptions : undefined
+  const selectedToy = toyChoice?.key === toyKey
+    ? currentToys?.items.find((item) => String(item.toy_id) === toyChoice.id) : undefined
+
+  useEffect(() => {
+    if (!toyKey) return
+    const controller = new AbortController()
+    api.get<{ data: PortalToy[] }>('/api/portal/registration-toys', {
+      params: { campaign_id: campaign, delivery_point_id: point, organization_id: organization || undefined, age },
+      signal: controller.signal,
+    })
+      .then(({ data }) => { if (!controller.signal.aborted) setToyOptions({ key: toyKey, items: data.data }) })
+      .catch((error) => { if (!controller.signal.aborted) setToyOptions({ key: toyKey, items: [], error: responseMessage(error) }) })
+    return () => controller.abort()
+  }, [age, campaign, organization, point, toyKey])
 
   if (receipt) return <section>
     <h1 tabIndex={-1} ref={title}>Inscripción registrada correctamente.</h1>
@@ -215,9 +244,29 @@ export function PortalWizard() {
         <Choice label="Punto de entrega" value={point} change={setPoint} options={availablePoints.map((item) => ({ ...item, name: pointLabel(item, selectedCampaign), disabled: !item.is_active || !scheduleForCampaign(item, selectedCampaign) }))} disabled={!sector || !campaign} />
         {campaign && sector && <PointAvailability status="ready" points={availablePoints} campaign={selectedCampaign} />}
         {pickup && <PickupDetails pickup={pickup} />}
+        <div className="mb-3">
+          <label className="form-label" htmlFor="portal-registration-toy">Juguete para reservar</label>
+          <select className="form-select form-select-lg" id="portal-registration-toy" aria-describedby="portal-toy-status"
+            disabled={!currentToys?.items.length} value={selectedToy?.toy_id ?? ''}
+            onChange={(event) => setToyChoice({ key: toyKey, id: event.target.value })}>
+            <option value="">Continuar sin juguete</option>
+            {currentToys?.items.map((item) => <option key={item.toy_id} value={item.toy_id}>
+              {item.toy.name} · {item.toy.sku} · {item.available_quantity} disponibles
+            </option>)}
+          </select>
+          <div className="form-text" id="portal-toy-status" role="status">
+            {!toyKey && 'Completa los datos de campaña y entrega para consultar el stock.'}
+            {toyKey && !currentToys && 'Consultando stock del punto de entrega…'}
+            {currentToys?.error && <>{currentToys.error} <button className="btn btn-sm btn-link p-0" type="button" onClick={() => setToyReload((value) => value + 1)}>Reintentar</button></>}
+            {currentToys && !currentToys.error && (currentToys.items.length
+              ? 'Al confirmar la postulación, se reservará una unidad.'
+              : 'No hay juguetes compatibles con stock disponible en este punto.')}
+          </div>
+        </div>
       </> : !error && <p role="status">Cargando opciones…</p>)}
       {step === 3 && <>
         <dl>
+          {selectedToy && <><dt>Juguete para reservar</dt><dd>{selectedToy.toy.name}</dd></>}
           <dt>Niño o niña</dt><dd>{child.first_name} {child.last_name} {child.second_last_name} · {birth}{child.rut && ` · RUT ${child.rut}`}</dd>
           {agePreview && <><dt>Edad a la fecha de campaña</dt><dd>{agePreview.age} años · {agePreview.group ?? 'Fuera de rango'}</dd></>}
           <dt>Sexo</dt><dd>{sex === 'F' ? 'Femenino' : sex === 'M' ? 'Masculino' : 'Sin informar'}</dd>

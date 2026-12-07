@@ -108,9 +108,14 @@ class InventoryService
             ->lockForUpdate()->firstOrFail();
     }
 
-    public function reserve(User $actor, CampaignRegistration $registration, Toy $toy, int $quantity = 1, bool $duringRegistration = false): ToyAssignment
+    public function reserve(User $actor, CampaignRegistration $registration, Toy $toy, int $quantity = 1, bool $duringRegistration = false, bool $portal = false): ToyAssignment
     {
-        $this->authorize($actor);
+        if ($portal) {
+            abort_unless($duringRegistration && $quantity === 1 && $actor->can('campaign_registrations.create')
+                && (int) $registration->created_by === (int) $actor->id && $registration->validation_status === 'pending', 403);
+        } else {
+            $this->authorize($actor);
+        }
         if ($quantity < 1) {
             throw ValidationException::withMessages(['quantity' => 'La cantidad debe ser positiva.']);
         }
