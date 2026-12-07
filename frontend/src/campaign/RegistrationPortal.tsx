@@ -78,12 +78,20 @@ function Field({ label, value, change, required, type = 'text', max = 100 }: {
   </label>
 }
 
+function formatRut(value: string): string {
+  const compact = value.toUpperCase().replace(/[^0-9K]/g, '')
+  if (compact.length < 2) return compact
+
+  const body = compact.slice(0, -1).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  return body + '-' + compact.slice(-1)
+}
+
 function PersonFields({ person, change, guardian }: { person: Person; change: Dispatch<SetStateAction<Person>>; guardian?: boolean }) {
   return <>
     <Field label="Nombres" required value={person.first_name} change={(first_name) => change((current) => ({ ...current, first_name }))} />
     <Field label="Apellido paterno" required value={person.last_name} change={(last_name) => change((current) => ({ ...current, last_name }))} />
     <Field label="Apellido materno (opcional)" value={person.second_last_name} change={(second_last_name) => change((current) => ({ ...current, second_last_name }))} />
-    <Field label={guardian ? 'RUT' : 'RUT (opcional)'} required={guardian} max={20} value={person.rut} change={(rut) => change((current) => ({ ...current, rut }))} />
+    <Field label={guardian ? 'RUT' : 'RUT (opcional)'} required={guardian} max={20} value={person.rut} change={(rut) => change((current) => ({ ...current, rut: formatRut(rut) }))} />
   </>
 }
 
