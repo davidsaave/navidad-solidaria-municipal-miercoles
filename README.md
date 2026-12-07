@@ -1,78 +1,162 @@
 # Navidad Solidaria Municipal
 
-Sistema municipal para registrar niños de 1 a 10 años y coordinar la entrega de juguetes.
+Sistema web para organizar una campaña municipal de entrega de juguetes a niños y niñas de 1 a 10 años: inscripción de beneficiarios, validación municipal, inventario, asignación de juguetes, entrega con firma y comprobante, y reportes.
+
+Proyecto Integrado (TIHI43) · INACAP Sede Santiago Sur.
 
 ## Arquitectura
 
-- Frontend: React 19, TypeScript y Bootstrap 5.3.
-- Backend: Laravel 13, API REST JSON y Eloquent.
-- Base de datos: PostgreSQL. Supabase es el destino remoto previsto. Laravel es el único componente de la aplicación que accede a la base de datos.
-- Autenticación: Laravel Sanctum mediante cookies HttpOnly y sesiones stateful.
-- Autorización: Spatie Laravel Permission con el guard `web`.
+| Capa | Tecnología |
+| --- | --- |
+| Frontend (`frontend/`) | React 19, TypeScript, Vite y Bootstrap 5.3 |
+| Backend (`backend/`) | Laravel 13 (PHP 8.4), API REST con respuestas JSON y Eloquent |
+| Base de datos | PostgreSQL 17 (en producción, Supabase) |
+| Autenticación | Laravel Sanctum con sesión por cookie HttpOnly y protección CSRF |
+| Autorización | Spatie Laravel Permission: roles Administrador, Encargado y Entregador |
 
-La SPA usa Axios con cookies y CSRF. No usa tokens de autenticación en `localStorage` ni se conecta directamente a Supabase. No hace falta instalar MySQL local.
+El frontend solo se comunica con la API de Laravel. Nunca se conecta directamente a la base de datos.
 
 ## Carpetas
 
-- `frontend/`: aplicación React.
-- `backend/`: API y lógica Laravel.
-- `docs/`: arquitectura, instalación, pruebas y seguridad del módulo.
-- `AGENTS.md`: reglas permanentes para trabajar en el repositorio.
+| Ruta | Contenido |
+| --- | --- |
+| `backend/` | API Laravel: controladores, servicios, modelos, migraciones, seeders y pruebas PHPUnit |
+| `frontend/` | Aplicación React |
+| `deploy/` y `Dockerfile` | Imagen Apache para desplegar en un servidor o en Render |
+| `docs/` | Arquitectura, manuales y guías |
+| `scripts/` | Pruebas automatizadas, generación de evidencias y utilidades |
 
-## Instalación
+## Requisitos
 
-Sigue la [guía de instalación en Windows](docs/guia-instalacion.md) y selecciona el entorno correspondiente.
+- PHP 8.4 con las extensiones `pdo_pgsql`, `mbstring`, `openssl`, `gd`, `sodium`, `fileinfo` y `xml`.
+- Composer 2.
+- Node.js y npm. El proyecto se validó con Node.js 26.13.1 y npm 11.20.0.
+- PostgreSQL 17 (servidor local o remoto) con el cliente `psql`.
 
+Comprueba las versiones con `php -v`, `composer --version`, `node --version`, `npm --version` y `psql --version`.
 
-## Documentación de entrega
+## Instalación paso a paso
 
-- [Correcciones y validación de entregas E1.3.1](docs/correcciones-e1-3-1.md)
+Los comandos están escritos para PowerShell en Windows. En Linux o macOS usa `cp` en lugar de `Copy-Item`.
 
-- [Programación de entregas E1.3 y demostración desechable](docs/programacion-entregas-e1-3.md)
+### 1. Base de datos
 
-- [Manual de usuario](docs/manual-usuario.md) · [PDF](docs/manual-usuario.pdf)
-- [Manual técnico](docs/manual-tecnico.md) · [PDF](docs/manual-tecnico.pdf)
-- [Guía de instalación](docs/guia-instalacion.md) · [PDF](docs/guia-instalacion.pdf)
-- [Seguridad y mantenimiento](docs/manual-seguridad-mantenimiento.md)
-- [Informe y paquete local de entrega](docs/entrega-final-d6.md)
-- [Rediseño visual y capturas comparativas](docs/rediseno-visual.md)
-- [Creación y activación de usuarios](docs/correccion-creacion-usuarios-d6-2.md)
-## Presupuesto y entornos
+Elige **una** de las dos opciones. No combines ambas sobre la misma base.
 
-El desarrollo y las pruebas tienen un presupuesto permanente de **$0 CLP**. Las pruebas utilizan PostgreSQL local desechable. La demostración utiliza un clúster local persistente independiente. Supabase se mantiene en el plan Free para usos autorizados dentro de sus límites. La preparación del ensayo AWS queda suspendida. Una demostración con datos sintéticos y la autorización para producción institucional son entregas distintas. [Estrategia de costo cero](docs/estrategia-costo-cero-d4-8-2.md)
-
-## Estado del módulo
-
-Los módulos funcionales y los controles de activación y recuperación administrativa han pasado ensayos locales. El inventario validado es de 42 tablas y 29 migraciones en PostgreSQL local. La preparación y aplicación al destino institucional requieren autorización propia. [Validación integral](docs/validacion-integral-d4-7-3.md) · [Correcciones de seguridad](docs/correcciones-seguridad-d4-7-4.md)
-
-El mailer local está configurado con `log`; no se ha verificado entrega real de correos. No uses esa configuración para producción.
-
-## Demostración local
-
-Desde la raíz del proyecto en Windows, inicia la base persistente de demostración, Laravel, React y Chrome con este comando.
+**Opción A: script SQL de la entrega (incluye datos de prueba).** Usa el archivo `Base_de_datos.sql` de la carpeta `01_Sistema` de la entrega:
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\demo\Start.ps1
+createdb -U postgres navidad_solidaria
+psql -U postgres -d navidad_solidaria -v ON_ERROR_STOP=1 -f Base_de_datos.sql
 ```
 
-La aplicación abre en http://127.0.0.1:5175. Ejecuta `scripts/demo/Account.ps1` para consultar las cuentas sintéticas y `scripts/demo/Stop.ps1` para detener los servicios. La guía incluye la entrega segura de credenciales, el recorrido y el procedimiento separado de restablecimiento. [Demostración local D5](docs/demostracion-local-d5.md)
+El script crea las 48 tablas con sus llaves y restricciones, registra las migraciones como aplicadas y carga roles, permisos y datos ficticios (3 sectores, 3 puntos de entrega, 1 campaña abierta, 4 juguetes y 6 inscripciones).
 
-D5.5 está validado con 11 cuentas sintéticas. Inicia la demostración con el comando anterior y consulta las cuentas con `Account.ps1`. Los servicios quedaron detenidos al terminar la validación. [Informe D5.5](docs/actualizacion-demostracion-d5-5.md)
+**Opción B: migraciones de Laravel (base vacía).** Crea la base con `createdb` y, después de configurar el backend (paso 2), ejecuta:
 
+```powershell
+php artisan migrate
+php artisan db:seed --class=RolePermissionSeeder
+```
 
-Consulta el [informe de cierre D5.1](docs/validacion-final-demostracion-d5-1.md) para revisar la regresión PostgreSQL, el arranque y el restablecimiento desechable.
+### 2. Backend
 
+```powershell
+cd backend
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
 
-El [informe de cierre D5.2](docs/cierre-demostracion-d5-2.md) documenta la corrección de C2, la diferencia de PHPUnit y la prueba desechable del testigo monotónico.
+Edita `backend/.env` con los datos de tu base y de la aplicación:
 
-## Simplificación E1 en validación
+```dotenv
+APP_URL=http://localhost:5173
+FRONTEND_URL=http://localhost:5173
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_DATABASE=navidad_solidaria
+DB_USERNAME=postgres
+DB_PASSWORD=tu_contraseña
+DB_SSLMODE=disable
+```
 
-El código de E1 incorpora bodega central, altas de juguetes con tres campos, distribución auditada, solicitudes y entregas por punto. Las migraciones E1 están autorizadas para bases desechables. Consulta el estado de las pruebas y de la transición histórica en [Simplificación funcional E1](docs/simplificacion-funcional-e1.md).
+Usa `DB_SSLMODE=require` cuando la base sea remota, como en Supabase.
 
-## Demostración persistente E1.3.1
+Genera dos claves aleatorias distintas para `PERSONAL_DATA_HMAC_KEY` y `DELIVERY_AUTHORIZATION_HMAC_KEY`. Ejecuta este comando dos veces y copia cada resultado en su variable:
 
-Usa http://127.0.0.1:5175/login para las pruebas manuales persistentes. Start.ps1 y Stop.ps1 reutilizan el clúster local y su directorio de datos. Los registros existentes se conservan entre arranques. La demostración de 5189 es un entorno desechable independiente. [Actualización E2.1](docs/actualizacion-persistente-e2-1.md)
+```powershell
+php -r "echo base64_encode(random_bytes(32)), PHP_EOL;"
+```
 
-## Demostración local E1.1
+No compartas ni subas a Git el archivo `.env`.
 
-Antes de E2.1, la demostración de este equipo usaba el esquema E1.1. Los scripts Start.ps1, Account.ps1 y Stop.ps1 permiten iniciar, consultar las cuentas y detener los servicios. La validación funcional se ejecuta en copias desechables. [Informe de actualización](docs/actualizacion-demostracion-e1-1.md).
+### 3. Primera cuenta de Administrador (entorno local)
+
+```powershell
+php artisan tinker
+```
+
+Dentro de `tinker`, escribe estas líneas con el correo y la contraseña que quieras usar:
+
+```php
+$u = App\Models\User::create(['name' => 'Administrador', 'email' => 'admin@ejemplo.cl', 'password' => 'Cambia.Esta.Clave1']);
+$u->forceFill(['is_active' => true, 'activation_review_required' => false])->save();
+$u->assignRole('Administrador');
+exit
+```
+
+Las demás cuentas (Encargado y Entregador) se crean desde la pantalla **Usuarios** del Administrador.
+
+### 4. Frontend
+
+```powershell
+cd ..\frontend
+npm ci
+Copy-Item .env.example .env
+```
+
+`VITE_BACKEND_URL` indica dónde escucha Laravel (por defecto, `http://127.0.0.1:8000`). Deja `VITE_API_BASE_URL` vacío: Vite reenvía `/api` y `/sanctum` al backend.
+
+### 5. Ejecutar
+
+Abre dos terminales:
+
+```powershell
+# Terminal 1, en backend/
+php artisan serve --host=127.0.0.1 --port=8000
+
+# Terminal 2, en frontend/
+npm run dev
+```
+
+Abre http://localhost:5173 e inicia sesión con la cuenta de Administrador.
+
+Para producción, compila el frontend con `npm run build` y sirve Laravel por HTTPS. El `Dockerfile` y la carpeta `deploy/` contienen una configuración de Apache lista para usar.
+
+## Pruebas
+
+| Prueba | Comando |
+| --- | --- |
+| Backend (PHPUnit sobre una base PostgreSQL de pruebas) | `php vendor/bin/phpunit -c phpunit.pgsql.xml` en `backend/`, después de ajustar en ese archivo la base de pruebas |
+| Estilo del código PHP | `vendor/bin/pint --test` en `backend/` |
+| Tipos y análisis del frontend | `npx tsc -b` y `npm run lint` en `frontend/` |
+| Recorrido automático en Chrome | `scripts/test/Run-E2E.ps1` |
+
+Los scripts de `scripts/test/` usan un clúster PostgreSQL local desechable y nunca la base de producción.
+
+## Documentación
+
+- [Arquitectura](docs/arquitectura.md)
+- [Guía de instalación detallada](docs/guia-instalacion.md)
+- [Manual de usuario](docs/manual-usuario.md)
+- [Manual técnico](docs/manual-tecnico.md)
+- [Pruebas](docs/pruebas.md)
+- [Seguridad y mantenimiento](docs/manual-seguridad-mantenimiento.md)
+
+## Seguridad
+
+- Los RUT y los datos de contacto se guardan cifrados. Las búsquedas por RUT usan HMAC.
+- Cada endpoint de la API valida los datos de entrada y comprueba el rol del usuario.
+- Las firmas y fotografías de las entregas solo se descargan a través de Laravel, nunca con URL públicas.
+- Los archivos `.env` y las claves quedan fuera del repositorio. Solo se versionan las plantillas `.env.example`.
