@@ -1,0 +1,301 @@
+﻿[CmdletBinding()]
+param(
+    # Informe generado por Build-InformeFinal.ps1, que este script completa en su lugar.
+    [string]$Document,
+    # Datos de portada que no se versionan (nombres y RUT de los integrantes).
+    [string]$Portada
+)
+
+$ErrorActionPreference = 'Stop'
+$here = Split-Path -Parent $MyInvocation.MyCommand.Path
+$root = Split-Path -Parent (Split-Path -Parent $here)
+$delivery = Join-Path $root 'entrega-final\EntregaFinal_Saavedra_Castro_TIHI43'
+if (-not $Document) { $Document = Join-Path $delivery '02_Informe_Final\Informe_Final.docx' }
+if (-not $Portada) { $Portada = Join-Path $root 'entrega-final\portada.json' }
+$evidence = Join-Path $root 'docs\evaluacion-final\evidencias'
+$manual = Join-Path $evidence 'manual\capturas'
+$tests = Join-Path $evidence 'informe\pruebas'
+$cover = Get-Content -Raw -Encoding UTF8 $Portada | ConvertFrom-Json
+$data = Get-Content -Raw -Encoding UTF8 (Join-Path $here 'informe-entrega.json') | ConvertFrom-Json
+
+foreach ($figure in @($data.pruebas) + @($data.manual | ForEach-Object { $_.figuras })) {
+    $folder = if ($figure.captura -like 'P*') { $tests } else { $manual }
+    if (-not (Test-Path (Join-Path $folder $figure.captura))) { throw "Falta la captura $($figure.captura)." }
+}
+
+$preexisting = @(Get-Process WINWORD -ErrorAction SilentlyContinue | ForEach-Object Id)
+$word = New-Object -ComObject Word.Application
+$word.Visible = $false
+$word.DisplayAlerts = 0
+try {
+    $doc = $word.Documents.Open($Document, $false, $false, $false)
+    Write-Host 'Documento abierto.'
+    $contentWidth = $doc.PageSetup.PageWidth - $doc.PageSetup.LeftMargin - $doc.PageSetup.RightMargin
+    $maxHeight = 600
+
+    function Find-Paragraph([string]$Text, [int]$From = 0, [switch]$Exact) {
+        $range = $doc.Range($From, $doc.Content.End)
+        $find = $range.Find
+        $find.ClearFormatting()
+        $find.MatchCase = $true
+        $find.Wrap = 0
+        while ($find.Execute($Text)) {
+            $paragraph = $range.Paragraphs.Item(1)
+            if (-not $Exact -or $paragraph.Range.Text.Trim() -eq $Text) { return $paragraph }
+            $range.Collapse(0)
+        }
+        throw "No se encontró: $Text"
+    }
+    function Find-Heading([string]$Text) {
+        $range = $doc.Content
+        $find = $range.Find
+        $find.ClearFormatting()
+        $find.MatchCase = $true
+        $find.Wrap = 0
+        while ($find.Execute($Text)) {
+            $paragraph = $range.Paragraphs.Item(1)
+            if ($paragraph.Range.Text.Trim() -eq $Text -and $paragraph.Style.NameLocal -match '^(Título|Heading) [123]$') { return $paragraph }
+            $range.Collapse(0)
+        }
+        throw "No se encontró el título: $Text"
+    }
+    function Set-ParagraphText($Paragraph, [string]$Text) {
+        $range = $Paragraph.Range
+        [void]$range.MoveEnd(1, -1)
+        $range.Text = $Text
+    }
+
+    # Plantillas de formato tomadas del propio documento antes de modificarlo.
+    $bodyFormat = (Find-Paragraph 'Navidad Solidaria Municipal apoya').Format.Duplicate
+    $captionTemplate = Find-Paragraph 'Figura 13.' (Find-Heading '4.3 Códigos importantes del sistema').Range.Start
+    $captionFormat = $captionTemplate.Format.Duplicate
+    $imageFormat = $captionTemplate.Previous(1).Format.Duplicate
+    $tableCaptionFormat = (Find-Paragraph 'Tabla 1.' (Find-Heading '4.4 Pruebas de sistema').Range.Start).Format.Duplicate
+    $indexTemplate = Find-Paragraph '4.2 Script de base de datos^t'
+    $indexFormat = $indexTemplate.Format.Duplicate
+
+    # Inserción secuencial: cada bloque se agrega después del cursor y pasa a ser el nuevo cursor.
+    $script:cursor = $null
+    $script:reuse = $null
+    function Add-Block([string]$Text, [string]$Style = 'Normal', $Format = $bodyFormat) {
+        $afterTable = [bool]$script:reuse
+        if ($script:reuse) {
+            $paragraph = $script:reuse
+            $script:reuse = $null
+        } else {
+            $end = $script:cursor.Range.End
+            $script:cursor.Range.InsertParagraphAfter()
+            $paragraph = $doc.Range($end, $end).Paragraphs.Item(1)
+        }
+        $paragraph.Reset()
+        $paragraph.Style = $Style
+        if ($Format) { $paragraph.Format = $Format }
+        $paragraph.Range.Font.Reset()
+        if ($afterTable) { $paragraph.SpaceBefore = 10 }
+        Set-ParagraphText $paragraph $Text
+        $script:cursor = $paragraph
+        $paragraph
+    }
+    function Add-Figure([string]$File, [string]$Caption) {
+        $paragraph = Add-Block '' 'Normal' $imageFormat
+        $target = $paragraph.Range
+        [void]$target.MoveEnd(1, -1)
+        $picture = $doc.InlineShapes.AddPicture($File, $false, $true, $target)
+        $picture.LockAspectRatio = -1
+        if ($picture.Width -gt $contentWidth) { $picture.Width = $contentWidth }
+        if ($picture.Height -gt $maxHeight) { $picture.Height = $maxHeight }
+        $paragraph.KeepWithNext = -1
+        [void](Add-Block $Caption 'Descripción' $captionFormat)
+    }
+    function Add-Table([string[]]$Header, [object[]]$Rows, [double[]]$Widths) {
+        $placeholder = Add-Block '' 'Normal'
+        $after = Add-Block '' 'Normal'
+        $table = $doc.Tables.Add($placeholder.Range, $Rows.Count + 1, $Header.Count)
+        $table.Range.Style = 'TableText'
+        $table.Borders.Enable = $true
+        $table.AllowAutoFit = $false
+        for ($c = 1; $c -le $Header.Count; $c++) {
+            $table.Cell(1, $c).Range.Text = $Header[$c - 1]
+            if ($Widths) { $table.Columns.Item($c).PreferredWidthType = 3; $table.Columns.Item($c).PreferredWidth = $contentWidth * $Widths[$c - 1] }
+        }
+        $table.Rows.Item(1).Range.Font.Bold = $true
+        $table.Rows.Item(1).Shading.BackgroundPatternColor = 15132390
+        $table.Rows.Item(1).HeadingFormat = -1
+        for ($r = 0; $r -lt $Rows.Count; $r++) {
+            for ($c = 0; $c -lt $Header.Count; $c++) { $table.Cell($r + 2, $c + 1).Range.Text = [string]$Rows[$r][$c] }
+        }
+        $script:cursor = $after
+        $script:reuse = $after
+    }
+    function Clear-Section($Heading, $NextHeading) {
+        $doc.Range($Heading.Range.End, $NextHeading.Range.Start).Delete() | Out-Null
+    }
+
+    # 1. Portada
+    $bodyStart = (Find-Heading '3. Introducción').Range.Start
+    Set-ParagraphText (Find-Paragraph 'Proyecto Integrado TIHI43' 0) 'Proyecto Integrado (TIHI43)'
+    Set-ParagraphText (Find-Paragraph 'Docente Helton Smith Bustos Sáez' 0) 'Docente: Helton Smith Bustos Sáez'
+    Set-ParagraphText (Find-Paragraph 'Sección D-IEI-N4-P2-C1' 0) 'Sección: D-IEI-N4-P2-C1'
+    Set-ParagraphText (Find-Paragraph 'Fecha de entrega:' 0) ('Fecha de entrega: ' + $cover.fecha)
+    $members = Find-Paragraph 'Integrantes:' 0
+    Set-ParagraphText $members ('Integrantes:' + (($cover.integrantes | ForEach-Object { [char]11 + $_.nombre + ' · RUT ' + $_.rut }) -join ''))
+
+    # Diseño de la portada: logo arriba, datos centrados y título destacado.
+    $coverHeading = $doc.Paragraphs.Item(1)
+    $logo = $doc.InlineShapes.Item(1).Range.Paragraphs.Item(1)
+    if ($logo.Range.Start -gt $coverHeading.Next(1).Range.Start) {
+        $at = $doc.Range($coverHeading.Next(1).Range.Start, $coverHeading.Next(1).Range.Start)
+        $at.FormattedText = $logo.Range.FormattedText
+        $doc.InlineShapes.Item(2).Range.Paragraphs.Item(1).Range.Delete() | Out-Null
+    }
+    $doc.InlineShapes.Item(1).LockAspectRatio = -1
+    $doc.InlineShapes.Item(1).Width = 200
+    $coverEnd = (Find-Heading '2. Índice').Range.Start
+    foreach ($paragraph in $doc.Range($coverHeading.Next(1).Range.Start, $coverEnd).Paragraphs) {
+        $text = $paragraph.Range.Text.Trim()
+        $paragraph.Alignment = 1
+        $paragraph.Range.Font.Size = 13
+        $paragraph.SpaceAfter = 8
+        switch -Regex ($text) {
+            '^Navidad Solidaria Municipal$' { $paragraph.Range.Font.Size = 28; $paragraph.Range.Font.Bold = $true; $paragraph.SpaceBefore = 70; $paragraph.SpaceAfter = 4 }
+            '^Proyecto Integrado' { $paragraph.Range.Font.Size = 16; $paragraph.SpaceAfter = 70 }
+            '^INACAP' { $paragraph.SpaceBefore = 6 }
+            '^Integrantes:' { $paragraph.SpaceBefore = 24; $paragraph.SpaceAfter = 24 }
+        }
+    }
+    Write-Host 'Portada actualizada.'
+
+    # 2. Títulos con el nombre exacto de la pauta
+    Set-ParagraphText (Find-Heading '4.1 Modelo de datos') '4.1 Modelo de datos (relacional o físico)'
+    Set-ParagraphText (Find-Heading '4.4 Pruebas de sistema') '4.4 Pruebas de sistema (mínimo 4 pruebas)'
+
+    # 3. Introducción: citas de las tecnologías empleadas
+    $intro = Find-Paragraph 'La interfaz usa React, TypeScript y Bootstrap.'
+    Set-ParagraphText $intro $data.introduccion
+
+    # 4. Script de base de datos
+    $sql = Find-Heading '4.2 Script de base de datos'
+    Clear-Section $sql (Find-Heading '4.3 Códigos importantes del sistema')
+    $script:cursor = $sql
+    foreach ($text in $data.script.parrafos) { [void](Add-Block $text) }
+    Add-Figure (Join-Path $evidence 'informe\42-script-bd-psql.png') $data.script.figura
+    Write-Host 'Sección 4.2 actualizada.'
+
+    # 5. Pruebas de sistema
+    $testsHeading = Find-Heading '4.4 Pruebas de sistema (mínimo 4 pruebas)'
+    Clear-Section $testsHeading (Find-Heading '4.5 Manual de usuario')
+    $script:cursor = $testsHeading
+    foreach ($text in $data.pruebas_intro) { [void](Add-Block $text) }
+    [void](Add-Block 'Tabla 1. Pruebas de sistema ejecutadas' 'Descripción' $tableCaptionFormat)
+    $rows = @($data.pruebas | ForEach-Object { , @($_.id, $_.herramienta, $_.caso, $_.entrada, $_.esperado, $_.obtenido, $_.evidencia) })
+    Add-Table @('N°', 'Herramienta', 'Caso', 'Entrada', 'Resultado esperado', 'Resultado obtenido', 'Evidencia') $rows @(0.06, 0.13, 0.15, 0.18, 0.18, 0.18, 0.12)
+    foreach ($test in $data.pruebas) {
+        [void](Add-Block ($test.id + '. ' + $test.titulo) 'Título 3' $null)
+        [void](Add-Block $test.detalle)
+        Add-Figure (Join-Path $tests $test.captura) $test.figura
+    }
+    [void](Add-Block $data.rendimiento.titulo 'Título 3' $null)
+    foreach ($text in $data.rendimiento.parrafos) { [void](Add-Block $text) }
+    [void](Add-Block 'Tabla 2. Tiempo por pantalla con PostgreSQL en Supabase' 'Descripción' $tableCaptionFormat)
+    Add-Table @('Pantalla o acción', 'Antes', 'Después') @($data.rendimiento.filas | ForEach-Object { , @($_[0], $_[1], $_[2]) }) @(0.5, 0.25, 0.25)
+    [void](Add-Block $data.rendimiento.cierre)
+    Write-Host 'Sección 4.4 actualizada.'
+
+    # 6. Manual de usuario
+    $manualHeading = Find-Heading '4.5 Manual de usuario'
+    Clear-Section $manualHeading (Find-Heading '5. Conclusión')
+    $script:cursor = $manualHeading
+    foreach ($text in $data.manual_intro) { [void](Add-Block $text) }
+    foreach ($part in $data.manual) {
+        [void](Add-Block $part.titulo 'Título 3' $null)
+        for ($i = 0; $i -lt $part.pasos.Count; $i++) {
+            [void](Add-Block $part.pasos[$i])
+            foreach ($figure in $part.figuras | Where-Object { $_.paso -eq $i + 1 }) { Add-Figure (Join-Path $manual $figure.captura) $figure.figura }
+        }
+    }
+    Write-Host 'Sección 4.5 actualizada.'
+
+    # 7. Conclusión y bibliografía
+    $conclusion = Find-Heading '5. Conclusión'
+    $script:cursor = (Find-Paragraph 'En el cierre se identificó y corrigió')
+    [void](Add-Block $data.conclusion)
+    $bibliography = Find-Heading '6. Bibliografía'
+    $doc.Range($bibliography.Range.End, $doc.Content.End).Delete() | Out-Null
+    $script:cursor = $bibliography
+    $trailing = $bibliography.Next(1)
+    if ($trailing -and $trailing.Range.Text.Trim() -eq '') { $script:reuse = $trailing }
+    foreach ($entry in $data.bibliografia) {
+        $paragraph = Add-Block ($entry.autor + ' (' + $entry.fecha + '). ' + $entry.titulo + '. ' + $(if ($entry.sitio) { $entry.sitio + '. ' } else { '' }) + $entry.url)
+        $paragraph.LeftIndent = 36
+        $paragraph.FirstLineIndent = -36
+        $paragraph.Alignment = 0
+        $title = $paragraph.Range.Duplicate
+        $title.SetRange($paragraph.Range.Start + $entry.autor.Length + $entry.fecha.Length + 5, $paragraph.Range.Start + $entry.autor.Length + $entry.fecha.Length + 5 + $entry.titulo.Length)
+        $title.Font.Italic = $true
+    }
+    foreach ($pair in $data.reemplazos) {
+        $range = $doc.Content
+        $find = $range.Find
+        $find.ClearFormatting()
+        $find.Replacement.ClearFormatting()
+        [void]$find.Execute($pair[0], $true, $false, $false, $false, $false, $true, 0, $false, $pair[1], 2)
+    }
+    Write-Host 'Bibliografía actualizada.'
+
+    # 8. Índices: contenido, tablas y figuras con su página
+    $indexHeading = Find-Heading '2. Índice'
+    $doc.Range($indexHeading.Range.End, (Find-Heading '3. Introducción').Range.Start).Delete() | Out-Null
+    $bodyStart = (Find-Heading '3. Introducción').Range.Start
+    $headings = @()
+    $captions = @()
+    foreach ($paragraph in $doc.Range(0, $doc.Content.End).Paragraphs) {
+        $text = $paragraph.Range.Text.Trim()
+        $style = $paragraph.Style.NameLocal
+        if ($text -eq '1. Portada' -or $style -match '^(Título|Heading) [12]$') { $headings += $text }
+        elseif ($style -eq 'Descripción' -and $text -match '^Tabla \d+\.') { $captions += [pscustomobject]@{ Kind = 'Tabla'; Text = $text } }
+        elseif ($style -eq 'Descripción' -and $text -match '^Figura \d+\.') { $captions += [pscustomobject]@{ Kind = 'Figura'; Text = $text } }
+    }
+    $script:cursor = $indexHeading
+    $entries = @()
+    [void](Add-Block 'Contenido' 'Título 3' $null)
+    foreach ($text in $headings) { $entries += Add-Block ($text + "`t0") 'Normal' $indexFormat }
+    [void](Add-Block 'Índice de tablas' 'Título 3' $null)
+    foreach ($caption in $captions | Where-Object Kind -eq 'Tabla') { $entries += Add-Block ($caption.Text + "`t0") 'Normal' $indexFormat }
+    $figuresTitle = Add-Block 'Índice de figuras' 'Título 3' $null
+    $figuresTitle.Format.PageBreakBefore = -1
+    foreach ($caption in $captions | Where-Object Kind -eq 'Figura') { $entries += Add-Block ($caption.Text + "`t0") 'Normal' $indexFormat }
+    $closing = Add-Block '' 'Normal'
+    $closing.Range.Delete() | Out-Null
+
+    $doc.Repaginate()
+    $bodyStart = (Find-Heading '3. Introducción').Range.Start
+    $pages = @{}
+    foreach ($paragraph in $doc.Range($bodyStart, $doc.Content.End).Paragraphs) {
+        $text = $paragraph.Range.Text.Trim()
+        if ($text -and -not $pages.ContainsKey($text) -and ($paragraph.Style.NameLocal -match '^(Título|Heading) [12]$' -or $paragraph.Style.NameLocal -eq 'Descripción')) {
+            $pages[$text] = $paragraph.Range.Information(3)
+        }
+    }
+    $pages['1. Portada'] = 1
+    $pages['2. Índice'] = $indexHeading.Range.Information(3)
+    $missing = @()
+    foreach ($entry in $entries) {
+        $label = $entry.Range.Text.TrimEnd("`r", "`n") -replace "`t0$", ''
+        if ($pages.ContainsKey($label)) { Set-ParagraphText $entry ($label + "`t" + $pages[$label]) } else { $missing += $label }
+    }
+    if ($missing.Count) { throw 'Entradas de índice sin destino: ' + ($missing -join ' | ') }
+    $doc.Repaginate()
+    Write-Host "Índice: $($headings.Count) títulos, $(@($captions | Where-Object Kind -eq 'Tabla').Count) tablas, $(@($captions | Where-Object Kind -eq 'Figura').Count) figuras."
+
+    $doc.Save()
+    Write-Host "Páginas: $($doc.ComputeStatistics(2)) · Imágenes: $($doc.InlineShapes.Count) · Tablas: $($doc.Tables.Count)"
+    $doc.Close(0)
+    Write-Host 'Documento cerrado.'
+} catch {
+    Write-Host ("Error en la línea {0}: {1}" -f $_.InvocationInfo.ScriptLineNumber, $_.Exception.Message)
+    throw
+} finally {
+    [void][Runtime.InteropServices.Marshal]::ReleaseComObject($word)
+    $word = $null
+    Get-Process WINWORD -ErrorAction SilentlyContinue | Where-Object { $preexisting -notcontains $_.Id } | Stop-Process -Force
+}

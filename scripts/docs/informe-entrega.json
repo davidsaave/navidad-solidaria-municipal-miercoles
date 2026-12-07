@@ -1,0 +1,547 @@
+{
+  "introduccion": "La interfaz usa React con TypeScript, se compila con Vite y aplica estilos de Bootstrap (Bootstrap Team, s. f.; Meta Platforms, s. f.; Microsoft, s. f.; Vite, s. f.). Laravel recibe las solicitudes mediante una API REST, aplica las reglas de negocio y usa Eloquent y el constructor de consultas para acceder a PostgreSQL (Laravel, s. f.-a; PHP Group, s. f.). La sesión se protege con Laravel Sanctum y los roles y permisos se administran con Laravel Permission (Laravel, s. f.-b; Spatie, s. f.). La interfaz intercambia JSON con Laravel. Los ensayos de este informe emplean instancias locales y datos sintéticos.",
+  "script": {
+    "parrafos": [
+      "El archivo Base_de_datos.sql, incluido en la carpeta 01_Sistema de la entrega, contiene el DDL y el DML del sistema en un solo script para PostgreSQL 17. El DDL se obtuvo con pg_dump a partir de las migraciones de Laravel y crea 48 tablas con 48 claves primarias, 88 claves foráneas y 63 restricciones CHECK, además de sus secuencias e índices. El esquema emplea identificadores bigint, fechas para vigencias, tipos timestamp para el registro de eventos y restricciones CHECK para los dominios admitidos.",
+      "El DML carga primero los datos base del sistema: el registro de migraciones aplicadas, 4 roles, 31 permisos y su asignación. Luego agrega datos de prueba ficticios: 3 sectores, 3 organizaciones, 3 puntos de entrega con su fecha y horario, 1 campaña abierta, 4 categorías y 4 juguetes, 11 saldos de inventario, 6 niños sin RUT y 6 inscripciones con distintos estados de validación. Los INSERT se ordenan desde las entidades referenciadas hasta las inscripciones, y el contador de códigos queda sincronizado con la última inscripción cargada.",
+      "La Figura 12 muestra la ejecución del script con psql en una base vacía del servidor PostgreSQL 17 local. La carga terminó con código de salida 0. Los recuentos posteriores confirmaron las 48 tablas, las 88 claves foráneas y las filas de cada tabla de prueba. Al final se comprobó la integridad: PostgreSQL rechazó un punto de entrega asociado a un sector inexistente (clave foránea) y una campaña con un año fuera del rango admitido (CHECK)."
+    ],
+    "figura": "Figura 12. Ejecución de Base_de_datos.sql con psql en PostgreSQL 17"
+  },
+  "pruebas_intro": [
+    "Se ejecutaron ocho pruebas de sistema el 7 de diciembre de 2026 sobre la versión final del código. Las pruebas P1 a P7 usan PHPUnit 12.5 (Bergmann, s. f.) y se ejecutan con el script Run-DisposableTests.ps1 sobre un clúster PostgreSQL 17 local y desechable, con datos sintéticos. La prueba P8 recorre la aplicación en Chrome mediante el protocolo de depuración del navegador (Google, s. f.), sobre una base desechable distinta. Ninguna prueba se conectó a la base de Supabase.",
+    "La Tabla 1 resume, para cada prueba, la herramienta, el caso, la entrada, el resultado esperado y el resultado obtenido. Después se detalla cada prueba con la captura de su ejecución en consola."
+  ],
+  "pruebas": [
+    {
+      "id": "P1",
+      "titulo": "Autenticación y cuentas desactivadas",
+      "captura": "P1.png",
+      "herramienta": "PHPUnit 12.5",
+      "caso": "Acceso de cuentas activas y desactivadas",
+      "entrada": "Credenciales válidas de una cuenta desactivada; desactivación y reactivación por un Administrador",
+      "esperado": "Se rechaza el inicio de sesión de la cuenta desactivada y se restablece al reactivarla",
+      "obtenido": "3 pruebas aprobadas, 47 aserciones",
+      "evidencia": "Figura 28",
+      "detalle": "Herramienta: PHPUnit. Caso: una cuenta desactivada no debe poder iniciar sesión ni usar una sesión abierta. Entrada: credenciales correctas de una cuenta desactivada y la secuencia desactivar y reactivar desde la cuenta de un Administrador. Resultado esperado: la API rechaza el acceso mientras la cuenta está desactivada y lo restablece al reactivarla. Resultado obtenido: 3 pruebas aprobadas con 47 aserciones.",
+      "figura": "Figura 28. P1 · Pruebas de autenticación y cuentas desactivadas"
+    },
+    {
+      "id": "P2",
+      "titulo": "Autorización por rol",
+      "captura": "P2.png",
+      "herramienta": "PHPUnit 12.5",
+      "caso": "Acceso a recursos según el rol",
+      "entrada": "Solicitudes de un visitante, un Entregador y otros perfiles a inventario y usuarios",
+      "esperado": "Respuesta 401 o 403 y ningún cambio de roles fuera de lo permitido",
+      "obtenido": "4 pruebas aprobadas, 40 aserciones",
+      "evidencia": "Figura 29",
+      "detalle": "Herramienta: PHPUnit. Caso: cada endpoint solo responde al rol autorizado. Entrada: solicitudes a inventario y a la administración de usuarios hechas por un visitante sin sesión, por un Entregador y por perfiles sin permiso de gestión, además de intentos de asignarse roles a sí mismo o de escalar privilegios. Resultado esperado: respuestas 401 o 403 y ningún cambio en roles ni inventario. Resultado obtenido: 4 pruebas aprobadas, 40 aserciones.",
+      "figura": "Figura 29. P2 · Pruebas de autorización por rol"
+    },
+    {
+      "id": "P3",
+      "titulo": "Validación de RUT, edad y apoderado",
+      "captura": "P3.png",
+      "herramienta": "PHPUnit 12.5",
+      "caso": "Validación de datos de inscripción",
+      "entrada": "RUT con dígito verificador incorrecto, edad fuera de 1 a 10 años e inscripción sin apoderado",
+      "esperado": "Respuesta 422 sin registros parciales; RUT válido guardado cifrado",
+      "obtenido": "3 pruebas aprobadas, 21 aserciones",
+      "evidencia": "Figura 30",
+      "detalle": "Herramienta: PHPUnit. Caso: el backend valida los datos de la inscripción aunque el frontend también lo haga. Entrada: RUT con dígito verificador incorrecto, fecha de nacimiento fuera del rango de 1 a 10 años e inscripción sin apoderado; luego RUT válidos de niño y apoderado. Resultado esperado: respuesta 422 sin registros parciales para los datos inválidos, y RUT válidos guardados cifrados y buscables por HMAC. Resultado obtenido: 3 pruebas aprobadas, 21 aserciones.",
+      "figura": "Figura 30. P3 · Pruebas de validación de RUT, edad y apoderado"
+    },
+    {
+      "id": "P4",
+      "titulo": "Asignación y entrega con RUT, firma y QR",
+      "captura": "P4.png",
+      "herramienta": "PHPUnit 12.5",
+      "caso": "Reglas de asignación y entrega",
+      "entrada": "Asignaciones con edad, punto o stock inválidos; entrega con RUT distinto o sin firma; retiro por QR",
+      "esperado": "Rechazo de los casos inválidos; una sola entrega con firma; QR y búsqueda manual con el mismo flujo",
+      "obtenido": "3 pruebas aprobadas, 162 aserciones",
+      "evidencia": "Figura 31",
+      "detalle": "Herramienta: PHPUnit. Caso: la asignación y la entrega respetan las reglas de negocio. Entrada: asignaciones con juguete fuera de la edad, punto distinto, duplicado o sin stock; entregas con RUT del receptor distinto o sin firma, y un retiro iniciado con el código QR de la constancia. Resultado esperado: rechazo de los casos inválidos, una sola entrega por inscripción con firma registrada, y el mismo resultado al buscar por QR o por código. Resultado obtenido: 3 pruebas aprobadas, 162 aserciones.",
+      "figura": "Figura 31. P4 · Pruebas de asignación y entrega"
+    },
+    {
+      "id": "P5",
+      "titulo": "Concurrencia en PostgreSQL",
+      "captura": "P5.png",
+      "herramienta": "PHPUnit 12.5 y procesos PHP paralelos",
+      "caso": "Operaciones simultáneas sobre el mismo registro",
+      "entrada": "Dos procesos que inscriben al mismo niño, asignan la misma inscripción o entregan por QR y manualmente a la vez",
+      "esperado": "Una sola inscripción, una sola reserva y una sola entrega",
+      "obtenido": "3 pruebas aprobadas, 55 aserciones",
+      "evidencia": "Figura 32",
+      "detalle": "Herramienta: PHPUnit con procesos PHP paralelos contra PostgreSQL. Caso: dos operadores actúan sobre el mismo registro al mismo tiempo. Entrada: dos inscripciones simultáneas del mismo niño, dos asignaciones simultáneas de la misma inscripción con stock disponible, y una entrega por QR y otra manual en paralelo. Resultado esperado: las transacciones y bloqueos dejan una sola inscripción, una sola reserva y una sola entrega. Resultado obtenido: 3 pruebas aprobadas, 55 aserciones.",
+      "figura": "Figura 32. P5 · Pruebas de concurrencia en PostgreSQL"
+    },
+    {
+      "id": "P6",
+      "titulo": "Solicitudes de rechazo del Encargado",
+      "captura": "P6.png",
+      "herramienta": "PHPUnit 12.5",
+      "caso": "Solicitud y resolución de rechazos",
+      "entrada": "Solicitud de un Encargado con su rol, solicitud repetida y resolución por un Administrador",
+      "esperado": "Solicitud creada (201), duplicado rechazado (409) y decisión registrada sin modificar la inscripción",
+      "obtenido": "3 pruebas aprobadas, 55 aserciones",
+      "evidencia": "Figura 33",
+      "detalle": "Herramienta: PHPUnit. Caso: el Encargado solicita el rechazo de una postulación propia y un Administrador lo resuelve. Entrada: solicitud de un Encargado con el rol asignado, una segunda solicitud para la misma postulación, una solicitud posterior a la asignación del juguete y la resolución por otro Administrador. Resultado esperado: solicitud creada, duplicados y casos no elegibles rechazados, y decisión registrada sin modificar la inscripción ni el inventario. Resultado obtenido: 3 pruebas aprobadas, 55 aserciones. Esta prueba incluye la regresión de un error detectado al preparar el manual: el Encargado recibía un error 403 al enviar la solicitud, porque el servicio verificaba el permiso solo en la base de datos y no según su rol. Se corrigió la verificación y se agregó la prueba.",
+      "figura": "Figura 33. P6 · Pruebas de solicitudes de rechazo"
+    },
+    {
+      "id": "P7",
+      "titulo": "Batería completa del backend",
+      "captura": "P7.png",
+      "herramienta": "PHPUnit 12.5",
+      "caso": "Regresión de todo el backend",
+      "entrada": "Todas las pruebas de backend/tests sobre una base desechable",
+      "esperado": "Todas las pruebas aprobadas",
+      "obtenido": "163 pruebas aprobadas, 2.282 aserciones, en 1 min 19 s",
+      "evidencia": "Figura 34",
+      "detalle": "Herramienta: PHPUnit. Caso: regresión completa después de los cambios finales. Entrada: todas las pruebas de backend/tests, incluidas las de reportes con 13.500 inscripciones sintéticas, sobre una base PostgreSQL desechable. Resultado esperado: todas las pruebas aprobadas. Resultado obtenido: 163 pruebas aprobadas, 2.282 aserciones, en 1 min 19 s.",
+      "figura": "Figura 34. P7 · Batería completa de pruebas del backend"
+    },
+    {
+      "id": "P8",
+      "titulo": "Recorrido de punta a punta en Chrome",
+      "captura": "P8.png",
+      "herramienta": "Chrome con el protocolo de depuración (script e2e.mjs)",
+      "caso": "Uso real de la aplicación por los tres roles",
+      "entrada": "Backend y frontend compilado sobre una base desechable; acciones de Administrador, Encargado y Entregador",
+      "esperado": "Todas las comprobaciones aprobadas y ninguna excepción de JavaScript",
+      "obtenido": "60 comprobaciones aprobadas, 0 fallidas",
+      "evidencia": "Figura 35",
+      "detalle": "Herramienta: Chrome sin interfaz controlado con el protocolo de depuración mediante el script e2e.mjs, ejecutado por Run-E2E.ps1. Caso: uso de la aplicación compilada por los tres roles, en escritorio y en móvil. Entrada: el backend y el frontend compilado sobre una base desechable; el script crea cuentas, navega por las pantallas, desactiva y reactiva una cuenta y verifica permisos y rutas retiradas. Resultado esperado: todas las comprobaciones aprobadas y ninguna excepción de JavaScript. Resultado obtenido: 60 comprobaciones aprobadas, 0 fallidas.",
+      "figura": "Figura 35. P8 · Recorrido automatizado en Chrome"
+    }
+  ],
+  "rendimiento": {
+    "titulo": "Medición de rendimiento con Supabase",
+    "parrafos": [
+      "Además de las pruebas anteriores, se midió el tiempo de respuesta con la base remota de Supabase antes y después de optimizar el sistema. La lentitud observada se midió antes de modificar el sistema. El servidor de desarrollo se encontraba en Chile y la base en la región us-east-1 de AWS, con una latencia de red cercana a 140 ms por viaje. Cada consulta usaba sentencias preparadas del controlador pdo_pgsql, que requieren tres viajes, y cada solicitud abría una conexión TLS nueva. Las sesiones y la caché también se guardaban en la base remota, por lo que el inicio de sesión ejecutaba 34 consultas.",
+      "Se desactivó la preparación de sentencias en el servidor mediante PDO::PGSQL_ATTR_DISABLE_PREPARES, se habilitó una conexión persistente configurable y se trasladaron las sesiones y la caché a archivos en el entorno local. En React se agregaron una caché de catálogos que se invalida tras cualquier modificación, búsquedas con espera de 350 ms, verificación de sesión cada 60 s y un resumen de Inicio que se obtiene con una sola consulta SQL. Cada página distingue los estados de carga, error con opción de reintento y ausencia de datos. No se desactivaron TLS, CSRF, autenticación ni permisos."
+    ],
+    "filas": [
+      [
+        "Sesión (/api/me)",
+        "5.241 ms",
+        "921 ms"
+      ],
+      [
+        "Campañas",
+        "5.417 ms",
+        "1.051 ms"
+      ],
+      [
+        "Territorios y puntos",
+        "11.475 ms",
+        "2.410 ms"
+      ],
+      [
+        "Organizaciones",
+        "5.561 ms",
+        "1.199 ms"
+      ],
+      [
+        "Inscripciones",
+        "25.109 ms",
+        "5.673 ms"
+      ],
+      [
+        "Validación municipal",
+        "23.138 ms",
+        "5.118 ms"
+      ],
+      [
+        "Abastecimiento",
+        "11.658 ms",
+        "2.420 ms"
+      ],
+      [
+        "Asignaciones",
+        "8.642 ms",
+        "2.241 ms"
+      ],
+      [
+        "Entregas",
+        "17.475 ms",
+        "3.782 ms"
+      ],
+      [
+        "Usuarios",
+        "17.926 ms",
+        "3.901 ms"
+      ],
+      [
+        "Reportes",
+        "8.720 ms",
+        "1.541 ms"
+      ],
+      [
+        "Inicio de sesión",
+        "15.510 ms",
+        "2.872 ms"
+      ]
+    ],
+    "cierre": "Los valores son medianas de tres rondas con el servidor de desarrollo de PHP, que atiende una solicitud a la vez, por lo que cada pantalla suma sus llamadas en serie. Los datos de cada medición están en docs/evaluacion-final/evidencias/rendimiento. Para producción se recomienda ubicar el servicio de Render en la región de Virginia, la misma de la base, para reducir la latencia de cada consulta."
+  },
+  "manual_intro": [
+    "Este manual describe el uso del sistema por cada rol. Las capturas se obtuvieron el 7 de diciembre de 2026 con la versión final, en una instalación local con datos ficticios, mediante el script manual.mjs. Las pantallas de Auditoría y de Roles fueron retiradas del sistema y no forman parte de este manual. Los perfiles vigentes son Administrador, Encargado y Entregador."
+  ],
+  "manual": [
+    {
+      "titulo": "Acceso al sistema",
+      "pasos": [
+        "1. Abra la dirección del sistema en el navegador. En Iniciar sesión, ingrese el correo electrónico y la contraseña que le entregó el Administrador y seleccione Ingresar. El sistema muestra las opciones que corresponden a su rol.",
+        "2. Si olvidó la contraseña, seleccione ¿Olvidaste tu contraseña?, ingrese su correo y siga el enlace que recibirá para crear una nueva.",
+        "3. Si la cuenta fue desactivada, el sistema rechaza el acceso aunque la contraseña sea correcta. Solicite al Administrador que la reactive.",
+        "4. Para salir, seleccione Cerrar sesión en la barra superior."
+      ],
+      "figuras": [
+        {
+          "paso": 1,
+          "captura": "01-acceso-inicio-sesion.png",
+          "figura": "Figura 36. Inicio de sesión"
+        },
+        {
+          "paso": 2,
+          "captura": "02-acceso-recuperar-contrasena.png",
+          "figura": "Figura 37. Recuperación de contraseña"
+        },
+        {
+          "paso": 3,
+          "captura": "03-acceso-cuenta-desactivada.png",
+          "figura": "Figura 38. Acceso rechazado para una cuenta desactivada"
+        }
+      ]
+    },
+    {
+      "titulo": "Administrador",
+      "pasos": [
+        "1. Inicio muestra seis indicadores de la campaña seleccionada: beneficiarios inscritos, inscripciones validadas, regalos disponibles, asignados, entregados y entregas pendientes. El menú lateral se organiza en Resumen, Gestión de campaña, Inventario, Distribución, Administración e Informes.",
+        "2. En Campañas, complete nombre, año, inicio y término en Crear campaña y seleccione Guardar. Use Editar para modificar una campaña y Finalizar para cerrarla.",
+        "3. En Territorios y puntos, registre cada sector con su código y nombre, y luego cada punto de entrega con su sector, dirección, fecha y horario de retiro. Cada punto puede editarse o desactivarse.",
+        "4. En Organizaciones, registre las juntas de vecinos, jardines u otras organizaciones y asocie cada una a su sector.",
+        "5. En Inscripciones, registre al niño o niña y a su apoderado, revise los posibles duplicados con Buscar posibles duplicados y confirme la inscripción. La lista inferior permite consultar los niños inscritos por campaña.",
+        "6. En Validación municipal, filtre las postulaciones, seleccione Revisar, elija la decisión (validada, observada, persona distinta o duplicada), escriba el motivo si corresponde y seleccione Guardar decisión.",
+        "7. En Solicitudes, revise las solicitudes de rechazo enviadas por los Encargados. Seleccione Aceptar o Rechazar, escriba la justificación y confirme la decisión. Las pestañas Aceptadas y Rechazadas guardan el historial.",
+        "8. En Abastecimiento, agregue juguetes al catálogo, registre reposiciones en la bodega central con Reponer y envíe unidades a un punto con Distribuir.",
+        "9. En Asignaciones, busque una inscripción validada por código o nombre, seleccione Seleccionar y elija Reservar unidad en uno de los juguetes compatibles con la edad. La unidad queda reservada para la entrega.",
+        "10. En Entregas, consulte las entregas pendientes de todos los puntos y el historial en Entregas completadas.",
+        "11. En Reportes, use las pestañas Estadísticas, Planificación de regalos, Rendición municipal y Reportes y exportación. Aplique los filtros y descargue los archivos en Excel o CSV.",
+        "12. En Usuarios, seleccione Crear usuario, ingrese nombre, correo y contraseña inicial con su confirmación y elija el rol. Para un Encargado, asocie su organización; para un Entregador, su punto de entrega. La cuenta queda habilitada al guardar. Use Desactivar para bloquear el acceso y Activar para restablecerlo."
+      ],
+      "figuras": [
+        {
+          "paso": 1,
+          "captura": "10-admin-inicio.png",
+          "figura": "Figura 39. Administrador · Inicio con los indicadores de la campaña"
+        },
+        {
+          "paso": 2,
+          "captura": "11-admin-campanas.png",
+          "figura": "Figura 40. Administrador · Campañas"
+        },
+        {
+          "paso": 3,
+          "captura": "12-admin-territorios-puntos.png",
+          "figura": "Figura 41. Administrador · Territorios y puntos de entrega"
+        },
+        {
+          "paso": 4,
+          "captura": "13-admin-organizaciones.png",
+          "figura": "Figura 42. Administrador · Organizaciones"
+        },
+        {
+          "paso": 5,
+          "captura": "14-admin-inscripciones.png",
+          "figura": "Figura 43. Administrador · Registro de inscripciones"
+        },
+        {
+          "paso": 6,
+          "captura": "15-admin-validacion.png",
+          "figura": "Figura 44. Administrador · Bandeja de validación municipal"
+        },
+        {
+          "paso": 6,
+          "captura": "16-admin-validacion-revision.png",
+          "figura": "Figura 45. Administrador · Revisión y decisión de una postulación"
+        },
+        {
+          "paso": 7,
+          "captura": "17-admin-solicitudes.png",
+          "figura": "Figura 46. Administrador · Solicitudes de rechazo pendientes"
+        },
+        {
+          "paso": 7,
+          "captura": "17b-admin-solicitudes-resolver.png",
+          "figura": "Figura 47. Administrador · Resolución de una solicitud de rechazo"
+        },
+        {
+          "paso": 8,
+          "captura": "18-admin-abastecimiento.png",
+          "figura": "Figura 48. Administrador · Abastecimiento"
+        },
+        {
+          "paso": 9,
+          "captura": "19-admin-asignacion-seleccion.png",
+          "figura": "Figura 49. Administrador · Selección de inscripción y juguetes compatibles"
+        },
+        {
+          "paso": 9,
+          "captura": "20-admin-asignacion-reservada.png",
+          "figura": "Figura 50. Administrador · Juguete asignado y unidad reservada"
+        },
+        {
+          "paso": 10,
+          "captura": "21-admin-entregas.png",
+          "figura": "Figura 51. Administrador · Entregas pendientes"
+        },
+        {
+          "paso": 10,
+          "captura": "21b-admin-entregas-completadas.png",
+          "figura": "Figura 52. Administrador · Entregas completadas"
+        },
+        {
+          "paso": 11,
+          "captura": "22-admin-reportes-estadisticas.png",
+          "figura": "Figura 53. Administrador · Reportes: estadísticas"
+        },
+        {
+          "paso": 11,
+          "captura": "23-admin-reportes-planificacion.png",
+          "figura": "Figura 54. Administrador · Reportes: planificación de regalos"
+        },
+        {
+          "paso": 11,
+          "captura": "24-admin-reportes-rendicion.png",
+          "figura": "Figura 55. Administrador · Reportes: rendición municipal"
+        },
+        {
+          "paso": 11,
+          "captura": "24b-admin-reportes-exportacion.png",
+          "figura": "Figura 56. Administrador · Reportes: exportación"
+        },
+        {
+          "paso": 12,
+          "captura": "25-admin-usuarios-crear.png",
+          "figura": "Figura 57. Administrador · Creación de un Encargado"
+        },
+        {
+          "paso": 12,
+          "captura": "26-admin-usuarios-creado.png",
+          "figura": "Figura 58. Administrador · Cuenta creada y habilitada"
+        },
+        {
+          "paso": 12,
+          "captura": "27-admin-usuarios-desactivado.png",
+          "figura": "Figura 59. Administrador · Desactivación de una cuenta"
+        }
+      ]
+    },
+    {
+      "titulo": "Encargado",
+      "pasos": [
+        "1. Al iniciar sesión, el portal muestra tres acciones: Nueva postulación, Consultar postulación y Solicitar rechazo.",
+        "2. En Nueva postulación, complete el paso 1 con los datos del niño o niña (nombres, apellidos, fecha de nacimiento y, si corresponde, RUT y sexo) y seleccione Continuar.",
+        "3. En el paso 2, ingrese los datos del apoderado, su RUT y parentesco, y marque si es el apoderado principal y si está autorizado para retirar.",
+        "4. En el paso 3, seleccione la campaña, el territorio, la organización y el punto de entrega. El sistema muestra la dirección, la fecha y el horario de retiro.",
+        "5. En el paso 4, revise el resumen y seleccione Confirmar postulación. Conserve el código de inscripción y abra Ver constancia de retiro para imprimirla. El código QR de retiro aparece cuando la municipalidad valida la postulación.",
+        "6. En Consultar postulación, elija el criterio de búsqueda, ingrese el dato y seleccione Buscar para revisar el estado.",
+        "7. En Solicitar rechazo, ingrese el código de una postulación propia, seleccione Buscar postulación, escriba el motivo, seleccione Revisar solicitud y luego Confirmar solicitud. La lista Mis solicitudes muestra el estado de cada solicitud."
+      ],
+      "figuras": [
+        {
+          "paso": 1,
+          "captura": "30-encargado-inicio.png",
+          "figura": "Figura 60. Encargado · Portal de postulaciones"
+        },
+        {
+          "paso": 2,
+          "captura": "31-encargado-postulacion-paso1.png",
+          "figura": "Figura 61. Encargado · Paso 1: datos del niño o niña"
+        },
+        {
+          "paso": 3,
+          "captura": "32-encargado-postulacion-paso2.png",
+          "figura": "Figura 62. Encargado · Paso 2: datos del apoderado"
+        },
+        {
+          "paso": 4,
+          "captura": "33-encargado-postulacion-paso3.png",
+          "figura": "Figura 63. Encargado · Paso 3: campaña y punto de entrega"
+        },
+        {
+          "paso": 5,
+          "captura": "34-encargado-postulacion-paso4.png",
+          "figura": "Figura 64. Encargado · Paso 4: revisión y confirmación"
+        },
+        {
+          "paso": 5,
+          "captura": "35-encargado-postulacion-confirmada.png",
+          "figura": "Figura 65. Encargado · Postulación registrada"
+        },
+        {
+          "paso": 5,
+          "captura": "36-encargado-constancia.png",
+          "figura": "Figura 66. Encargado · Constancia de inscripción y retiro"
+        },
+        {
+          "paso": 6,
+          "captura": "37-encargado-consulta.png",
+          "figura": "Figura 67. Encargado · Consulta de una postulación"
+        },
+        {
+          "paso": 7,
+          "captura": "38-encargado-rechazo-confirmar.png",
+          "figura": "Figura 68. Encargado · Confirmación de una solicitud de rechazo"
+        },
+        {
+          "paso": 7,
+          "captura": "39-encargado-rechazo-enviada.png",
+          "figura": "Figura 69. Encargado · Solicitud enviada y lista Mis solicitudes"
+        }
+      ]
+    },
+    {
+      "titulo": "Entregador",
+      "pasos": [
+        "1. Al iniciar sesión, la pantalla Entregas muestra el punto asignado, la fecha y el horario de retiro, y la cantidad de entregas pendientes y completadas.",
+        "2. Para iniciar una entrega, escriba el código de inscripción y seleccione Consultar inscripción, elija Confirmar entrega en la lista de pendientes o seleccione Escanear QR y muestre a la cámara la constancia del apoderado.",
+        "3. En Registrar entrega, seleccione al receptor autorizado, ingrese su RUT y pida que firme en el recuadro. Use Limpiar firma para repetirla. La fotografía es opcional.",
+        "4. Seleccione Confirmar entrega y acepte la confirmación. El sistema descuenta la unidad reservada y habilita Ver comprobante.",
+        "5. El comprobante muestra el identificador, la inscripción, el receptor, el responsable, el punto, la fecha y los juguetes. Seleccione Ver firma para revisar la firma registrada.",
+        "6. En Entregas completadas, consulte las entregas realizadas en su punto y abra su comprobante.",
+        "7. Si una inscripción ya fue entregada, el sistema lo informa y no permite registrar otra entrega."
+      ],
+      "figuras": [
+        {
+          "paso": 1,
+          "captura": "40-entregador-inicio.png",
+          "figura": "Figura 70. Entregador · Punto asignado y entregas pendientes"
+        },
+        {
+          "paso": 2,
+          "captura": "41-entregador-escanear-qr.png",
+          "figura": "Figura 71. Entregador · Lectura del código QR con la cámara"
+        },
+        {
+          "paso": 3,
+          "captura": "42-entregador-registrar-entrega.png",
+          "figura": "Figura 72. Entregador · Registro de entrega con RUT y firma"
+        },
+        {
+          "paso": 4,
+          "captura": "43-entregador-entrega-confirmada.png",
+          "figura": "Figura 73. Entregador · Entrega confirmada"
+        },
+        {
+          "paso": 5,
+          "captura": "44-entregador-comprobante.png",
+          "figura": "Figura 74. Entregador · Comprobante con la firma registrada"
+        },
+        {
+          "paso": 6,
+          "captura": "45-entregador-entregas-completadas.png",
+          "figura": "Figura 75. Entregador · Entregas completadas"
+        },
+        {
+          "paso": 7,
+          "captura": "46-entregador-entrega-repetida.png",
+          "figura": "Figura 76. Entregador · Intento de entregar dos veces la misma inscripción"
+        }
+      ]
+    }
+  ],
+  "conclusion": "En la preparación final se revisó el sistema con ocho pruebas de sistema y un recorrido completo de los tres roles. Ese recorrido reveló un error de permisos en las solicitudes de rechazo del Encargado, que se corrigió y quedó cubierto por una prueba de regresión. Esto muestra el valor de probar la aplicación con cuentas reales de cada rol, además de las pruebas automatizadas del backend.",
+  "bibliografia": [
+    {
+      "autor": "Bergmann, S.",
+      "fecha": "s. f.",
+      "titulo": "PHPUnit manual (versión 12.5)",
+      "sitio": "PHPUnit",
+      "url": "https://docs.phpunit.de/en/12.5/"
+    },
+    {
+      "autor": "Bootstrap Team.",
+      "fecha": "s. f.",
+      "titulo": "Get started with Bootstrap",
+      "sitio": "Bootstrap",
+      "url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/"
+    },
+    {
+      "autor": "Google.",
+      "fecha": "s. f.",
+      "titulo": "Chrome DevTools Protocol",
+      "sitio": "",
+      "url": "https://chromedevtools.github.io/devtools-protocol/"
+    },
+    {
+      "autor": "Laravel.",
+      "fecha": "s. f.-a",
+      "titulo": "Database: Getting started (Laravel 13.x)",
+      "sitio": "",
+      "url": "https://laravel.com/docs/13.x/database"
+    },
+    {
+      "autor": "Laravel.",
+      "fecha": "s. f.-b",
+      "titulo": "Laravel Sanctum (Laravel 13.x)",
+      "sitio": "",
+      "url": "https://laravel.com/docs/13.x/sanctum"
+    },
+    {
+      "autor": "Meta Platforms.",
+      "fecha": "s. f.",
+      "titulo": "Quick start",
+      "sitio": "React",
+      "url": "https://react.dev/learn"
+    },
+    {
+      "autor": "Microsoft.",
+      "fecha": "s. f.",
+      "titulo": "TypeScript documentation",
+      "sitio": "TypeScript",
+      "url": "https://www.typescriptlang.org/docs/"
+    },
+    {
+      "autor": "PHP Group.",
+      "fecha": "s. f.",
+      "titulo": "PostgreSQL PDO driver (PDO_PGSQL)",
+      "sitio": "PHP manual",
+      "url": "https://www.php.net/manual/en/ref.pdo-pgsql.php"
+    },
+    {
+      "autor": "PostgreSQL Global Development Group.",
+      "fecha": "s. f.",
+      "titulo": "Constraints",
+      "sitio": "PostgreSQL 17 documentation",
+      "url": "https://www.postgresql.org/docs/17/ddl-constraints.html"
+    },
+    {
+      "autor": "Spatie.",
+      "fecha": "s. f.",
+      "titulo": "Laravel-permission",
+      "sitio": "Spatie",
+      "url": "https://spatie.be/docs/laravel-permission"
+    },
+    {
+      "autor": "Supabase.",
+      "fecha": "s. f.",
+      "titulo": "Connect to your database",
+      "sitio": "Supabase Docs",
+      "url": "https://supabase.com/docs/guides/database/connecting-to-postgres"
+    },
+    {
+      "autor": "Vite.",
+      "fecha": "s. f.",
+      "titulo": "Getting started",
+      "sitio": "Vite",
+      "url": "https://vite.dev/guide/"
+    }
+  ],
+  "reemplazos": []
+}
