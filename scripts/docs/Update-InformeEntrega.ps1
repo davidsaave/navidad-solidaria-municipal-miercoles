@@ -166,8 +166,20 @@ try {
         $at.FormattedText = $logo.Range.FormattedText
         $doc.InlineShapes.Item(2).Range.Paragraphs.Item(1).Range.Delete() | Out-Null
     }
+    # Logo institucional: si portada.json indica un archivo (fuera de Git), reemplaza la
+    # imagen de la plantilla conservando su posición.
+    $logoWidth = 200
+    if ($cover.logo) {
+        $logoFile = if ([IO.Path]::IsPathRooted($cover.logo)) { $cover.logo } else { Join-Path (Split-Path -Parent $Portada) $cover.logo }
+        if (-not (Test-Path $logoFile)) { throw "No se encontró el logo: $logoFile" }
+        $template = $doc.InlineShapes.Item(1)
+        $at = $template.Range.Duplicate
+        $template.Delete()
+        [void]$doc.InlineShapes.AddPicture($logoFile, $false, $true, $at)
+        $logoWidth = 180
+    }
     $doc.InlineShapes.Item(1).LockAspectRatio = -1
-    $doc.InlineShapes.Item(1).Width = 200
+    $doc.InlineShapes.Item(1).Width = $logoWidth
     $coverEnd = (Find-Heading '2. Índice').Range.Start
     foreach ($paragraph in $doc.Range($coverHeading.Next(1).Range.Start, $coverEnd).Paragraphs) {
         $text = $paragraph.Range.Text.Trim()
