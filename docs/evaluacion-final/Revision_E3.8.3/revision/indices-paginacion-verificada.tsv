@@ -1,0 +1,117 @@
+Tipo	Entrada	Página
+Contenido	1. Portada	1
+Contenido	2. Índice	2
+Contenido	3. Introducción	6
+Contenido	4. Desarrollo	7
+Contenido	4.1 Modelo de datos	7
+Contenido	4.2 Script de base de datos	15
+Contenido	4.3 Códigos importantes del sistema	16
+Contenido	4.4 Pruebas de sistema	24
+Contenido	4.5 Manual de usuario	27
+Contenido	5. Conclusión	69
+Contenido	6. Bibliografía	70
+Tabla	Tabla 1. Comparación de lectura por configuración	24
+Tabla	Tabla 2. Casos representativos de prueba	25
+Figura	Figura 1. Modelo físico completo por módulos	8
+Figura	Figura 2. Acceso y auditoría	9
+Figura	Figura 3. Territorios e inscripciones (1/3)	10
+Figura	Figura 4. Territorios e inscripciones (2/3)	11
+Figura	Figura 5. Territorios e inscripciones (3/3)	11
+Figura	Figura 6. Compras e inventario (1/3)	12
+Figura	Figura 7. Compras e inventario (2/3)	13
+Figura	Figura 8. Compras e inventario (3/3)	13
+Figura	Figura 9. Entregas y comprobantes (1/2)	14
+Figura	Figura 10. Entregas y comprobantes (2/2)	15
+Figura	Figura 11. Soporte de Laravel	15
+Figura	Figura 12. Ejecución en PostgreSQL y controles de integridad	16
+Figura	Figura 13. Regeneración de sesión tras el acceso	17
+Figura	Figura 14. Catálogo de permisos por perfil	17
+Figura	Figura 15. Normalización y validación del RUT	18
+Figura	Figura 16. Detección de posibles coincidencias	18
+Figura	Figura 17. Rutas REST de planificación y rendición	19
+Figura	Figura 18. Agregación en PostgreSQL	19
+Figura	Figura 19. Distribución transaccional de inventario	20
+Figura	Figura 20. Validación del operador y la entrega	20
+Figura	Figura 21. Cifrado de la referencia de retiro	21
+Figura	Figura 22. Validación del trazo de firma	21
+Figura	Figura 23. Selección de inscripciones por lotes	22
+Figura	Figura 24. Cifrado y HMAC para datos de identidad	22
+Figura	Figura 25. Consulta de planificación con GROUPING SETS	23
+Figura	Figura 26. Procesamiento de la rendición por lotes	23
+Figura	Figura 27. Límite temporal del escritor de rendición	24
+Figura	Figura 28. C4 y C5. Exportaciones y conciliación	26
+Figura	Figura 29. C6. Oleadas de carga y resistencia	26
+Figura	Figura 30. Regresión con estadísticas actualizadas	26
+Figura	Figura 31. Listado y formulario de alta de usuarios	28
+Figura	Figura 32. Confirmación de baja y formulario de edición al fondo	29
+Figura	Figura 33. Consulta de actividad administrativa	29
+Figura	Figura 34. Paginación de Auditoría hacia delante	30
+Figura	Figura 35. Paginación de Auditoría hacia atrás	30
+Figura	Figura 36. Apertura del formulario de campaña	31
+Figura	Figura 37. Apertura de la edición de campaña	31
+Figura	Figura 38. Bandeja y acceso a revisión municipal	32
+Figura	Figura 39. Filtro de solicitudes pendientes	32
+Figura	Figura 40. Filtro de solicitudes aceptadas	33
+Figura	Figura 41. Filtro de solicitudes rechazadas	33
+Figura	Figura 42. Formulario para agregar un juguete	34
+Figura	Figura 43. Formulario de reposición	34
+Figura	Figura 44. Formulario de distribución	35
+Figura	Figura 45. Búsqueda y selección de inscripción para asignar	35
+Figura	Figura 46. Administración de sectores y puntos de retiro	36
+Figura	Figura 47. Administración de organizaciones	36
+Figura	Figura 48. Filtros de planificación de regalos	37
+Figura	Figura 49. Filtros de rendición municipal	37
+Figura	Figura 50. Consulta de reportes	38
+Figura	Figura 51. Consulta de roles y permisos	38
+Figura	Figura 52. Inicio del formulario de postulación	39
+Figura	Figura 53. Formulario de consulta por código	40
+Figura	Figura 54. Búsqueda para iniciar una solicitud de rechazo	40
+Figura	Figura 55. Pantalla de consulta de inscripción y lista de entregas	41
+Figura	Figura 56. Gestión de una entrega desde el historial	42
+Figura	Figura 57. Alta de usuario confirmada	43
+Figura	Figura 58. Edición de usuario confirmada	43
+Figura	Figura 59. Aprobación individual registrada	44
+Figura	Figura 60. Activación de usuario confirmada	44
+Figura	Figura 61. Desactivación de usuario confirmada	45
+Figura	Figura 62. Baja de cuenta sintética confirmada	45
+Figura	Figura 63. Operaciones de la cuenta sintética en Auditoría	46
+Figura	Figura 64. Campaña sintética guardada	46
+Figura	Figura 65. Edición de campaña guardada	47
+Figura	Figura 66. Sector sintético guardado	47
+Figura	Figura 67. Punto de entrega con fecha y horario guardados	48
+Figura	Figura 68. Organización sintética guardada	48
+Figura	Figura 69. Alta de juguete guardada	49
+Figura	Figura 70. Reposición confirmada en existencias	49
+Figura	Figura 71. Distribución confirmada y saldo de bodega actualizado	50
+Figura	Figura 72. Motivo de observación registrado	50
+Figura	Figura 73. Validación municipal guardada	51
+Figura	Figura 74. Datos sintéticos del beneficiario	52
+Figura	Figura 75. Adulto responsable y autorización de retiro	52
+Figura	Figura 76. Organización, punto y horario seleccionados	53
+Figura	Figura 77. Resumen de los datos antes de confirmar	53
+Figura	Figura 78. Postulación confirmada con código de inscripción	54
+Figura	Figura 79. Constancia de retiro con datos sintéticos	54
+Figura	Figura 80. Inscripción encontrada mediante su código	55
+Figura	Figura 81. Inscripción reservada en entregas pendientes	56
+Figura	Figura 82. Búsqueda manual con coincidencia	56
+Figura	Figura 83. Lectura del QR con cámara simulada en Chrome	57
+Figura	Figura 84. Receptor seleccionado y firma trazada en Chrome	57
+Figura	Figura 85. Firma eliminada del lienzo	58
+Figura	Figura 86. Imagen sintética adjunta antes de confirmar	58
+Figura	Figura 87. Confirmación de la entrega	59
+Figura	Figura 88. Comprobante de una entrega sintética	59
+Figura	Figura 89. Entrega en el historial de completadas	60
+Figura	Figura 90. Solicitud de recuperación de una cuenta sintética	61
+Figura	Figura 91. Sesión administrativa iniciada	61
+Figura	Figura 92. Regreso al acceso tras cerrar la sesión	62
+Figura	Figura 93. Coincidencia resuelta como personas distintas	62
+Figura	Figura 94. Duplicado confirmado por revisión municipal	63
+Figura	Figura 95. Solicitud resuelta por el Administrador	63
+Figura	Figura 96. Liberación de reserva confirmada	64
+Figura	Figura 97. Reserva confirmada	64
+Figura	Figura 98. Exportación filtrada de planificación	65
+Figura	Figura 99. Exportación filtrada de rendición	65
+Figura	Figura 100. Vista de impresión de la constancia en Chrome	66
+Figura	Figura 101. Observación municipal consultada por el Encargado	67
+Figura	Figura 102. Solicitud sintética registrada	67
+Figura	Figura 103. Firma visualizada dentro del comprobante	68

@@ -1,0 +1,12 @@
+[
+  {
+    "action": "salir",
+    "pathname": "/api/deliveries/pending",
+    "canceled": true
+  },
+  {
+    "action": "cerrar-sesion",
+    "pathname": "/api/deliveries/pending",
+    "canceled": true
+  }
+]

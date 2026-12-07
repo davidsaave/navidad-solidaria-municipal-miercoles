@@ -1,0 +1,25 @@
+{
+  "advisories": {
+    "laravel/framework": [
+      {
+        "advisoryId": "PKSA-7567-ypy7-f3yn",
+        "packageName": "laravel/framework",
+        "affectedVersions": ">=13.0.0,<13.44.1|<12.74.0",
+        "title": "Laravel: Numeric validation can exhaust resources via extreme exponent input",
+        "cve": "CVE-2026-142610",
+        "link": "https://github.com/advisories/GHSA-c25c-x5r7-2v5m",
+        "reportedAt": "2026-12-04T00:07:19+00:00",
+        "sources": [
+          {
+            "name": "GitHub",
+            "remoteId": "GHSA-c25c-x5r7-2v5m"
+          }
+        ],
+        "severity": "high"
+      }
+    ]
+  },
+  "abandoned": [],
+  "filter": [],
+  "cooldown": []
+}

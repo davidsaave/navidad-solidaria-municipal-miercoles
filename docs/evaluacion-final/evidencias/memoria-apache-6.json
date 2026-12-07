@@ -1,0 +1,41 @@
+{
+  "label": "Apache y PostgreSQL en espera",
+  "freeBytes": 3891859456,
+  "memory": [
+    {
+      "name": "chrome",
+      "count": 31,
+      "bytes": 5344231424
+    },
+    {
+      "name": "Code",
+      "count": 15,
+      "bytes": 2363260928
+    },
+    {
+      "name": "codex",
+      "count": 1,
+      "bytes": 197865472
+    },
+    {
+      "name": "httpd",
+      "count": 4,
+      "bytes": 151863296
+    },
+    {
+      "name": "node",
+      "count": 1,
+      "bytes": 38416384
+    },
+    {
+      "name": "postgres",
+      "count": 13,
+      "bytes": 194527232
+    },
+    {
+      "name": "powershell",
+      "count": 2,
+      "bytes": 185073664
+    }
+  ]
+}

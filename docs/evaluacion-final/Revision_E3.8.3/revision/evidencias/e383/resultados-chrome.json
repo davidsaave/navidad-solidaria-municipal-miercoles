@@ -1,0 +1,37 @@
+{
+  "e382": {
+    "escenario": "Usuarios y Auditoría",
+    "capturas": 7,
+    "estado": "Completado"
+  },
+  "e382-gestion": {
+    "escenario": "Gestión y duplicados",
+    "capturas": 13,
+    "estado": "Completado"
+  },
+  "e382-retiro": {
+    "escenario": "Inscripción, firma y entrega",
+    "capturas": 17,
+    "estado": "Completado"
+  },
+  "e382-qr": {
+    "escenario": "QR simulado",
+    "capturas": 11,
+    "estado": "Completado"
+  },
+  "e383-portal": {
+    "escenario": "Acciones adicionales del manual",
+    "capturas": 24,
+    "estado": "Completado"
+  },
+  "e383-extra": {
+    "escenario": "Operaciones adicionales",
+    "capturas": 5,
+    "estado": "Completado"
+  },
+  "e383-solicitudes": {
+    "escenario": "Inscripción, solicitud y resolución",
+    "capturas": 12,
+    "estado": "Parcial o interrumpido"
+  }
+}

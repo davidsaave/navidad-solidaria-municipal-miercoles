@@ -1,0 +1,129 @@
+[
+  {
+    "phase": "base PostgreSQL local iniciada",
+    "freeBytes": 2368307200,
+    "totalBytes": 17129652224,
+    "groups": {
+      "chrome": {
+        "processes": 32,
+        "workingSetBytes": 5808824320
+      },
+      "Code": {
+        "processes": 15,
+        "workingSetBytes": 2595659776
+      },
+      "codex": {
+        "processes": 1,
+        "workingSetBytes": 203583488
+      },
+      "httpd": {
+        "processes": 2,
+        "workingSetBytes": 71901184
+      },
+      "node": {
+        "processes": 1,
+        "workingSetBytes": 38420480
+      },
+      "postgres": {
+        "processes": 13,
+        "workingSetBytes": 193830912
+      },
+      "powershell": {
+        "processes": 2,
+        "workingSetBytes": 164896768
+      }
+    },
+    "own": [
+      "node|22428|38621184"
+    ]
+  },
+  {
+    "phase": "PHP y frontend aislados",
+    "freeBytes": 2187980800,
+    "totalBytes": 17129652224,
+    "groups": {
+      "chrome": {
+        "processes": 32,
+        "workingSetBytes": 5803307008
+      },
+      "Code": {
+        "processes": 15,
+        "workingSetBytes": 2594222080
+      },
+      "codex": {
+        "processes": 1,
+        "workingSetBytes": 203583488
+      },
+      "httpd": {
+        "processes": 2,
+        "workingSetBytes": 71901184
+      },
+      "node": {
+        "processes": 2,
+        "workingSetBytes": 220413952
+      },
+      "php": {
+        "processes": 1,
+        "workingSetBytes": 53157888
+      },
+      "postgres": {
+        "processes": 13,
+        "workingSetBytes": 193867776
+      },
+      "powershell": {
+        "processes": 2,
+        "workingSetBytes": 164745216
+      }
+    },
+    "own": [
+      "node|4036|151482368",
+      "node|22428|54071296",
+      "php|26148|53157888"
+    ]
+  },
+  {
+    "phase": "Chrome, frontend, PHP y generador activos",
+    "freeBytes": 2188488704,
+    "totalBytes": 17129652224,
+    "groups": {
+      "chrome": {
+        "processes": 39,
+        "workingSetBytes": 6245539840
+      },
+      "Code": {
+        "processes": 15,
+        "workingSetBytes": 2413613056
+      },
+      "codex": {
+        "processes": 1,
+        "workingSetBytes": 195244032
+      },
+      "httpd": {
+        "processes": 2,
+        "workingSetBytes": 71901184
+      },
+      "node": {
+        "processes": 2,
+        "workingSetBytes": 194461696
+      },
+      "php": {
+        "processes": 1,
+        "workingSetBytes": 62042112
+      },
+      "postgres": {
+        "processes": 13,
+        "workingSetBytes": 198557696
+      },
+      "powershell": {
+        "processes": 2,
+        "workingSetBytes": 164118528
+      }
+    },
+    "own": [
+      "chrome|11268|170684416",
+      "node|4036|129507328",
+      "node|22428|65056768",
+      "php|26148|62042112"
+    ]
+  }
+]

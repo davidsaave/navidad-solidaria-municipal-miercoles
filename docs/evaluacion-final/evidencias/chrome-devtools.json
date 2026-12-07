@@ -1,0 +1,994 @@
+{
+  "captured": [
+    {
+      "role": "administrador",
+      "route": "/",
+      "heading": "Hola, E37 operador 0",
+      "file": "administrador-inicio.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/dashboard",
+      "heading": "Dashboard administrativo",
+      "file": "administrador-dashboard.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/statistics",
+      "heading": "Estadísticas por campaña",
+      "file": "administrador-statistics.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/reports",
+      "heading": "Reportes",
+      "file": "administrador-reports.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/admin/roles",
+      "heading": "Roles y permisos",
+      "file": "administrador-admin-roles.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/campaigns",
+      "heading": "Campañas",
+      "file": "administrador-campaigns.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/organizations",
+      "heading": "Organizaciones participantes",
+      "file": "administrador-organizations.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/locations",
+      "heading": "Territorios y puntos de entrega",
+      "file": "administrador-locations.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/registrations",
+      "heading": "Inscripciones",
+      "file": "administrador-registrations.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/admin/validacion",
+      "heading": "Validación municipal",
+      "file": "administrador-admin-validacion.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/admin/solicitudes-rechazo",
+      "heading": "Solicitudes",
+      "file": "administrador-admin-solicitudes-rechazo.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/toys",
+      "heading": "Abastecimiento",
+      "file": "administrador-toys.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/toy-assignments",
+      "heading": "Asignación de juguetes",
+      "file": "administrador-toy-assignments.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/deliveries",
+      "heading": "Entregas",
+      "file": "administrador-deliveries.png"
+    },
+    {
+      "role": "administrador",
+      "route": "/delivery-history",
+      "heading": "Entregas completadas",
+      "file": "administrador-delivery-history.png"
+    },
+    {
+      "role": "encargado",
+      "route": "/portal",
+      "heading": "Hola, E37 operador 1",
+      "file": "encargado-portal.png"
+    },
+    {
+      "role": "encargado",
+      "route": "/portal/nueva",
+      "heading": "Nueva postulación",
+      "file": "encargado-portal-nueva.png"
+    },
+    {
+      "role": "encargado",
+      "route": "/portal/consulta",
+      "heading": "Consultar postulación",
+      "file": "encargado-portal-consulta.png"
+    },
+    {
+      "role": "encargado",
+      "route": "/portal/rechazo",
+      "heading": "Solicitar rechazo",
+      "file": "encargado-portal-rechazo.png"
+    },
+    {
+      "role": "entregador",
+      "route": "/deliveries",
+      "heading": "Entregas",
+      "file": "entregador-deliveries.png"
+    },
+    {
+      "role": "entregador",
+      "route": "/delivery-history",
+      "heading": "Entregas completadas",
+      "file": "entregador-delivery-history.png"
+    }
+  ],
+  "failures": [
+    {
+      "role": "administrador",
+      "route": "/admin/users"
+    },
+    {
+      "role": "administrador",
+      "route": "/admin/audit"
+    }
+  ],
+  "network": [
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 401
+    },
+    {
+      "path": "/api/me",
+      "status": 401
+    },
+    {
+      "path": "/api/login",
+      "status": 204
+    },
+    {
+      "path": "/api/login",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/organizations",
+      "status": 204
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "path": "/api/municipal-planning",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/organizations",
+      "status": 204
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 200
+    },
+    {
+      "path": "/api/municipal-planning",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/reports",
+      "status": 204
+    },
+    {
+      "path": "/api/reports",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/users",
+      "status": 204
+    },
+    {
+      "path": "/api/roles",
+      "status": 204
+    },
+    {
+      "path": "/api/administration/continuity",
+      "status": 204
+    },
+    {
+      "path": "/api/users",
+      "status": 204
+    },
+    {
+      "path": "/api/roles",
+      "status": 204
+    },
+    {
+      "path": "/api/users",
+      "status": 200
+    },
+    {
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "path": "/api/administration/continuity",
+      "status": 200
+    },
+    {
+      "path": "/api/users",
+      "status": 200
+    },
+    {
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/roles",
+      "status": 204
+    },
+    {
+      "path": "/api/permissions",
+      "status": 204
+    },
+    {
+      "path": "/api/roles",
+      "status": 204
+    },
+    {
+      "path": "/api/permissions",
+      "status": 204
+    },
+    {
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "path": "/api/permissions",
+      "status": 200
+    },
+    {
+      "path": "/api/roles",
+      "status": 200
+    },
+    {
+      "path": "/api/permissions",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/audit-logs",
+      "status": 204
+    },
+    {
+      "path": "/api/audit-logs",
+      "status": 204
+    },
+    {
+      "path": "/api/audit-logs",
+      "status": 200
+    },
+    {
+      "path": "/api/audit-logs",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/organizations",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 204
+    },
+    {
+      "path": "/api/sectors",
+      "status": 204
+    },
+    {
+      "path": "/api/organizations",
+      "status": 204
+    },
+    {
+      "path": "/api/municipal-reviews",
+      "status": 204
+    },
+    {
+      "path": "/api/campaigns",
+      "status": 200
+    },
+    {
+      "path": "/api/sectors",
+      "status": 200
+    },
+    {
+      "path": "/api/organizations",
+      "status": 200
+    },
+    {
+      "path": "/api/municipal-reviews",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/registration-rejections",
+      "status": 204
+    },
+    {
+      "path": "/api/registration-rejections",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/toys",
+      "status": 204
+    },
+    {
+      "path": "/api/toys",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/campaign-registrations",
+      "status": 204
+    },
+    {
+      "path": "/api/campaign-registrations",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 204
+    },
+    {
+      "path": "/api/deliveries/pending",
+      "status": 204
+    },
+    {
+      "path": "/api/delivery-points",
+      "status": 200
+    },
+    {
+      "path": "/api/deliveries/pending",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/deliveries",
+      "status": 204
+    },
+    {
+      "path": "/api/deliveries",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 401
+    },
+    {
+      "path": "/api/me",
+      "status": 401
+    },
+    {
+      "path": "/api/login",
+      "status": 204
+    },
+    {
+      "path": "/api/login",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/portal/registration-options",
+      "status": 204
+    },
+    {
+      "path": "/api/portal/registration-options",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/portal/rejections",
+      "status": 204
+    },
+    {
+      "path": "/api/portal/rejections",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 401
+    },
+    {
+      "path": "/api/me",
+      "status": 401
+    },
+    {
+      "path": "/api/login",
+      "status": 204
+    },
+    {
+      "path": "/api/login",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/deliveries/pending",
+      "status": 204
+    },
+    {
+      "path": "/api/deliveries/summary",
+      "status": 204
+    },
+    {
+      "path": "/api/deliveries/pending",
+      "status": 200
+    },
+    {
+      "path": "/api/deliveries/summary",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 204
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/me",
+      "status": 200
+    },
+    {
+      "path": "/api/deliveries",
+      "status": 204
+    },
+    {
+      "path": "/api/deliveries",
+      "status": 200
+    }
+  ]
+}

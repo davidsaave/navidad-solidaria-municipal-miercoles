@@ -1,0 +1,85 @@
+# Entornos y secretos locales
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.*.example
+**/auth.json
+**/*.pem
+**/*.key
+**/secrets.*
+**/*secret*
+**/*credentials*
+**/*.clixml
+**/*.dpapi
+**/*.dump
+**/*.crt
+**/runtime-logs/
+backend/storage/e6-regresion-*/
+docs/evaluacion-final/**/laboratorio/
+entrega-*/
+EntregaFinal_*.zip
+
+# Paquetes y borradores académicos generados
+docs/evaluacion-final/**/*_Revision_Academica.zip
+docs/evaluacion-final/**/Navidad_Solidaria_Municipal_Codigo_*.zip
+docs/evaluacion-final/**/Informe_Borrador.docx
+docs/evaluacion-final/**/Informe_Borrador.pdf
+docs/evaluacion-final/EntregaFinal_GrupoX_TIHI43/
+
+# Dependencias y artefactos de Laravel / PHP
+**/vendor/
+**/node_modules/
+backend/public/build/
+backend/public/hot
+backend/public/storage
+backend/storage/*.key
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+backend/bootstrap/cache/*.php
+!backend/bootstrap/cache/.gitignore
+backend/.phpunit.cache/
+backend/.phpunit.result.cache
+backend/Homestead.json
+backend/Homestead.yaml
+
+# Frontend / Node
+frontend/dist/
+frontend/dist-ssr/
+**/*.local
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Pruebas y cobertura
+coverage/
+*.lcov
+
+# Windows
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+*.lnk
+
+# Editores y sistema operativo
+.DS_Store
+.idea/
+.fleet/
+.vscode/*
+!.vscode/extensions.json
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.swp
+*.swo
+
+# Configuración local de asistentes de código
+/.claude/
+/.agents/
+/CLAUDE.md
+/AGENTS.md
+/skills-lock.json

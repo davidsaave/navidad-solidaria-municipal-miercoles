@@ -1,0 +1,7 @@
+# Preparación de la primera publicación
+
+La comprobación local encontró la rama master, sin HEAD válido y sin remotos. La corrección E3.8.3 se conserva como cambio local. Se mantiene el procedimiento de repositorio privado gratuito y acceso docente descrito en E3.8.2.
+
+Antes de preparar el índice, cotejar la lista permitida del ZIP de código con la copia principal. Excluir cualquier archivo .env real, directorios vendor y node_modules, cachés, almacenamiento privado, perfiles y trazas de navegador, exportaciones operativas, clústeres desechables, credenciales de laboratorio y respaldos. En particular, comprobar las exclusiones de docs/evaluacion-final/**/laboratorio/, docs/evaluacion-final/**/respaldo-composer/ y los paquetes académicos. Las exclusiones actuales cubren backend/.env, backend/vendor y frontend/node_modules. Los directorios de revisión requieren una revisión adicional de las reglas de exclusión antes de añadir archivos.
+
+En la primera preparación del índice, añadir solo rutas revisadas. Inspeccionar el contenido del índice en busca de claves privadas, tokens, cadenas de conexión, contraseñas, archivos de sesión y datos de terceros. Usar las plantillas revisadas para documentar variables de entorno. Obtener aprobación antes de crear un repositorio privado bajo el plan gratuito y conceder acceso al docente. Registrar el trabajo real del equipo con commits atribuibles y fechas efectivas.

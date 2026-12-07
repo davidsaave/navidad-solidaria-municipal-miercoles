@@ -1,0 +1,429 @@
+{
+  "phase": "4",
+  "report": [
+    {
+      "name": "apache:lecturas",
+      "level": 50,
+      "count": 50,
+      "rps": 19.03061329158169,
+      "mean": 1445.7677140000003,
+      "p50": 1405.6652000000001,
+      "p95": 2544.8437,
+      "p99": 2595.2513,
+      "max": 2595.2513,
+      "codes": {
+        "200": 50
+      },
+      "repetition": 0
+    },
+    {
+      "name": "apache:/api/municipal-planning?campaign_id=1",
+      "level": 50,
+      "count": 5,
+      "rps": 1.903061329158169,
+      "mean": 1431.5463,
+      "p50": 1405.6652000000001,
+      "p95": 2368.2804,
+      "p99": 2368.2804,
+      "max": 2368.2804,
+      "codes": {
+        "200": 5
+      },
+      "repetition": 0,
+      "phpMedian": 413.49,
+      "headersMedian": 1405.1102,
+      "transferMedian": 0.9189000000000078
+    },
+    {
+      "name": "apache:/api/portal/registration-search",
+      "level": 50,
+      "count": 9,
+      "rps": 3.4255103924847043,
+      "mean": 2416.9381000000003,
+      "p50": 2418.7676,
+      "p95": 2595.2513,
+      "p99": 2595.2513,
+      "max": 2595.2513,
+      "codes": {
+        "200": 9
+      },
+      "repetition": 0,
+      "phpMedian": 168.42,
+      "headersMedian": 2418.0379999999996,
+      "transferMedian": 0.76299999999992
+    },
+    {
+      "name": "apache:/api/deliveries/summary",
+      "level": 50,
+      "count": 16,
+      "rps": 6.089796253306141,
+      "mean": 1170.8101875000002,
+      "p50": 1089.9655,
+      "p95": 2087.7529999999997,
+      "p99": 2087.7529999999997,
+      "max": 2087.7529999999997,
+      "codes": {
+        "200": 16
+      },
+      "repetition": 0,
+      "phpMedian": 128.58,
+      "headersMedian": 1257.6825,
+      "transferMedian": 0.6326999999996588
+    },
+    {
+      "name": "apache:/api/municipal-reviews?per_page=20&campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.5224490633265353,
+      "mean": 1036.192075,
+      "p50": 745.0337999999999,
+      "p95": 1714.6216000000002,
+      "p99": 1714.6216000000002,
+      "max": 1714.6216000000002,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 0,
+      "phpMedian": 137.37,
+      "headersMedian": 1322.342,
+      "transferMedian": 0.733600000000024
+    },
+    {
+      "name": "apache:/api/portal/registration-options",
+      "level": 50,
+      "count": 8,
+      "rps": 3.0448981266530706,
+      "mean": 1182.4708249999999,
+      "p50": 1184.9443999999999,
+      "p95": 2066.726,
+      "p99": 2066.726,
+      "max": 2066.726,
+      "codes": {
+        "200": 8
+      },
+      "repetition": 0,
+      "phpMedian": 112,
+      "headersMedian": 1316.7784000000001,
+      "transferMedian": 0.6464000000000851
+    },
+    {
+      "name": "apache:/api/municipal-accountability?campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.5224490633265353,
+      "mean": 1376.5871000000002,
+      "p50": 1126.9891000000002,
+      "p95": 2079.9015000000004,
+      "p99": 2079.9015000000004,
+      "max": 2079.9015000000004,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 0,
+      "phpMedian": 365.39,
+      "headersMedian": 1666.9319999999998,
+      "transferMedian": 0.9614000000001397
+    },
+    {
+      "name": "apache:/api/dashboard?campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.5224490633265353,
+      "mean": 1383.59125,
+      "p50": 1213.3665,
+      "p95": 2035.4317999999998,
+      "p99": 2035.4317999999998,
+      "max": 2035.4317999999998,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 0,
+      "phpMedian": 317.28,
+      "headersMedian": 1586.6504,
+      "transferMedian": 0.6364000000003216
+    },
+    {
+      "name": "apache:lecturas",
+      "level": 50,
+      "count": 50,
+      "rps": 20.135733367773494,
+      "mean": 1249.413986,
+      "p50": 1206.6335,
+      "p95": 2381.6713,
+      "p99": 2476.625,
+      "max": 2476.625,
+      "codes": {
+        "200": 50
+      },
+      "repetition": 1
+    },
+    {
+      "name": "apache:/api/dashboard?campaign_id=1",
+      "level": 50,
+      "count": 5,
+      "rps": 2.013573336777349,
+      "mean": 1066.9105000000004,
+      "p50": 1017.6584000000003,
+      "p95": 2009.4445,
+      "p99": 2009.4445,
+      "max": 2009.4445,
+      "codes": {
+        "200": 5
+      },
+      "repetition": 1,
+      "phpMedian": 229.56,
+      "headersMedian": 1016.8510999999999,
+      "transferMedian": 0.6850000000004002
+    },
+    {
+      "name": "apache:/api/portal/registration-options",
+      "level": 50,
+      "count": 9,
+      "rps": 3.6244320061992283,
+      "mean": 1006.3532666666665,
+      "p50": 912.8793000000001,
+      "p95": 1950.0543999999995,
+      "p99": 1950.0543999999995,
+      "max": 1950.0543999999995,
+      "codes": {
+        "200": 9
+      },
+      "repetition": 1,
+      "phpMedian": 113.42,
+      "headersMedian": 911.9407999999999,
+      "transferMedian": 0.8581999999996697
+    },
+    {
+      "name": "apache:/api/deliveries/pending?per_page=20",
+      "level": 50,
+      "count": 16,
+      "rps": 6.4434346776875175,
+      "mean": 995.99006875,
+      "p50": 877.2551999999996,
+      "p95": 1832.4933,
+      "p99": 1832.4933,
+      "max": 1832.4933,
+      "codes": {
+        "200": 16
+      },
+      "repetition": 1,
+      "phpMedian": 118.23,
+      "headersMedian": 994.3413999999993,
+      "transferMedian": 0.6777000000001863
+    },
+    {
+      "name": "apache:/api/municipal-planning?campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.6108586694218794,
+      "mean": 1085.60345,
+      "p50": 800.6343000000006,
+      "p95": 1948.9256999999998,
+      "p99": 1948.9256999999998,
+      "max": 1948.9256999999998,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 1,
+      "phpMedian": 336.48,
+      "headersMedian": 1249.1793999999995,
+      "transferMedian": 0.9711000000006607
+    },
+    {
+      "name": "apache:/api/portal/registration-search",
+      "level": 50,
+      "count": 8,
+      "rps": 3.2217173388437588,
+      "mean": 2314.3846875,
+      "p50": 2301.1989,
+      "p95": 2476.625,
+      "p99": 2476.625,
+      "max": 2476.625,
+      "codes": {
+        "200": 8
+      },
+      "repetition": 1,
+      "phpMedian": 186.8,
+      "headersMedian": 2358.8814,
+      "transferMedian": 0.8382000000001426
+    },
+    {
+      "name": "apache:/api/municipal-reviews?per_page=20&campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.6108586694218794,
+      "mean": 963.0690000000002,
+      "p50": 713.7226,
+      "p95": 1695.2369000000003,
+      "p99": 1695.2369000000003,
+      "max": 1695.2369000000003,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 1,
+      "phpMedian": 143.51,
+      "headersMedian": 1164.2475999999997,
+      "transferMedian": 0.6836000000002969
+    },
+    {
+      "name": "apache:/api/municipal-accountability?campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.6108586694218794,
+      "mean": 1358.3397499999999,
+      "p50": 1090.5020999999997,
+      "p95": 2082.4622,
+      "p99": 2082.4622,
+      "max": 2082.4622,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 1,
+      "phpMedian": 386.46,
+      "headersMedian": 1609.7554999999998,
+      "transferMedian": 1.1234000000004016
+    },
+    {
+      "name": "apache:lecturas",
+      "level": 50,
+      "count": 50,
+      "rps": 20.16413525440545,
+      "mean": 1248.4867399999996,
+      "p50": 1213.9649999999992,
+      "p95": 2290.816600000001,
+      "p99": 2473.6098999999995,
+      "max": 2473.6098999999995,
+      "codes": {
+        "200": 50
+      },
+      "repetition": 2
+    },
+    {
+      "name": "apache:/api/municipal-accountability?campaign_id=1",
+      "level": 50,
+      "count": 5,
+      "rps": 2.0164135254405453,
+      "mean": 1232.54442,
+      "p50": 1213.9649999999992,
+      "p95": 2122.762200000001,
+      "p99": 2122.762200000001,
+      "max": 2122.762200000001,
+      "codes": {
+        "200": 5
+      },
+      "repetition": 2,
+      "phpMedian": 370.88,
+      "headersMedian": 1212.8293999999996,
+      "transferMedian": 1.0336999999999534
+    },
+    {
+      "name": "apache:/api/portal/registration-search",
+      "level": 50,
+      "count": 9,
+      "rps": 3.6295443457929815,
+      "mean": 2225.2494333333334,
+      "p50": 2225.4457999999995,
+      "p95": 2473.6098999999995,
+      "p99": 2473.6098999999995,
+      "max": 2473.6098999999995,
+      "codes": {
+        "200": 9
+      },
+      "repetition": 2,
+      "phpMedian": 166.91,
+      "headersMedian": 2223.6934999999994,
+      "transferMedian": 0.690599999999904
+    },
+    {
+      "name": "apache:/api/deliveries?per_page=20",
+      "level": 50,
+      "count": 16,
+      "rps": 6.452523281409745,
+      "mean": 974.9556124999999,
+      "p50": 872.7955000000002,
+      "p95": 1843.1955000000007,
+      "p99": 1843.1955000000007,
+      "max": 1843.1955000000007,
+      "codes": {
+        "200": 16
+      },
+      "repetition": 2,
+      "phpMedian": 110.74,
+      "headersMedian": 982.0315,
+      "transferMedian": 0.711699999999837
+    },
+    {
+      "name": "apache:/api/dashboard?campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.6131308203524362,
+      "mean": 931.2846749999999,
+      "p50": 672.6284999999998,
+      "p95": 1617.1179999999995,
+      "p99": 1617.1179999999995,
+      "max": 1617.1179999999995,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 2,
+      "phpMedian": 218.73,
+      "headersMedian": 1203.0719,
+      "transferMedian": 0.8641999999999825
+    },
+    {
+      "name": "apache:/api/portal/registration-options",
+      "level": 50,
+      "count": 8,
+      "rps": 3.2262616407048723,
+      "mean": 988.0621624999999,
+      "p50": 867.3883999999998,
+      "p95": 1899.1108000000004,
+      "p99": 1899.1108000000004,
+      "max": 1899.1108000000004,
+      "codes": {
+        "200": 8
+      },
+      "repetition": 2,
+      "phpMedian": 107.38,
+      "headersMedian": 1089.4039000000002,
+      "transferMedian": 0.6224999999994907
+    },
+    {
+      "name": "apache:/api/municipal-planning?campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.6131308203524362,
+      "mean": 1192.9205250000005,
+      "p50": 1002.5455000000002,
+      "p95": 1920.5177000000012,
+      "p99": 1920.5177000000012,
+      "max": 1920.5177000000012,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 2,
+      "phpMedian": 323.82,
+      "headersMedian": 1389.6634000000013,
+      "transferMedian": 0.6981999999998152
+    },
+    {
+      "name": "apache:/api/municipal-reviews?per_page=20&campaign_id=1",
+      "level": 50,
+      "count": 4,
+      "rps": 1.6131308203524362,
+      "mean": 1058.440525,
+      "p50": 802.5472999999993,
+      "p95": 1750.7916000000005,
+      "p99": 1750.7916000000005,
+      "max": 1750.7916000000005,
+      "codes": {
+        "200": 4
+      },
+      "repetition": 2,
+      "phpMedian": 129.78,
+      "headersMedian": 1322.864200000001,
+      "transferMedian": 0.7132999999994354
+    }
+  ],
+  "freeBytes": 3810201600
+}

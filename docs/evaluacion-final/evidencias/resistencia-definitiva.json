@@ -1,0 +1,1384 @@
+{
+  "sessions": 10,
+  "targetSeconds": 1800,
+  "seconds": 1235.438,
+  "reason": "límite de seguridad de recursos",
+  "timeline": [
+    {
+      "label": "inicio de resistencia",
+      "freeBytes": 3810201600,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 31,
+          "bytes": 5334224896
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2340122624
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197931008
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 174854144
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 72888320
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 199122944
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 185053184
+        }
+      ]
+    },
+    {
+      "label": "lote 0",
+      "freeBytes": 3803398144,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 31,
+          "bytes": 5337972736
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2340253696
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197931008
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 174985216
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 73654272
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 199131136
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 185143296
+        }
+      ],
+      "cpu": 53.796350794585045,
+      "seconds": 1.268
+    },
+    {
+      "label": "lote 10",
+      "freeBytes": 3393888256,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 35,
+          "bytes": 6098464768
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2340495360
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198557696
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 174739456
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 62865408
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 199122944
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184381440
+        }
+      ],
+      "cpu": 29.687886338132643,
+      "seconds": 43.817
+    },
+    {
+      "label": "lote 20",
+      "freeBytes": 3418804224,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 37,
+          "bytes": 6191783936
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2326016000
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198369280
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175149056
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 64675840
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 199454720
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184410112
+        }
+      ],
+      "cpu": 14.353600584866577,
+      "seconds": 85.641
+    },
+    {
+      "label": "lote 30",
+      "freeBytes": 3588136960,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 42,
+          "bytes": 6356578304
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2195468288
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197881856
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175333376
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67940352
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 199434240
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184512512
+        }
+      ],
+      "cpu": 23.661600770697756,
+      "seconds": 128.333
+    },
+    {
+      "label": "lote 40",
+      "freeBytes": 3961647104,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 40,
+          "bytes": 5663584256
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2209955840
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198242304
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175673344
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67743744
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 199438336
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184463360
+        }
+      ],
+      "cpu": 21.065878310894494,
+      "seconds": 170.487
+    },
+    {
+      "label": "lote 50",
+      "freeBytes": 3998920704,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 39,
+          "bytes": 5577052160
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2200469504
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198004736
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175595520
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 66928640
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 199438336
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184500224
+        }
+      ],
+      "cpu": 24.38163261165107,
+      "seconds": 212.2
+    },
+    {
+      "label": "lote 60",
+      "freeBytes": 3505385472,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 42,
+          "bytes": 6397186048
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2198122496
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198385664
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175595520
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 68403200
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 199438336
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184401920
+        }
+      ],
+      "cpu": 22.75178778314889,
+      "seconds": 254.66
+    },
+    {
+      "label": "lote 70",
+      "freeBytes": 3305271296,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 46,
+          "bytes": 6787465216
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2184880128
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198561792
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175833088
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69029888
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 203317248
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184590336
+        }
+      ],
+      "cpu": 12.081676689776433,
+      "seconds": 297.054
+    },
+    {
+      "label": "lote 80",
+      "freeBytes": 3402616832,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 45,
+          "bytes": 6647533568
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2186051584
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198705152
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175771648
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67014656
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 206696448
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184647680
+        }
+      ],
+      "cpu": 11.507857569126712,
+      "seconds": 338.603
+    },
+    {
+      "label": "lote 90",
+      "freeBytes": 3325091840,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 47,
+          "bytes": 6813265920
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2177654784
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198520832
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 174919680
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 66883584
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208711680
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184717312
+        }
+      ],
+      "cpu": 20.99201262202939,
+      "seconds": 380.433
+    },
+    {
+      "label": "lote 100",
+      "freeBytes": 3581775872,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 49,
+          "bytes": 6759972864
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2170441728
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198115328
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175808512
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69185536
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208711680
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184606720
+        }
+      ],
+      "cpu": 19.713106700727057,
+      "seconds": 422.3
+    },
+    {
+      "label": "lote 110",
+      "freeBytes": 3285733376,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 48,
+          "bytes": 6894395392
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2214408192
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198221824
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175816704
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67325952
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208711680
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184557568
+        }
+      ],
+      "cpu": 28.34001635844954,
+      "seconds": 464.502
+    },
+    {
+      "label": "lote 120",
+      "freeBytes": 3216863232,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 49,
+          "bytes": 7025307648
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2191110144
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198176768
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176005120
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67338240
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208711680
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184664064
+        }
+      ],
+      "cpu": 45.9465024427681,
+      "seconds": 506.881
+    },
+    {
+      "label": "lote 130",
+      "freeBytes": 3550945280,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 40,
+          "bytes": 6137442304
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2183016448
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198348800
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176029696
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69828608
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208711680
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184418304
+        }
+      ],
+      "cpu": 30.168936459123763,
+      "seconds": 549.059
+    },
+    {
+      "label": "lote 140",
+      "freeBytes": 3575803904,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 43,
+          "bytes": 6247706624
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2182098944
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198160384
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175616000
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 68542464
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208842752
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184713216
+        }
+      ],
+      "cpu": 14.909278350515464,
+      "seconds": 590.869
+    },
+    {
+      "label": "lote 150",
+      "freeBytes": 3608031232,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 41,
+          "bytes": 6130495488
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2168229888
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198176768
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175788032
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67198976
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208556032
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184528896
+        }
+      ],
+      "cpu": 13.085026182277549,
+      "seconds": 632.754
+    },
+    {
+      "label": "lote 160",
+      "freeBytes": 3538030592,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 44,
+          "bytes": 6268997632
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2180177920
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 198336512
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175931392
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69390336
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208625664
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184528896
+        }
+      ],
+      "cpu": 19.612090579056098,
+      "seconds": 674.356
+    },
+    {
+      "label": "lote 170",
+      "freeBytes": 3521236992,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 44,
+          "bytes": 6383374336
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2186567680
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197099520
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175566848
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 68296704
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208633856
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184627200
+        }
+      ],
+      "cpu": 15.582081111649703,
+      "seconds": 715.966
+    },
+    {
+      "label": "lote 180",
+      "freeBytes": 3453616128,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 41,
+          "bytes": 6269698048
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2192613376
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197099520
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176103424
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67608576
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208703488
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184549376
+        }
+      ],
+      "cpu": 24.450925181013673,
+      "seconds": 757.953
+    },
+    {
+      "label": "lote 190",
+      "freeBytes": 3360362496,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 40,
+          "bytes": 6300286976
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2189418496
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197095424
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175972352
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69414912
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208703488
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184360960
+        }
+      ],
+      "cpu": 11.819564521293625,
+      "seconds": 799.914
+    },
+    {
+      "label": "lote 200",
+      "freeBytes": 3260116992,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 39,
+          "bytes": 6362673152
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2193670144
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197062656
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176091136
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 68755456
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208703488
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184762368
+        }
+      ],
+      "cpu": 8.695652173913048,
+      "seconds": 841.461
+    },
+    {
+      "label": "lote 210",
+      "freeBytes": 3361153024,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 41,
+          "bytes": 6350254080
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2190139392
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197013504
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176070656
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67301376
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208703488
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184668160
+        }
+      ],
+      "cpu": 23.263183068276938,
+      "seconds": 883.397
+    },
+    {
+      "label": "lote 220",
+      "freeBytes": 3371835392,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 41,
+          "bytes": 6354489344
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2181185536
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 196988928
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175820800
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69353472
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208703488
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184606720
+        }
+      ],
+      "cpu": 14.892490633653688,
+      "seconds": 925.306
+    },
+    {
+      "label": "lote 230",
+      "freeBytes": 3279368192,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 43,
+          "bytes": 6571843584
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2172358656
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 197005312
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176136192
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 68984832
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208703488
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184889344
+        }
+      ],
+      "cpu": 24.025753304140927,
+      "seconds": 967.578
+    },
+    {
+      "label": "lote 240",
+      "freeBytes": 3457490944,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 43,
+          "bytes": 6486118400
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2141659136
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 190078976
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176132096
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 67346432
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208699392
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184573952
+        }
+      ],
+      "cpu": 17.73300644549013,
+      "seconds": 1009.885
+    },
+    {
+      "label": "lote 250",
+      "freeBytes": 3490529280,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 39,
+          "bytes": 6185680896
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2142511104
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 182956032
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175534080
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69804032
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208699392
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184717312
+        }
+      ],
+      "cpu": 27.706488342671243,
+      "seconds": 1051.973
+    },
+    {
+      "label": "lote 260",
+      "freeBytes": 3594387456,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 39,
+          "bytes": 6050009088
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2133098496
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 183205888
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176033792
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 68055040
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208699392
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184758272
+        }
+      ],
+      "cpu": 14.710976181258783,
+      "seconds": 1094.128
+    },
+    {
+      "label": "lote 270",
+      "freeBytes": 3421577216,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 39,
+          "bytes": 6245064704
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2140860416
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 183205888
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 175951872
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 70533120
+        },
+        {
+          "name": "postgres",
+          "count": 14,
+          "bytes": 216571904
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184594432
+        }
+      ],
+      "cpu": 26.447872534511763,
+      "seconds": 1136.245
+    },
+    {
+      "label": "lote 280",
+      "freeBytes": 3452305408,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 41,
+          "bytes": 6310191104
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2139439104
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 183238656
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176029696
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69488640
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208699392
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184594432
+        }
+      ],
+      "cpu": 20.716532473441607,
+      "seconds": 1178.281
+    },
+    {
+      "label": "lote 290",
+      "freeBytes": 2619023360,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 41,
+          "bytes": 6285332480
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2134704128
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 183234560
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176128000
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 68497408
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208683008
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184840192
+        }
+      ],
+      "cpu": 56.18259576050577,
+      "seconds": 1221.548
+    },
+    {
+      "label": "lote 293",
+      "freeBytes": 2056650752,
+      "memory": [
+        {
+          "name": "chrome",
+          "count": 39,
+          "bytes": 6198255616
+        },
+        {
+          "name": "Code",
+          "count": 15,
+          "bytes": 2137464832
+        },
+        {
+          "name": "codex",
+          "count": 1,
+          "bytes": 183234560
+        },
+        {
+          "name": "httpd",
+          "count": 4,
+          "bytes": 176168960
+        },
+        {
+          "name": "node",
+          "count": 1,
+          "bytes": 69009408
+        },
+        {
+          "name": "postgres",
+          "count": 13,
+          "bytes": 208683008
+        },
+        {
+          "name": "powershell",
+          "count": 2,
+          "bytes": 184602624
+        }
+      ],
+      "cpu": 37.353508960084234,
+      "seconds": 1235.437
+    }
+  ],
+  "requests": 2940,
+  "unexpected": 0
+}

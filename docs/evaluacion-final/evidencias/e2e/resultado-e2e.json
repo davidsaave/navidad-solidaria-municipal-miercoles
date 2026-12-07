@@ -1,0 +1,527 @@
+{
+  "started_at": "2026-12-07T05:53:59.934Z",
+  "checks": [
+    {
+      "name": "Administrador inicia sesión",
+      "ok": true,
+      "detail": "1101 ms"
+    },
+    {
+      "name": "Menú del Administrador agrupado según lo solicitado",
+      "ok": true,
+      "detail": "[{\"group\":\"Resumen\",\"links\":[\"Inicio\"]},{\"group\":\"Gestión de campaña\",\"links\":[\"Campañas\",\"Territorios y puntos\",\"Organizaciones\",\"Inscripciones\",\"Validación municipal\",\"Solicitudes\"]},{\"group\":\"Inventario\",\"links\":[\"Abastecimiento\"]},{\"group\":\"Distribución\",\"links\":[\"Asignaciones\",\"Entregas\"]},{\"group\":\"Administración\",\"links\":[\"Usuarios\"]},{\"group\":\"Informes\",\"links\":[\"Reportes\"]}]"
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Inicio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Inicio",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Campañas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Campañas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Territorios y puntos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Territorios y puntos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Organizaciones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Organizaciones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Inscripciones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Inscripciones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Validación municipal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Validación municipal",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Solicitudes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Solicitudes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Abastecimiento",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Abastecimiento",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Asignaciones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Asignaciones",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Entregas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Entregas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Usuarios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Usuarios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Reportes · Estadísticas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Reportes · Estadísticas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Reportes · Planificación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Reportes · Planificación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Reportes · Rendición",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Reportes · Rendición",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Reportes · Exportación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Reportes · Exportación",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Inicio muestra los seis indicadores",
+      "ok": true,
+      "detail": "Beneficiarios inscritos 3 | Inscripciones validadas 0 | Regalos disponibles 20 | Regalos asignados 0 | Regalos entregados 0 | Entregas pendientes 0"
+    },
+    {
+      "name": "Ruta retirada redirige: /dashboard",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ruta retirada redirige: /statistics",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ruta retirada redirige: /planning",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ruta retirada redirige: /accountability",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ruta retirada redirige: /admin/roles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Ruta retirada redirige: /admin/audit",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Administrador crea Encargado con organización",
+      "ok": true,
+      "detail": "Usuario Encargada Demostración creado y habilitado. Ya puede iniciar sesión con el correo encargada.mxcuvcmg@example.test."
+    },
+    {
+      "name": "Administrador crea Entregador con punto",
+      "ok": true,
+      "detail": "Usuario Entregador Demostración creado y habilitado. Ya puede iniciar sesión con el correo entregador.mxcuvcmg@example.test."
+    },
+    {
+      "name": "Administrador crea otro Administrador",
+      "ok": true,
+      "detail": "Usuario Administradora Demostración creado y habilitado. Ya puede iniciar sesión con el correo administradora.mxcuvcmg@example.test."
+    },
+    {
+      "name": "Usuarios creados persisten y aparecen activos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "El Administrador no ve acción de estado sobre su propia cuenta",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cierre de sesión vuelve al inicio de sesión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sesión cerrada no accede a la API",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Encargado nuevo inicia sesión sin aprobación adicional",
+      "ok": true,
+      "detail": "545 ms"
+    },
+    {
+      "name": "Encargado no administra usuarios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Encargado no accede al resumen administrativo",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "La sesión del Encargado persiste al recargar",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Entregador nuevo inicia sesión",
+      "ok": true,
+      "detail": "435 ms"
+    },
+    {
+      "name": "Entregador no administra usuarios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Entregador no crea campañas",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Administrador vuelve a iniciar sesión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Administrador desactiva al Entregador",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cuenta desactivada no puede iniciar sesión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Administrador reactiva al Entregador",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cuenta reactivada vuelve a iniciar sesión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Segundo Administrador inicia sesión y ve Usuarios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin excepciones de JavaScript en el navegador",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "timings": [
+    {
+      "page": "Inicio de sesión del Administrador",
+      "path": "/login",
+      "ms": 1101
+    },
+    {
+      "page": "Inicio",
+      "path": "/",
+      "ms": 828
+    },
+    {
+      "page": "Campañas",
+      "path": "/campaigns",
+      "ms": 601
+    },
+    {
+      "page": "Territorios y puntos",
+      "path": "/locations",
+      "ms": 835
+    },
+    {
+      "page": "Organizaciones",
+      "path": "/organizations",
+      "ms": 714
+    },
+    {
+      "page": "Inscripciones",
+      "path": "/registrations",
+      "ms": 710
+    },
+    {
+      "page": "Validación municipal",
+      "path": "/admin/validacion",
+      "ms": 948
+    },
+    {
+      "page": "Solicitudes",
+      "path": "/admin/solicitudes-rechazo",
+      "ms": 288
+    },
+    {
+      "page": "Abastecimiento",
+      "path": "/toys",
+      "ms": 599
+    },
+    {
+      "page": "Asignaciones",
+      "path": "/toy-assignments",
+      "ms": 607
+    },
+    {
+      "page": "Entregas",
+      "path": "/deliveries",
+      "ms": 732
+    },
+    {
+      "page": "Usuarios",
+      "path": "/admin/users",
+      "ms": 605
+    },
+    {
+      "page": "Reportes · Estadísticas",
+      "path": "/reports?vista=estadisticas",
+      "ms": 504
+    },
+    {
+      "page": "Reportes · Planificación",
+      "path": "/reports?vista=planificacion",
+      "ms": 822
+    },
+    {
+      "page": "Reportes · Rendición",
+      "path": "/reports?vista=rendicion",
+      "ms": 717
+    },
+    {
+      "page": "Reportes · Exportación",
+      "path": "/reports?vista=exportacion",
+      "ms": 1378
+    }
+  ],
+  "screenshots": [
+    "00-inicio-sesion-escritorio.png",
+    "00-inicio-sesion-movil.png",
+    "01-inicio-dashboard-escritorio.png",
+    "01-inicio-dashboard-movil.png",
+    "02-campanas-escritorio.png",
+    "02-campanas-movil.png",
+    "03-territorios-puntos-escritorio.png",
+    "03-territorios-puntos-movil.png",
+    "04-organizaciones-escritorio.png",
+    "04-organizaciones-movil.png",
+    "05-inscripciones-escritorio.png",
+    "05-inscripciones-movil.png",
+    "06-validacion-escritorio.png",
+    "06-validacion-movil.png",
+    "07-solicitudes-escritorio.png",
+    "07-solicitudes-movil.png",
+    "08-abastecimiento-escritorio.png",
+    "08-abastecimiento-movil.png",
+    "09-asignaciones-escritorio.png",
+    "09-asignaciones-movil.png",
+    "10-entregas-escritorio.png",
+    "10-entregas-movil.png",
+    "11-usuarios-escritorio.png",
+    "11-usuarios-movil.png",
+    "12-reportes-estadisticas-escritorio.png",
+    "12-reportes-estadisticas-movil.png",
+    "13-reportes-planificacion-escritorio.png",
+    "13-reportes-planificacion-movil.png",
+    "14-reportes-rendicion-escritorio.png",
+    "14-reportes-rendicion-movil.png",
+    "15-reportes-exportacion-escritorio.png",
+    "15-reportes-exportacion-movil.png",
+    "16-usuario-creado-escritorio.png",
+    "20-encargado-inicio-escritorio.png",
+    "20-encargado-inicio-movil.png",
+    "21-encargado-nueva-postulacion-escritorio.png",
+    "22-encargado-consulta-escritorio.png",
+    "30-entregador-inicio-escritorio.png",
+    "30-entregador-inicio-movil.png",
+    "17-usuario-desactivado-escritorio.png",
+    "31-entregador-desactivado-escritorio.png"
+  ],
+  "seed": [
+    {
+      "step": "sector",
+      "status": 201
+    },
+    {
+      "step": "campaña",
+      "status": 201
+    },
+    {
+      "step": "abrir campaña",
+      "status": 200
+    },
+    {
+      "step": "punto",
+      "status": 201
+    },
+    {
+      "step": "organización",
+      "status": 201
+    },
+    {
+      "step": "juguete",
+      "status": 201
+    },
+    {
+      "step": "distribución",
+      "status": 204
+    },
+    {
+      "step": "inscripción",
+      "status": 201
+    },
+    {
+      "step": "inscripción",
+      "status": 201
+    },
+    {
+      "step": "inscripción",
+      "status": 201
+    }
+  ],
+  "menu": [
+    {
+      "group": "Resumen",
+      "links": [
+        "Inicio"
+      ]
+    },
+    {
+      "group": "Gestión de campaña",
+      "links": [
+        "Campañas",
+        "Territorios y puntos",
+        "Organizaciones",
+        "Inscripciones",
+        "Validación municipal",
+        "Solicitudes"
+      ]
+    },
+    {
+      "group": "Inventario",
+      "links": [
+        "Abastecimiento"
+      ]
+    },
+    {
+      "group": "Distribución",
+      "links": [
+        "Asignaciones",
+        "Entregas"
+      ]
+    },
+    {
+      "group": "Administración",
+      "links": [
+        "Usuarios"
+      ]
+    },
+    {
+      "group": "Informes",
+      "links": [
+        "Reportes"
+      ]
+    }
+  ],
+  "dashboard": [
+    "Beneficiarios inscritos 3",
+    "Inscripciones validadas 0",
+    "Regalos disponibles 20",
+    "Regalos asignados 0",
+    "Regalos entregados 0",
+    "Entregas pendientes 0"
+  ],
+  "finished_at": "2026-12-07T05:54:50.276Z",
+  "passed": 60,
+  "failed": 0
+}

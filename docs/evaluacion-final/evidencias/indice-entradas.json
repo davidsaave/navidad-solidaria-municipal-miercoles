@@ -1,0 +1,212 @@
+[
+  {
+    "id": 1,
+    "name": "E38_1",
+    "title": "1. Portada",
+    "kind": "capítulo"
+  },
+  {
+    "id": 3,
+    "name": "E38_3",
+    "title": "2. Índice",
+    "kind": "capítulo"
+  },
+  {
+    "id": 4,
+    "name": "E38_4",
+    "title": "3. Introducción",
+    "kind": "capítulo"
+  },
+  {
+    "id": 5,
+    "name": "E38_5",
+    "title": "4. Desarrollo",
+    "kind": "capítulo"
+  },
+  {
+    "id": 6,
+    "name": "E38_6",
+    "title": "4.1 Modelo de datos",
+    "kind": "capítulo"
+  },
+  {
+    "id": 7,
+    "name": "E38_7",
+    "title": "Figura 1. Catálogo de relaciones del módulo de acceso. El modelo íntegro se adjunta en PDF.",
+    "kind": "figura"
+  },
+  {
+    "id": 8,
+    "name": "E38_8",
+    "title": "4.2 Script de base de datos",
+    "kind": "capítulo"
+  },
+  {
+    "id": 9,
+    "name": "E38_9",
+    "title": "Figura 2. Salida de PostgreSQL en la comprobación del script académico.",
+    "kind": "figura"
+  },
+  {
+    "id": 10,
+    "name": "E38_10",
+    "title": "4.3 Códigos importantes del sistema",
+    "kind": "capítulo"
+  },
+  {
+    "id": 11,
+    "name": "E38_11",
+    "title": "Figura 3. Regeneración de sesión tras autenticar al usuario.",
+    "kind": "figura"
+  },
+  {
+    "id": 12,
+    "name": "E38_12",
+    "title": "Figura 4. Permisos asignados a cada perfil.",
+    "kind": "figura"
+  },
+  {
+    "id": 13,
+    "name": "E38_13",
+    "title": "Figura 5. Normalización y validación de identidad.",
+    "kind": "figura"
+  },
+  {
+    "id": 14,
+    "name": "E38_14",
+    "title": "Figura 6. Búsqueda de coincidencias para revisión.",
+    "kind": "figura"
+  },
+  {
+    "id": 15,
+    "name": "E38_15",
+    "title": "Figura 7. Rutas REST de planificación y rendición.",
+    "kind": "figura"
+  },
+  {
+    "id": 16,
+    "name": "E38_16",
+    "title": "Figura 8. Agregación de la consulta en PostgreSQL.",
+    "kind": "figura"
+  },
+  {
+    "id": 17,
+    "name": "E38_17",
+    "title": "Figura 9. Distribución transaccional de existencias.",
+    "kind": "figura"
+  },
+  {
+    "id": 18,
+    "name": "E38_18",
+    "title": "Figura 10. Validación del operador y la entrega.",
+    "kind": "figura"
+  },
+  {
+    "id": 19,
+    "name": "E38_19",
+    "title": "Figura 11. Cifrado de la referencia en el QR.",
+    "kind": "figura"
+  },
+  {
+    "id": 20,
+    "name": "E38_20",
+    "title": "Figura 12. Comprobación del trazo de la firma.",
+    "kind": "figura"
+  },
+  {
+    "id": 21,
+    "name": "E38_21",
+    "title": "Figura 13. Selección de inscripciones por lotes.",
+    "kind": "figura"
+  },
+  {
+    "id": 22,
+    "name": "E38_22",
+    "title": "Figura 14. Cifrado y HMAC de datos de identidad.",
+    "kind": "figura"
+  },
+  {
+    "id": 23,
+    "name": "E38_23",
+    "title": "4.4 Pruebas de sistema",
+    "kind": "capítulo"
+  },
+  {
+    "id": 24,
+    "name": "E38_24",
+    "title": "Tabla 1. Comparación de lectura por configuración",
+    "kind": "tabla"
+  },
+  {
+    "id": 25,
+    "name": "E38_25",
+    "title": "Figura 15. Resultados obtenidos en los casos C4 y C5.",
+    "kind": "figura"
+  },
+  {
+    "id": 26,
+    "name": "E38_26",
+    "title": "Figura 16. Oleadas de carga y resultado del caso C6.",
+    "kind": "figura"
+  },
+  {
+    "id": 27,
+    "name": "E38_27",
+    "title": "Figura 17. Suite del código incorporado con estadísticas actualizadas.",
+    "kind": "figura"
+  },
+  {
+    "id": 29,
+    "name": "E38_29",
+    "title": "Tabla 2. Casos representativos de prueba",
+    "kind": "tabla"
+  },
+  {
+    "id": 30,
+    "name": "E38_30",
+    "title": "4.5 Manual de usuario",
+    "kind": "capítulo"
+  },
+  {
+    "id": 32,
+    "name": "E38_32",
+    "title": "Figura 18. Dashboard de administración.",
+    "kind": "figura"
+  },
+  {
+    "id": 33,
+    "name": "E38_33",
+    "title": "Figura 19. Apertura de la edición de una cuenta sintética.",
+    "kind": "figura"
+  },
+  {
+    "id": 34,
+    "name": "E38_34",
+    "title": "Figura 20. Consulta y paginación de la actividad administrativa.",
+    "kind": "figura"
+  },
+  {
+    "id": 36,
+    "name": "E38_36",
+    "title": "Figura 21. Nueva postulación desde el portal del Encargado.",
+    "kind": "figura"
+  },
+  {
+    "id": 38,
+    "name": "E38_38",
+    "title": "Figura 22. Vista de entregas del punto asignado.",
+    "kind": "figura"
+  },
+  {
+    "id": 39,
+    "name": "E38_39",
+    "title": "5. Conclusión",
+    "kind": "capítulo"
+  },
+  {
+    "id": 40,
+    "name": "E38_40",
+    "title": "6. Bibliografía",
+    "kind": "capítulo"
+  }
+]

@@ -1,0 +1,142 @@
+[
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/users",
+        "Accion":  null,
+        "Archivo":  "administrador-admin-users.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/users",
+        "Accion":  "crear",
+        "Archivo":  "administrador-admin-users-crear.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/users",
+        "Accion":  "editar",
+        "Archivo":  "administrador-admin-users-editar.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/users",
+        "Accion":  "eliminar-dialogo",
+        "Archivo":  "administrador-admin-users-eliminar-dialogo.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/audit",
+        "Accion":  null,
+        "Archivo":  "administrador-admin-audit.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/audit",
+        "Accion":  "anterior",
+        "Archivo":  "administrador-admin-audit-anterior.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/audit",
+        "Accion":  "siguiente",
+        "Archivo":  "administrador-admin-audit-siguiente.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/solicitudes-rechazo",
+        "Accion":  "aceptadas",
+        "Archivo":  "administrador-admin-solicitudes-rechazo-aceptadas.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/solicitudes-rechazo",
+        "Accion":  "pendientes",
+        "Archivo":  "administrador-admin-solicitudes-rechazo-pendientes.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/solicitudes-rechazo",
+        "Accion":  "rechazadas",
+        "Archivo":  "administrador-admin-solicitudes-rechazo-rechazadas.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/admin/validacion",
+        "Accion":  "abrir-revision",
+        "Archivo":  "administrador-admin-validacion-abrir-revision.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/campaigns",
+        "Accion":  "editar-campana",
+        "Archivo":  "administrador-campaigns-editar-campana.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/campaigns",
+        "Accion":  "nueva-campana",
+        "Archivo":  "administrador-campaigns-nueva-campana.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/toy-assignments",
+        "Accion":  "seleccionar-inscripcion",
+        "Archivo":  "administrador-toy-assignments-seleccionar-inscripcion.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/toys",
+        "Accion":  "agregar-juguete",
+        "Archivo":  "administrador-toys-agregar-juguete.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/toys",
+        "Accion":  "distribuir",
+        "Archivo":  "administrador-toys-distribuir.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "administrador",
+        "Ruta":  "/toys",
+        "Accion":  "reponer",
+        "Archivo":  "administrador-toys-reponer.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "entregador",
+        "Ruta":  "/deliveries",
+        "Accion":  "actualizar-lista",
+        "Archivo":  "entregador-deliveries-actualizar-lista.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "entregador",
+        "Ruta":  "/deliveries",
+        "Accion":  "consultar-inscripcion",
+        "Archivo":  "entregador-deliveries-consultar-inscripcion.png",
+        "Version":  "Proyecto principal"
+    },
+    {
+        "Rol":  "entregador",
+        "Ruta":  "/delivery-history",
+        "Accion":  "gestionar",
+        "Archivo":  "entregador-delivery-history-gestionar.png",
+        "Version":  "Proyecto principal"
+    }
+]

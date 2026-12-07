@@ -1,0 +1,17 @@
+[
+    {
+        "Rol":  "administrador",
+        "ControlesPorRuta":  48,
+        "AccionesCapturadas":  5
+    },
+    {
+        "Rol":  "encargado",
+        "ControlesPorRuta":  3,
+        "AccionesCapturadas":  0
+    },
+    {
+        "Rol":  "entregador",
+        "ControlesPorRuta":  4,
+        "AccionesCapturadas":  0
+    }
+]

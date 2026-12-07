@@ -1,0 +1,8 @@
+{
+    "tests":  156,
+    "assertions":  2197,
+    "seconds":  68.501,
+    "peakPhpMiB":  96,
+    "migrations":  35,
+    "rendicion13500ms":  6643.8
+}

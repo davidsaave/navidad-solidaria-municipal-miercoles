@@ -1,0 +1,37 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd" bootstrap="tests/Support/disposable_bootstrap.php" colors="true">
+  <testsuites>
+    <testsuite name="Disposable Feature">
+      <file>tests/Feature/AuthTest.php</file>
+      <file>tests/Feature/UserAdministrationTest.php</file>
+      <!-- InventoryServiceTest and PostgresConcurrencyTest require copies targeting the disposable instance. -->
+      <file>tests/Feature/PersonalDataAndAuditIntegrationTest.php</file>
+    </testsuite>
+  </testsuites>
+  <source>
+    <include>
+      <directory>app</directory>
+    </include>
+  </source>
+  <php>
+    <env name="APP_ENV" value="testing" force="true" />
+    <env name="APP_CONFIG_CACHE" value="bootstrap/cache/config.disposable.testing.php" force="true" />
+    <env name="APP_MAINTENANCE_DRIVER" value="file" force="true" />
+    <env name="BCRYPT_ROUNDS" value="4" force="true" />
+    <env name="BROADCAST_CONNECTION" value="null" force="true" />
+    <env name="CACHE_STORE" value="array" force="true" />
+    <env name="DB_CONNECTION" value="pgsql" force="true" />
+    <env name="DB_HOST" value="127.0.0.1" force="true" />
+    <env name="DB_PORT" value="55432" force="true" />
+    <env name="DB_DATABASE" value="navidad_solidaria_disposable_test" force="true" />
+    <env name="DB_USERNAME" value="navidad_solidaria_test" force="true" />
+    <env name="DB_URL" value="" force="true" />
+    <env name="DB_SSLMODE" value="disable" force="true" />
+    <env name="MAIL_MAILER" value="array" force="true" />
+    <env name="QUEUE_CONNECTION" value="sync" force="true" />
+    <env name="SESSION_DRIVER" value="array" force="true" />
+    <env name="PULSE_ENABLED" value="false" force="true" />
+    <env name="TELESCOPE_ENABLED" value="false" force="true" />
+    <env name="NIGHTWATCH_ENABLED" value="false" force="true" />
+  </php>
+</phpunit>

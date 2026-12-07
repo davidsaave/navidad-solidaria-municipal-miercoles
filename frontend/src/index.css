@@ -1,0 +1,24 @@
+:root {
+  --forest: #164734;
+  --green: #267354;
+  --red: #b52d3a;
+  --gold: #d4ad65;
+  --cream: #f7f5ef;
+  --ink: #20372e;
+  --muted: #52655b;
+  --line: #dce5db;
+  --radius: .95rem;
+  --soft-shadow: 0 2px 5px #15392a0a, 0 8px 24px #15392a0a;
+  --bs-body-font-family: Inter, system-ui, 'Segoe UI', sans-serif;
+  --bs-body-color: var(--ink);
+  --bs-body-bg: var(--cream);
+  --bs-secondary-color: var(--muted);
+  --bs-link-color: var(--forest);
+  --bs-link-hover-color: var(--green);
+  color-scheme: light;
+}
+#root { min-height: 100svh; }
+h1, h2, h3 { color: var(--ink); font-weight: 750; }
+:focus-visible { outline: 3px solid #946515; outline-offset: 3px; }
+.app-navbar :focus-visible, .login-brand :focus-visible { outline-color: var(--gold); }
+

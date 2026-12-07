@@ -1,0 +1,740 @@
+{
+  "base": "http://127.0.0.1:8011",
+  "rounds": 3,
+  "measured_at": "2026-12-07T05:09:44.860Z",
+  "login": [
+    2880
+  ],
+  "pages": {
+    "Sesión (/api/me)": {
+      "median_ms": 1046,
+      "samples": [
+        {
+          "page_ms": 1141,
+          "calls": [
+            {
+              "endpoint": "/api/me",
+              "status": 200,
+              "ms": 1141,
+              "bytes": 1106
+            }
+          ]
+        },
+        {
+          "page_ms": 1046,
+          "calls": [
+            {
+              "endpoint": "/api/me",
+              "status": 200,
+              "ms": 1046,
+              "bytes": 1106
+            }
+          ]
+        },
+        {
+          "page_ms": 1045,
+          "calls": [
+            {
+              "endpoint": "/api/me",
+              "status": 200,
+              "ms": 1045,
+              "bytes": 1106
+            }
+          ]
+        }
+      ]
+    },
+    "Campañas": {
+      "median_ms": 1043,
+      "samples": [
+        {
+          "page_ms": 1087,
+          "calls": [
+            {
+              "endpoint": "/api/campaigns?per_page=15",
+              "status": 200,
+              "ms": 1087,
+              "bytes": 842
+            }
+          ]
+        },
+        {
+          "page_ms": 1041,
+          "calls": [
+            {
+              "endpoint": "/api/campaigns?per_page=15",
+              "status": 200,
+              "ms": 1041,
+              "bytes": 842
+            }
+          ]
+        },
+        {
+          "page_ms": 1043,
+          "calls": [
+            {
+              "endpoint": "/api/campaigns?per_page=15",
+              "status": 200,
+              "ms": 1043,
+              "bytes": 842
+            }
+          ]
+        }
+      ]
+    },
+    "Territorios y puntos": {
+      "median_ms": 2407,
+      "samples": [
+        {
+          "page_ms": 2410,
+          "calls": [
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 1080,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 2409,
+              "bytes": 1090
+            }
+          ]
+        },
+        {
+          "page_ms": 2407,
+          "calls": [
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 1082,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 2407,
+              "bytes": 1090
+            }
+          ]
+        },
+        {
+          "page_ms": 2403,
+          "calls": [
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 1043,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 2403,
+              "bytes": 1090
+            }
+          ]
+        }
+      ]
+    },
+    "Organizaciones": {
+      "median_ms": 1191,
+      "samples": [
+        {
+          "page_ms": 1191,
+          "calls": [
+            {
+              "endpoint": "/api/organizations?per_page=15",
+              "status": 200,
+              "ms": 1191,
+              "bytes": 821
+            }
+          ]
+        },
+        {
+          "page_ms": 1223,
+          "calls": [
+            {
+              "endpoint": "/api/organizations?per_page=15",
+              "status": 200,
+              "ms": 1223,
+              "bytes": 821
+            }
+          ]
+        },
+        {
+          "page_ms": 1185,
+          "calls": [
+            {
+              "endpoint": "/api/organizations?per_page=15",
+              "status": 200,
+              "ms": 1185,
+              "bytes": 821
+            }
+          ]
+        }
+      ]
+    },
+    "Inscripciones": {
+      "median_ms": 5672,
+      "samples": [
+        {
+          "page_ms": 5647,
+          "calls": [
+            {
+              "endpoint": "/api/campaign-registrations?per_page=15",
+              "status": 200,
+              "ms": 2204,
+              "bytes": 3573
+            },
+            {
+              "endpoint": "/api/campaigns?per_page=100",
+              "status": 200,
+              "ms": 3278,
+              "bytes": 843
+            },
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 4321,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 5646,
+              "bytes": 1090
+            }
+          ]
+        },
+        {
+          "page_ms": 5683,
+          "calls": [
+            {
+              "endpoint": "/api/campaign-registrations?per_page=15",
+              "status": 200,
+              "ms": 2237,
+              "bytes": 3573
+            },
+            {
+              "endpoint": "/api/campaigns?per_page=100",
+              "status": 200,
+              "ms": 3276,
+              "bytes": 843
+            },
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 4352,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 5682,
+              "bytes": 1090
+            }
+          ]
+        },
+        {
+          "page_ms": 5672,
+          "calls": [
+            {
+              "endpoint": "/api/campaign-registrations?per_page=15",
+              "status": 200,
+              "ms": 2194,
+              "bytes": 3573
+            },
+            {
+              "endpoint": "/api/campaigns?per_page=100",
+              "status": 200,
+              "ms": 3270,
+              "bytes": 843
+            },
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 4311,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 5672,
+              "bytes": 1090
+            }
+          ]
+        }
+      ]
+    },
+    "Validación municipal": {
+      "median_ms": 5066,
+      "samples": [
+        {
+          "page_ms": 5059,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-reviews?per_page=15",
+              "status": 200,
+              "ms": 1765,
+              "bytes": 929
+            },
+            {
+              "endpoint": "/api/campaigns?per_page=100",
+              "status": 200,
+              "ms": 2840,
+              "bytes": 843
+            },
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 3881,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/organizations?per_page=100",
+              "status": 200,
+              "ms": 5058,
+              "bytes": 822
+            }
+          ]
+        },
+        {
+          "page_ms": 5100,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-reviews?per_page=15",
+              "status": 200,
+              "ms": 1798,
+              "bytes": 929
+            },
+            {
+              "endpoint": "/api/campaigns?per_page=100",
+              "status": 200,
+              "ms": 2837,
+              "bytes": 843
+            },
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 3913,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/organizations?per_page=100",
+              "status": 200,
+              "ms": 5100,
+              "bytes": 822
+            }
+          ]
+        },
+        {
+          "page_ms": 5066,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-reviews?per_page=15",
+              "status": 200,
+              "ms": 1760,
+              "bytes": 929
+            },
+            {
+              "endpoint": "/api/campaigns?per_page=100",
+              "status": 200,
+              "ms": 2837,
+              "bytes": 843
+            },
+            {
+              "endpoint": "/api/sectors?per_page=100",
+              "status": 200,
+              "ms": 3879,
+              "bytes": 975
+            },
+            {
+              "endpoint": "/api/organizations?per_page=100",
+              "status": 200,
+              "ms": 5065,
+              "bytes": 822
+            }
+          ]
+        }
+      ]
+    },
+    "Abastecimiento": {
+      "median_ms": 2408,
+      "samples": [
+        {
+          "page_ms": 2407,
+          "calls": [
+            {
+              "endpoint": "/api/toys?per_page=15",
+              "status": 200,
+              "ms": 1079,
+              "bytes": 631
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 2407,
+              "bytes": 1090
+            }
+          ]
+        },
+        {
+          "page_ms": 2589,
+          "calls": [
+            {
+              "endpoint": "/api/toys?per_page=15",
+              "status": 200,
+              "ms": 1255,
+              "bytes": 631
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 2589,
+              "bytes": 1090
+            }
+          ]
+        },
+        {
+          "page_ms": 2408,
+          "calls": [
+            {
+              "endpoint": "/api/toys?per_page=15",
+              "status": 200,
+              "ms": 1044,
+              "bytes": 631
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 2408,
+              "bytes": 1090
+            }
+          ]
+        }
+      ]
+    },
+    "Asignaciones": {
+      "median_ms": 2200,
+      "samples": [
+        {
+          "page_ms": 2199,
+          "calls": [
+            {
+              "endpoint": "/api/campaign-registrations?per_page=15&assignment=pending",
+              "status": 200,
+              "ms": 2199,
+              "bytes": 3573
+            }
+          ]
+        },
+        {
+          "page_ms": 2245,
+          "calls": [
+            {
+              "endpoint": "/api/campaign-registrations?per_page=15&assignment=pending",
+              "status": 200,
+              "ms": 2245,
+              "bytes": 3573
+            }
+          ]
+        },
+        {
+          "page_ms": 2200,
+          "calls": [
+            {
+              "endpoint": "/api/campaign-registrations?per_page=15&assignment=pending",
+              "status": 200,
+              "ms": 2200,
+              "bytes": 3573
+            }
+          ]
+        }
+      ]
+    },
+    "Entregas": {
+      "median_ms": 3739,
+      "samples": [
+        {
+          "page_ms": 3785,
+          "calls": [
+            {
+              "endpoint": "/api/deliveries/summary",
+              "status": 403,
+              "ms": 793,
+              "bytes": 21
+            },
+            {
+              "endpoint": "/api/deliveries/pending?per_page=15",
+              "status": 200,
+              "ms": 2857,
+              "bytes": 1365
+            },
+            {
+              "endpoint": "/api/deliveries?per_page=15",
+              "status": 200,
+              "ms": 3785,
+              "bytes": 546
+            }
+          ]
+        },
+        {
+          "page_ms": 3734,
+          "calls": [
+            {
+              "endpoint": "/api/deliveries/summary",
+              "status": 403,
+              "ms": 756,
+              "bytes": 21
+            },
+            {
+              "endpoint": "/api/deliveries/pending?per_page=15",
+              "status": 200,
+              "ms": 2818,
+              "bytes": 1365
+            },
+            {
+              "endpoint": "/api/deliveries?per_page=15",
+              "status": 200,
+              "ms": 3734,
+              "bytes": 546
+            }
+          ]
+        },
+        {
+          "page_ms": 3739,
+          "calls": [
+            {
+              "endpoint": "/api/deliveries/summary",
+              "status": 403,
+              "ms": 752,
+              "bytes": 21
+            },
+            {
+              "endpoint": "/api/deliveries/pending?per_page=15",
+              "status": 200,
+              "ms": 2809,
+              "bytes": 1365
+            },
+            {
+              "endpoint": "/api/deliveries?per_page=15",
+              "status": 200,
+              "ms": 3739,
+              "bytes": 546
+            }
+          ]
+        }
+      ]
+    },
+    "Usuarios": {
+      "median_ms": 3890,
+      "samples": [
+        {
+          "page_ms": 4034,
+          "calls": [
+            {
+              "endpoint": "/api/users?per_page=15",
+              "status": 200,
+              "ms": 1482,
+              "bytes": 2012
+            },
+            {
+              "endpoint": "/api/roles",
+              "status": 200,
+              "ms": 2670,
+              "bytes": 1800
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 4033,
+              "bytes": 1090
+            }
+          ]
+        },
+        {
+          "page_ms": 3886,
+          "calls": [
+            {
+              "endpoint": "/api/users?per_page=15",
+              "status": 200,
+              "ms": 1479,
+              "bytes": 2012
+            },
+            {
+              "endpoint": "/api/roles",
+              "status": 200,
+              "ms": 2557,
+              "bytes": 1800
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 3885,
+              "bytes": 1090
+            }
+          ]
+        },
+        {
+          "page_ms": 3890,
+          "calls": [
+            {
+              "endpoint": "/api/users?per_page=15",
+              "status": 200,
+              "ms": 1482,
+              "bytes": 2012
+            },
+            {
+              "endpoint": "/api/roles",
+              "status": 200,
+              "ms": 2561,
+              "bytes": 1800
+            },
+            {
+              "endpoint": "/api/delivery-points?per_page=100",
+              "status": 200,
+              "ms": 3889,
+              "bytes": 1090
+            }
+          ]
+        }
+      ]
+    },
+    "Reportes": {
+      "median_ms": 1538,
+      "samples": [
+        {
+          "page_ms": 1546,
+          "calls": [
+            {
+              "endpoint": "/api/reports",
+              "status": 200,
+              "ms": 760,
+              "bytes": 1862
+            },
+            {
+              "endpoint": "/api/dashboard",
+              "status": 422,
+              "ms": 1546,
+              "bytes": 112
+            }
+          ]
+        },
+        {
+          "page_ms": 1510,
+          "calls": [
+            {
+              "endpoint": "/api/reports",
+              "status": 200,
+              "ms": 755,
+              "bytes": 1862
+            },
+            {
+              "endpoint": "/api/dashboard",
+              "status": 422,
+              "ms": 1510,
+              "bytes": 112
+            }
+          ]
+        },
+        {
+          "page_ms": 1538,
+          "calls": [
+            {
+              "endpoint": "/api/reports",
+              "status": 200,
+              "ms": 753,
+              "bytes": 1862
+            },
+            {
+              "endpoint": "/api/dashboard",
+              "status": 422,
+              "ms": 1538,
+              "bytes": 112
+            }
+          ]
+        }
+      ]
+    },
+    "Planificación": {
+      "median_ms": 755,
+      "samples": [
+        {
+          "page_ms": 756,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-planning",
+              "status": 422,
+              "ms": 756,
+              "bytes": 112
+            }
+          ]
+        },
+        {
+          "page_ms": 755,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-planning",
+              "status": 422,
+              "ms": 755,
+              "bytes": 112
+            }
+          ]
+        },
+        {
+          "page_ms": 750,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-planning",
+              "status": 422,
+              "ms": 750,
+              "bytes": 112
+            }
+          ]
+        }
+      ]
+    },
+    "Rendición": {
+      "median_ms": 757,
+      "samples": [
+        {
+          "page_ms": 800,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-accountability",
+              "status": 422,
+              "ms": 800,
+              "bytes": 112
+            }
+          ]
+        },
+        {
+          "page_ms": 752,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-accountability",
+              "status": 422,
+              "ms": 752,
+              "bytes": 112
+            }
+          ]
+        },
+        {
+          "page_ms": 757,
+          "calls": [
+            {
+              "endpoint": "/api/municipal-accountability",
+              "status": 422,
+              "ms": 757,
+              "bytes": 112
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "csrf_ms": 466,
+  "logout_status": 204
+}

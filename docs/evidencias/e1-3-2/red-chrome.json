@@ -1,0 +1,598 @@
+{
+  "intervalsMs": {
+    "/api/deliveries/pending": [
+      15011,
+      15001,
+      14992
+    ],
+    "/api/deliveries/summary": [
+      15010,
+      15001,
+      14992
+    ]
+  },
+  "secondSessionIntervalsMs": {
+    "/api/deliveries/pending": [
+      15010,
+      15000
+    ],
+    "/api/deliveries/summary": [
+      15009,
+      15000
+    ]
+  },
+  "awaySeconds": 46.5,
+  "logoutSeconds": 46.5,
+  "afterLogout": [],
+  "startsAfterLeaving": 0,
+  "traffic": [
+    {
+      "kind": "start",
+      "ms": 81395411,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81395412,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81397169,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81397171
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81397474,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81397476
+    },
+    {
+      "kind": "start",
+      "ms": 81397484,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81397485,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/pending",
+      "ms": 81398231,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/pending",
+      "ms": 81398234
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/summary",
+      "ms": 81398603,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/summary",
+      "ms": 81398606
+    },
+    {
+      "kind": "start",
+      "ms": 81412493,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81412495,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81412495,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81413504,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81413506
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/pending",
+      "ms": 81413844,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/pending",
+      "ms": 81413847
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/summary",
+      "ms": 81414187,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/summary",
+      "ms": 81414189
+    },
+    {
+      "kind": "start",
+      "ms": 81427492,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81427496,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81427496,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81428384,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81428386
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/pending",
+      "ms": 81428819,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/pending",
+      "ms": 81428821
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/summary",
+      "ms": 81429164,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/summary",
+      "ms": 81429166
+    },
+    {
+      "kind": "start",
+      "ms": 81442486,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81442488,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81442488,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "loadingFailed",
+      "path": "/api/deliveries/summary",
+      "ms": 81442723,
+      "canceled": true
+    },
+    {
+      "kind": "loadingFailed",
+      "path": "/api/deliveries/pending",
+      "ms": 81442723,
+      "canceled": true
+    },
+    {
+      "kind": "start",
+      "ms": 81442723,
+      "path": "/api/deliveries",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81443403,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81443406
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries",
+      "ms": 81443944,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries",
+      "ms": 81443947
+    },
+    {
+      "kind": "start",
+      "ms": 81457489,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81457989,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81457991
+    },
+    {
+      "kind": "start",
+      "ms": 81472484,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81472988,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81472990
+    },
+    {
+      "kind": "start",
+      "ms": 81487497,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81488012,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81488014
+    },
+    {
+      "kind": "start",
+      "ms": 81489309,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81489309,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81490010,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81490011
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81490315,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81490317
+    },
+    {
+      "kind": "start",
+      "ms": 81490326,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81490326,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81490551,
+      "path": "/api/logout",
+      "verb": "POST"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/pending",
+      "ms": 81491158,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/pending",
+      "ms": 81491160
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/summary",
+      "ms": 81491802,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/summary",
+      "ms": 81491805
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/logout",
+      "ms": 81492092,
+      "status": 204
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/logout",
+      "ms": 81492092
+    },
+    {
+      "kind": "start",
+      "ms": 81539216,
+      "path": "/api/login",
+      "verb": "POST"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/login",
+      "ms": 81539780,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/login",
+      "ms": 81539783
+    },
+    {
+      "kind": "start",
+      "ms": 81539792,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81539792,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/pending",
+      "ms": 81540551,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/pending",
+      "ms": 81540553
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/summary",
+      "ms": 81540901,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/summary",
+      "ms": 81540903
+    },
+    {
+      "kind": "start",
+      "ms": 81554794,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81554795,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81554796,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81555675,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81555677
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/pending",
+      "ms": 81556015,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/pending",
+      "ms": 81556017
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/summary",
+      "ms": 81556355,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/summary",
+      "ms": 81556357
+    },
+    {
+      "kind": "start",
+      "ms": 81569787,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81569805,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81569805,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81570673,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81570676
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/pending",
+      "ms": 81571008,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/pending",
+      "ms": 81571010
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/summary",
+      "ms": 81571359,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/summary",
+      "ms": 81571361
+    },
+    {
+      "kind": "start",
+      "ms": 81584788,
+      "path": "/api/me",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81584805,
+      "path": "/api/deliveries/pending",
+      "verb": "GET"
+    },
+    {
+      "kind": "start",
+      "ms": 81584805,
+      "path": "/api/deliveries/summary",
+      "verb": "GET"
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/me",
+      "ms": 81585683,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/me",
+      "ms": 81585685
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/pending",
+      "ms": 81586018,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/pending",
+      "ms": 81586020
+    },
+    {
+      "kind": "responseReceived",
+      "path": "/api/deliveries/summary",
+      "ms": 81586362,
+      "status": 200
+    },
+    {
+      "kind": "loadingFinished",
+      "path": "/api/deliveries/summary",
+      "ms": 81586364
+    }
+  ]
+}
