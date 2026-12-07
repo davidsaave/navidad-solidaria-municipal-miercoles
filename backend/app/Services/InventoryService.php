@@ -108,17 +108,17 @@ class InventoryService
             ->lockForUpdate()->firstOrFail();
     }
 
-    public function reserve(User $actor, CampaignRegistration $registration, Toy $toy, int $quantity = 1): ToyAssignment
+    public function reserve(User $actor, CampaignRegistration $registration, Toy $toy, int $quantity = 1, bool $duringRegistration = false): ToyAssignment
     {
         $this->authorize($actor);
         if ($quantity < 1) {
             throw ValidationException::withMessages(['quantity' => 'La cantidad debe ser positiva.']);
         }
 
-        return DB::transaction(function () use ($actor, $registration, $toy, $quantity): ToyAssignment {
+        return DB::transaction(function () use ($actor, $registration, $toy, $quantity, $duringRegistration): ToyAssignment {
             MunicipalRegistrationReview::lock();
             $registration = CampaignRegistration::query()->lockForUpdate()->findOrFail($registration->id);
-            MunicipalRegistrationReview::assertEligible($registration);
+            MunicipalRegistrationReview::assertEligible($registration, allowPending: $duringRegistration);
             if ($registration->validation_status !== null && ($quantity !== 1
                 || $registration->assignments()->where('status', AssignmentStatus::Reserved)->exists())) {
                 throw ValidationException::withMessages(['registration' => 'La inscripción solo admite un regalo reservado.']);

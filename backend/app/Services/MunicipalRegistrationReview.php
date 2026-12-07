@@ -43,12 +43,13 @@ class MunicipalRegistrationReview
         return CampaignRegistration::query()->whereKey($registration->id)->withUnresolvedMunicipalMatches()->exists();
     }
 
-    public static function blockReason(CampaignRegistration $registration): ?string
+    public static function blockReason(CampaignRegistration $registration, bool $allowPending = false): ?string
     {
         if ($registration->status === RegistrationStatus::Cancelled) {
             return 'La inscripción está anulada.';
         }
-        if ($registration->validation_status !== null && $registration->validation_status !== 'validated') {
+        if ($registration->validation_status !== null && $registration->validation_status !== 'validated'
+            && ! ($allowPending && $registration->validation_status === 'pending')) {
             return 'La inscripción requiere validación municipal antes de asignar o entregar un juguete.';
         }
         if (self::unresolvedFor($registration)) {
@@ -64,9 +65,9 @@ class MunicipalRegistrationReview
             ->where('child_id', $child->id)->exists() ? 'El beneficiario ya recibió un regalo en esta campaña.' : null;
     }
 
-    public static function assertEligible(CampaignRegistration $registration): void
+    public static function assertEligible(CampaignRegistration $registration, bool $allowPending = false): void
     {
-        if ($reason = self::blockReason($registration)) {
+        if ($reason = self::blockReason($registration, $allowPending)) {
             throw ValidationException::withMessages(['registration' => $reason]);
         }
     }

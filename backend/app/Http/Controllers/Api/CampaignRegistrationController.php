@@ -8,6 +8,7 @@ use App\Models\CampaignRegistration;
 use App\Models\Child;
 use App\Models\DeliveryPoint;
 use App\Models\Guardian;
+use App\Models\InventoryBalance;
 use App\Models\Organization;
 use App\Models\Sector;
 use App\Models\User;
@@ -15,6 +16,7 @@ use App\Services\CampaignRegistrationService;
 use App\Services\ChildGuardianService;
 use App\Services\ChildRegistrationService;
 use App\Services\GuardianRegistrationService;
+use App\Services\InventoryService;
 use App\Services\MunicipalRegistrationReview;
 use App\Services\RutProtectionService;
 use App\Support\PickupQr;
@@ -65,6 +67,19 @@ class CampaignRegistrationController extends Controller
         return $page;
     }
 
+    public function availableToys(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'delivery_point_id' => ['required', 'integer', 'min:1'],
+            'age' => ['required', 'integer', 'between:0,10'],
+        ]);
+
+        return response()->json(['data' => InventoryBalance::query()
+            ->availableForAge((int) $data['delivery_point_id'], (int) $data['age'])
+            ->with('toy:id,name,sku')->orderBy('toy_id')
+            ->get(['id', 'toy_id', 'on_hand_quantity', 'reserved_quantity'])]);
+    }
+
     public function store(
         Request $request,
         ChildRegistrationService $children,
@@ -72,11 +87,13 @@ class CampaignRegistrationController extends Controller
         ChildGuardianService $links,
         CampaignRegistrationService $registrations,
         MunicipalRegistrationReview $review,
+        InventoryService $inventory,
     ): JsonResponse {
         $data = $request->validate([
             'campaign_id' => ['required', 'integer', 'exists:campaigns,id'],
             'delivery_point_id' => ['required', 'integer', 'exists:delivery_points,id'],
             'organization_id' => ['nullable', 'integer', 'min:1'],
+            'toy_id' => ['sometimes', 'required', 'integer', 'min:1'],
             'child.first_name' => ['required', 'string', 'max:100'],
             'child.last_name' => ['required', 'string', 'max:100'],
             'child.second_last_name' => ['nullable', 'string', 'max:100'],
@@ -102,8 +119,11 @@ class CampaignRegistrationController extends Controller
         ]);
         $actor = $request->user();
         $portal = $request->routeIs('portal.registration.store');
+        if (isset($data['toy_id'])) {
+            abort_unless(! $portal && $actor->can('inventory.manage'), 403);
+        }
 
-        return DB::transaction(function () use ($actor, $data, $portal, $children, $guardians, $links, $registrations, $review): JsonResponse {
+        return DB::transaction(function () use ($actor, $data, $portal, $children, $guardians, $links, $registrations, $review, $inventory): JsonResponse {
             MunicipalRegistrationReview::lock();
             $actor = User::query()->whereNull('deleted_at')->lockForUpdate()->findOrFail($actor->id);
             abort_unless($actor->canSignIn(), 403);
@@ -175,6 +195,16 @@ class CampaignRegistrationController extends Controller
                 $organization,
             );
             $review->attach($registration, $matches);
+            if (isset($data['toy_id'])) {
+                $balance = InventoryBalance::query()
+                    ->availableForAge($registration->delivery_point_id, $registration->ageAtCampaignReference())
+                    ->where('toy_id', $data['toy_id'])->with('toy')->first();
+                if (! $balance) {
+                    throw ValidationException::withMessages(['toy_id' => 'El juguete no es compatible o ya no tiene stock disponible en este punto.']);
+                }
+
+                $inventory->reserve($actor, $registration, $balance->toy, duringRegistration: true);
+            }
 
             return response()->json(['data' => $portal ? $this->portalDetails($registration->load(['child', 'campaign', 'deliveryPoint.sector', 'deliveryPoint.schedules', 'latestRejectionRequest'])) : $this->serialize($this->baseQuery()->findOrFail($registration->id))], JsonResponse::HTTP_CREATED);
         }, attempts: 3);

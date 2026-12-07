@@ -124,6 +124,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
         Route::get('/campaign-registrations/{campaignRegistration}', [CampaignRegistrationController::class, 'show'])->whereNumber('campaignRegistration');
     });
     Route::middleware('can:registrations.general.create')->post('/campaign-registrations', [CampaignRegistrationController::class, 'store']);
+    Route::middleware(['can:registrations.general.create', 'can:inventory.manage'])
+        ->get('/campaign-registrations/available-toys', [CampaignRegistrationController::class, 'availableToys']);
 
     Route::middleware('can:registrations.general.view')->group(function (): void {
         Route::get('/municipal-reviews', [MunicipalReviewController::class, 'index']);

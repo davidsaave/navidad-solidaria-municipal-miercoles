@@ -74,16 +74,10 @@ class ToyAssignmentController extends Controller
 
     private function compatibleBalances(CampaignRegistration $registration): Builder
     {
-        $query = InventoryBalance::query()->where('delivery_point_id', $registration->delivery_point_id);
         if (! in_array($registration->status, [RegistrationStatus::Registered, RegistrationStatus::ToyAssigned], true)) {
-            return $query->whereRaw('1 = 0');
+            return InventoryBalance::query()->whereRaw('1 = 0');
         }
-        $age = $registration->ageAtCampaignReference();
 
-        return $query->whereColumn('on_hand_quantity', '>', 'reserved_quantity')
-            ->whereRelation('deliveryPoint', 'is_active', true)
-            ->whereHas('toy', fn ($toy) => $toy->where('is_active', true)
-                ->where(fn ($toy) => $toy->whereNull('recommended_age_min')->orWhere('recommended_age_min', '<=', $age))
-                ->where(fn ($toy) => $toy->whereNull('recommended_age_max')->orWhere('recommended_age_max', '>=', $age)));
+        return InventoryBalance::query()->availableForAge($registration->delivery_point_id, $registration->ageAtCampaignReference());
     }
 }
