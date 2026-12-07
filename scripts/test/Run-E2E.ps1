@@ -2,7 +2,9 @@
 param(
     [int]$BackendPort = 8090,
     [int]$FrontendPort = 5190,
-    [string]$Output = (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'docs\evaluacion-final\evidencias\e2e')
+    [string]$Output = (Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'docs\evaluacion-final\evidencias\e2e'),
+    # Recorrido a ejecutar dentro de scripts/test (por defecto, la verificación E2E).
+    [ValidateSet('e2e.mjs', 'manual.mjs')][string]$Script = 'e2e.mjs'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -126,7 +128,7 @@ echo 'Administrador inicial creado.'.PHP_EOL;
     $env:E2E_BASE = $frontendUrl
     $env:E2E_OUTPUT = $Output
     $env:E2E_CHROME = $chrome
-    & node (Join-Path $PSScriptRoot 'e2e.mjs')
+    & node (Join-Path $PSScriptRoot $Script)
     $exit = $LASTEXITCODE
 } finally {
     foreach ($process in $processes) { if ($process -and -not $process.HasExited) { & taskkill /PID $process.Id /T /F | Out-Null } }

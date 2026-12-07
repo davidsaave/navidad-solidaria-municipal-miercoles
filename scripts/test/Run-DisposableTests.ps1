@@ -2,7 +2,9 @@
 param(
     [string]$Filter,
     [string]$Output = (Join-Path ([IO.Path]::GetTempPath()) 'nsm-phpunit'),
-    [switch]$KeepRunning
+    [switch]$KeepRunning,
+    # Muestra el nombre de cada prueba en lugar de puntos.
+    [switch]$TestDox
 )
 
 $ErrorActionPreference = 'Stop'
@@ -110,6 +112,7 @@ echo 'Destino verificado: 127.0.0.1:'.$r->port.'/'.$r->db.' como '.$r->role.PHP_
 
         $arguments = @('vendor/bin/phpunit', '-c', $configPath, '--do-not-cache-result', '--colors=never')
         if ($Filter) { $arguments += @('--filter', $Filter) }
+        if ($TestDox) { $arguments += '--testdox' }
         & php @arguments 2>&1 | Tee-Object -FilePath (Join-Path $Output 'phpunit.out')
         $exit = $LASTEXITCODE
         "PHPUnit terminó con código $exit"
