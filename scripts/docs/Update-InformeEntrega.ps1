@@ -187,9 +187,40 @@ try {
     Set-ParagraphText (Find-Heading '4.1 Modelo de datos') '4.1 Modelo de datos (relacional o físico)'
     Set-ParagraphText (Find-Heading '4.4 Pruebas de sistema') '4.4 Pruebas de sistema (mínimo 4 pruebas)'
 
-    # 3. Introducción: citas de las tecnologías empleadas
-    $intro = Find-Paragraph 'La interfaz usa React, TypeScript y Bootstrap.'
-    Set-ParagraphText $intro $data.introduccion
+    # Reescribe un capítulo completo con subtítulos numerados (Título 2), párrafos, listas,
+    # tablas y espacios reservados resaltados para que el equipo los complete.
+    function Write-Chapter($Heading, $NextHeading, $Sections) {
+        Clear-Section $Heading $NextHeading
+        $script:cursor = $Heading
+        foreach ($section in $Sections) {
+            [void](Add-Block $section.titulo 'Título 2' $null)
+            foreach ($text in @($section.parrafos)) { if ($text) { [void](Add-Block $text) } }
+            foreach ($text in @($section.lista)) {
+                if (-not $text) { continue }
+                $item = Add-Block $text
+                $item.LeftIndent = 22
+                $item.FirstLineIndent = -22
+            }
+            if ($section.usar_tecnologias) { [void](Add-Block $data.introduccion) }
+            if ($section.tabla) {
+                [void](Add-Block $section.tabla.titulo 'Descripción' $tableCaptionFormat)
+                Add-Table $section.tabla.encabezado @($section.tabla.filas | ForEach-Object { , @($_) }) $section.tabla.anchos
+            }
+            foreach ($text in @($section.cierre)) { if ($text) { [void](Add-Block $text) } }
+            foreach ($text in @($section.reservado)) {
+                if (-not $text) { continue }
+                $mark = Add-Block $text
+                $mark.Range.HighlightColorIndex = 7
+                $mark.Range.Font.Bold = $true
+            }
+        }
+        # El capítulo siguiente empieza en página nueva.
+        $NextHeading.Format.PageBreakBefore = -1
+    }
+
+    # 3. Introducción: contexto, objetivos y alcance
+    Write-Chapter (Find-Heading '3. Introducción') (Find-Heading '4. Desarrollo') $data.introduccion_secciones
+    Write-Host 'Introducción actualizada.'
 
     # 3b. Modelo de datos: diagramas entidad-relación, cardinalidad y normalización
     $model = Find-Heading '4.1 Modelo de datos (relacional o físico)'
@@ -265,9 +296,8 @@ try {
     Write-Host 'Sección 4.5 actualizada.'
 
     # 7. Conclusión y bibliografía
-    $conclusion = Find-Heading '5. Conclusión'
-    $script:cursor = (Find-Paragraph 'En el cierre se identificó y corrigió')
-    [void](Add-Block $data.conclusion)
+    Write-Chapter (Find-Heading '5. Conclusión') (Find-Heading '6. Bibliografía') $data.conclusion_secciones
+    Write-Host 'Conclusión actualizada.'
     $bibliography = Find-Heading '6. Bibliografía'
     $doc.Range($bibliography.Range.End, $doc.Content.End).Delete() | Out-Null
     $script:cursor = $bibliography

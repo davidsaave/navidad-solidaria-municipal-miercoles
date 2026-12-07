@@ -456,7 +456,6 @@
       ]
     }
   ],
-  "conclusion": "En la preparación final se revisó el sistema con ocho pruebas de sistema y un recorrido completo de los tres roles. Ese recorrido reveló un error de permisos en las solicitudes de rechazo del Encargado, que se corrigió y quedó cubierto por una prueba de regresión. Esto muestra el valor de probar la aplicación con cuentas reales de cada rol, además de las pruebas automatizadas del backend.",
   "bibliografia": [
     {
       "autor": "Bergmann, S.",
@@ -696,5 +695,185 @@
         "Documentos completos. activity_logs.metadata (json) y delivery_receipts.items_snapshot (jsonb) se leen completos y no se filtran por sus campos internos, por lo que no se descompusieron en tablas."
       ]
     }
-  }
+  },
+  "introduccion_secciones": [
+    {
+      "titulo": "3.1 Contexto del problema",
+      "parrafos": [
+        "Cada año, la Municipalidad organiza la campaña Navidad Solidaria para entregar un juguete a niños y niñas de 0 a 10 años de la comuna. La campaña se organiza por territorios: las Juntas de Vecinos y otras organizaciones participantes, como jardines infantiles, inscriben a los niños, y la Municipalidad compra los juguetes, los distribuye a los puntos de entrega y rinde cuenta de lo entregado.",
+        "Antes de este proyecto, el proceso se apoyaba en planillas de papel que luego se traspasaban a mano a Excel. Esto provocaba retrasos en la recepción de los registros, beneficiarios duplicados entre organizaciones, datos sin validar y entregas sin firma ni recepción conforme. Al cierre, la Municipalidad no contaba con información exacta y verificable para rendir cuentas ante la Contraloría."
+      ]
+    },
+    {
+      "titulo": "3.2 Objetivo general",
+      "parrafos": [
+        "Desarrollar una aplicación web que digitalice y centralice la campaña Navidad Solidaria Municipal, desde la inscripción de los niños hasta la entrega del juguete y la rendición, con control de acceso por rol y trazabilidad de cada operación."
+      ]
+    },
+    {
+      "titulo": "3.3 Objetivos específicos",
+      "lista": [
+        "1) Gestionar usuarios con tres roles (Administrador, Encargado y Entregador) y limitar a cada uno a su organización o a su punto de entrega.",
+        "2) Registrar en línea a los niños y a sus apoderados, validar el RUT, la edad y los datos obligatorios, y detectar duplicados entre organizaciones.",
+        "3) Administrar los territorios, las organizaciones, los puntos de entrega, las campañas y sus horarios.",
+        "4) Planificar la cantidad de regalos por territorio, organización, tramo de edad y sexo, y controlar las compras, las recepciones y las existencias de cada punto.",
+        "5) Registrar cada entrega con la verificación del apoderado o de un tercero autorizado, firma electrónica simple, código QR y fotografía opcional, y emitir una constancia.",
+        "6) Generar estadísticas, reportes exportables y la rendición municipal con datos verificables.",
+        "7) Proteger los datos personales, en especial los de menores, mediante cifrado, validación en el servidor e integridad referencial en PostgreSQL."
+      ]
+    },
+    {
+      "titulo": "3.4 Alcance de la solución",
+      "parrafos": [
+        "La solución es una aplicación web con tres perfiles. El Administrador gestiona usuarios, territorios, organizaciones, puntos de entrega, campañas, la validación municipal de las inscripciones, el abastecimiento, la planificación y los reportes. El Encargado inscribe a los niños de su organización y solicita rechazos. El Entregador registra las entregas de su punto.",
+        "El sistema cubre el ciclo completo de una campaña: inscripción, validación y revisión de duplicados, planificación de regalos, compras y recepción, existencias por punto, asignación de juguetes, entrega con firma y constancia, estadísticas, reportes y rendición. Los datos se guardan en PostgreSQL; la base remota funciona en Supabase.",
+        "Quedan fuera del alcance de esta entrega la publicación del sistema en Render, la prueba de resistencia de 30 minutos con 50 sesiones simultáneas y la validación con funcionarios municipales y datos reales. Las pruebas de este informe usan datos sintéticos."
+      ],
+      "usar_tecnologias": true
+    }
+  ],
+  "conclusion_secciones": [
+    {
+      "titulo": "5.1 Logros técnicos",
+      "parrafos": [
+        "Se construyó una aplicación web completa con React 19 y TypeScript en el frontend, una API REST en Laravel 13 y PostgreSQL 17 como base de datos. El modelo tiene 48 tablas, 88 llaves foráneas y 63 restricciones CHECK, de modo que la propia base rechaza los datos incoherentes aunque fallara una validación de la aplicación.",
+        "Cada endpoint verifica el rol, el permiso y el ámbito del usuario (organización o punto de entrega). El RUT, los contactos de los apoderados, los motivos de rechazo y los códigos QR se guardan cifrados, y el RUT se busca mediante un HMAC sin descifrarlo. Las operaciones críticas, como reservar un juguete o registrar una entrega, se ejecutan en transacciones con bloqueos, para que dos usuarios simultáneos no puedan entregar dos veces ni reservar más existencias de las disponibles.",
+        "La calidad se verificó con 163 pruebas automatizadas del backend (2.282 aserciones), ocho pruebas de sistema y un recorrido completo en Chrome con 60 comprobaciones aprobadas. Contra la base remota de Supabase, las pantallas medidas pasaron a responder entre cuatro y seis veces más rápido después de reducir los viajes de red por consulta."
+      ]
+    },
+    {
+      "titulo": "5.2 Cumplimiento de los requerimientos iniciales",
+      "parrafos": [
+        "La Tabla 105 evalúa uno por uno los requerimientos planteados al inicio del proyecto, agrupados por área a partir del documento de requerimientos de la Municipalidad: los problemas que necesitaba resolver y las funciones que pidió."
+      ],
+      "tabla": {
+        "titulo": "Tabla 105. Cumplimiento de los requerimientos iniciales",
+        "encabezado": [
+          "N°",
+          "Requerimiento inicial",
+          "Estado",
+          "Evidencia en el sistema"
+        ],
+        "anchos": [
+          0.06,
+          0.3,
+          0.14,
+          0.5
+        ],
+        "filas": [
+          [
+            "1",
+            "Reemplazar las planillas de papel y el traspaso manual a Excel.",
+            "Cumplido",
+            "Las inscripciones se ingresan en el portal del Encargado y quedan en PostgreSQL. Los reportes se exportan a Excel desde el sistema (4.5)."
+          ],
+          [
+            "2",
+            "Reducir los retrasos en la recepción de los registros.",
+            "Cumplido",
+            "Cada inscripción aparece de inmediato en la bandeja de validación municipal del Administrador (4.5)."
+          ],
+          [
+            "3",
+            "Evitar beneficiarios duplicados entre organizaciones.",
+            "Cumplido",
+            "El RUT del niño se busca por HMAC con un índice único, el sistema marca posibles duplicados para revisión municipal y la base impide inscribir dos veces al mismo niño en una campaña (4.1; P3 y P5 en 4.4)."
+          ],
+          [
+            "4",
+            "Validar los datos ingresados.",
+            "Cumplido",
+            "El backend valida el RUT con su dígito verificador, la edad, el apoderado obligatorio y los formatos; la base agrega restricciones CHECK y llaves foráneas (4.2; P3)."
+          ],
+          [
+            "5",
+            "Atender a niños de 0 a 10 años, en los tramos 0–3, 4–7 y 8–10.",
+            "Cumplido",
+            "La edad se valida a la fecha de inicio de la campaña, y la planificación y los reportes agrupan por esos tramos."
+          ],
+          [
+            "6",
+            "Perfiles para la Municipalidad y las organizaciones, con acceso limitado a su ámbito.",
+            "Cumplido",
+            "Hay tres roles: el Administrador, el Encargado asociado a su organización y el Entregador asociado a su punto. Desactivar una cuenta cierra sus sesiones (P1 y P2)."
+          ],
+          [
+            "7",
+            "Administrar territorios, organizaciones, puntos de entrega y campañas.",
+            "Cumplido",
+            "Pantallas del Administrador (4.5) y tablas sectors, organizations, delivery_points, campaigns y delivery_schedules (4.1)."
+          ],
+          [
+            "8",
+            "Registrar a los beneficiarios y a sus adultos responsables.",
+            "Cumplido",
+            "Postulación por pasos con los datos del niño, del apoderado y del punto de entrega (4.5, Encargado). El RUT y los contactos se guardan cifrados."
+          ],
+          [
+            "9",
+            "Planificar los regalos: requeridos, disponibles, reservados, entregados y pendientes.",
+            "Cumplido",
+            "Planificación por territorio, organización, tramo de edad y sexo, calculada en PostgreSQL (4.3 y 4.5)."
+          ],
+          [
+            "10",
+            "Controlar el abastecimiento, el inventario por punto y la distribución.",
+            "Cumplido",
+            "Compras, recepciones, bodega central, existencias por punto y movimientos de inventario registrados en transacciones (4.5; P5)."
+          ],
+          [
+            "11",
+            "Registrar las entregas con firma o recepción conforme.",
+            "Cumplido",
+            "Verificación del apoderado por RUT o de un tercero autorizado, código QR, firma electrónica simple, fotografía opcional y constancia. Una inscripción no se puede entregar dos veces (P4; 4.5, Entregador)."
+          ],
+          [
+            "12",
+            "Contar con información exacta para rendir cuentas ante la Contraloría.",
+            "Cumplido parcialmente",
+            "Estadísticas, reportes y rendición municipal exportables (4.5). Falta conciliar las exportaciones con una fuente independiente en un ensayo municipal."
+          ],
+          [
+            "13",
+            "Proteger los datos personales, en especial los de menores.",
+            "Cumplido",
+            "Cifrado del RUT, los contactos, los motivos de rechazo y los códigos QR; búsqueda por HMAC y autorización por rol en cada endpoint (4.3)."
+          ],
+          [
+            "14",
+            "Soportar una campaña de gran volumen.",
+            "Cumplido parcialmente",
+            "Se probaron exportaciones de volumen y se midieron las pantallas contra Supabase (4.4). La prueba de resistencia de 30 minutos con 50 sesiones no se ejecutó."
+          ],
+          [
+            "15",
+            "Publicar el sistema en Render con la base en Supabase.",
+            "Pendiente",
+            "La base remota funciona en Supabase y la imagen Docker está preparada, pero la publicación en Render no se ha realizado."
+          ]
+        ]
+      },
+      "cierre": [
+        "En resumen, se cumplen 12 de los 15 requerimientos, dos se cumplen parcialmente y uno queda pendiente. Los tres casos dependen de ensayos con volumen real, de la validación municipal o de la publicación del sistema, no de funciones que falten en la aplicación."
+      ]
+    },
+    {
+      "titulo": "5.3 Dificultades superadas",
+      "parrafos": [
+        "Separar organizaciones y puntos de entrega. Al principio el sistema no tenía una entidad para las organizaciones: el ámbito del Encargado se definía por el punto de entrega, aunque una Junta de Vecinos y un punto de entrega no son necesariamente lo mismo. Se agregó la tabla organizations, separada de delivery_points, con adscripciones vigentes por usuario (organization_memberships). Así cada Encargado queda limitado a su organización y cada Entregador, a su punto.",
+        "Lentitud con la base remota. La principal dificultad técnica fue identificar cuánto tiempo correspondía al servidor HTTP, a Laravel y a las consultas en PostgreSQL. Las mediciones mostraron que OPcache reducía el tiempo de respuesta y que la causa principal de la lentitud con Supabase era la cantidad de viajes de red por consulta y por solicitud. Al reducirlos, las pantallas medidas pasaron a responder entre cuatro y seis veces más rápido.",
+        "Exportaciones de gran volumen. La rendición con muchos registros obligó a separar la selección de los datos de la generación del archivo. El escritor de la rendición aplica un límite de 90 segundos y valida cada fila al recibirla.",
+        "Operaciones simultáneas. Dos operadores podían intentar entregar el mismo juguete o reservar la misma existencia al mismo tiempo. Se resolvió con transacciones, bloqueos de fila e índices únicos parciales, y se comprobó con pruebas de concurrencia (P5).",
+        "Errores que solo aparecen con cada rol. El recorrido completo con cuentas de los tres roles reveló que el Encargado recibía un error de permisos al solicitar el rechazo de una postulación. Se corrigió y quedó cubierto por una prueba de regresión. Esto mostró que hay que probar la aplicación con cuentas reales de cada rol, además de las pruebas automatizadas del backend."
+      ]
+    },
+    {
+      "titulo": "5.4 Aprendizajes del equipo",
+      "reservado": [
+        "[ESPACIO RESERVADO: el equipo debe redactar aquí sus aprendizajes antes de la entrega. Borrar este aviso al completarlo.]",
+        "Aprendizajes de David Saavedra: [por completar]",
+        "Aprendizajes de Franco Castro: [por completar]"
+      ]
+    }
+  ]
 }
