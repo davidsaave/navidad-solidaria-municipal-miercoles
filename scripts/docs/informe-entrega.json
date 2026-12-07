@@ -45,11 +45,11 @@
       "captura": "P3.png",
       "herramienta": "PHPUnit 12.5",
       "caso": "Validación de datos de inscripción",
-      "entrada": "RUT con dígito verificador incorrecto, edad fuera de 1 a 10 años e inscripción sin apoderado",
+      "entrada": "RUT con dígito verificador incorrecto, edad fuera de 0 a 10 años e inscripción sin apoderado",
       "esperado": "Respuesta 422 sin registros parciales; RUT válido guardado cifrado",
       "obtenido": "3 pruebas aprobadas, 21 aserciones",
       "evidencia": "Figura 30",
-      "detalle": "Herramienta: PHPUnit. Caso: el backend valida los datos de la inscripción aunque el frontend también lo haga. Entrada: RUT con dígito verificador incorrecto, fecha de nacimiento fuera del rango de 1 a 10 años e inscripción sin apoderado; luego RUT válidos de niño y apoderado. Resultado esperado: respuesta 422 sin registros parciales para los datos inválidos, y RUT válidos guardados cifrados y buscables por HMAC. Resultado obtenido: 3 pruebas aprobadas, 21 aserciones.",
+      "detalle": "Herramienta: PHPUnit. Caso: el backend valida los datos de la inscripción aunque el frontend también lo haga. Entrada: RUT con dígito verificador incorrecto, fecha de nacimiento fuera del rango de 0 a 10 años (posterior al inicio de la campaña o de un niño de 11 años) e inscripción sin apoderado; luego RUT válidos de niño y apoderado. Resultado esperado: respuesta 422 sin registros parciales para los datos inválidos, y RUT válidos guardados cifrados y buscables por HMAC. Resultado obtenido: 3 pruebas aprobadas, 21 aserciones.",
       "figura": "Figura 30. P3 · Pruebas de validación de RUT, edad y apoderado"
     },
     {

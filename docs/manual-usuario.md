@@ -1,6 +1,6 @@
 # Manual de usuario
 
-Navidad Solidaria Municipal ayuda a registrar a niñas y niños de 1 a 10 años y coordinar la entrega municipal de juguetes, desde la postulación hasta el comprobante.
+Navidad Solidaria Municipal ayuda a registrar a niñas y niños de 0 a 10 años y coordinar la entrega municipal de juguetes, desde la postulación hasta el comprobante.
 
 ## Acceso y roles
 

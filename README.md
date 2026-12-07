@@ -1,6 +1,6 @@
 # Navidad Solidaria Municipal
 
-Sistema web para organizar una campaña municipal de entrega de juguetes a niños y niñas de 1 a 10 años: inscripción de beneficiarios, validación municipal, inventario, asignación de juguetes, entrega con firma y comprobante, y reportes.
+Sistema web para organizar una campaña municipal de entrega de juguetes a niños y niñas de 0 a 10 años: inscripción de beneficiarios, validación municipal, inventario, asignación de juguetes, entrega con firma y comprobante, y reportes.
 
 Proyecto Integrado (TIHI43) · INACAP Sede Santiago Sur.
 

@@ -115,7 +115,7 @@ La detección de posibles duplicados de niños compara nombres normalizados sin 
 | `GET /api/campaign-registrations`, `GET /api/campaign-registrations/{id}`, `GET /api/campaign-registrations/code/{code}` | `campaign_registrations.view` | Lista, detalle y consulta por código. |
 | `POST /api/campaign-registrations` | `campaign_registrations.create` | Crea inscripción, niño/apoderado si corresponde y vínculo histórico dentro de una transacción. |
 
-La inscripción calcula la edad con la fecha de inicio de la campaña, valida edad de 1 a 10 años, RUT chileno y punto activo del sector elegido. Los posibles duplicados requieren confirmación humana explícita. Los códigos `NAV-AAAA-NNNNNN` se generan en backend y la API de consulta no revela RUT. La preparación de QR se limita a disponer del código identificador: escaneo, entregas y comprobantes no forman parte de C1.
+La inscripción calcula la edad con la fecha de inicio de la campaña, valida edad de 0 a 10 años, RUT chileno y punto activo del sector elegido. Los posibles duplicados requieren confirmación humana explícita. Los códigos `NAV-AAAA-NNNNNN` se generan en backend y la API de consulta no revela RUT. La preparación de QR se limita a disponer del código identificador: escaneo, entregas y comprobantes no forman parte de C1.
 
 La matriz C1 permite a Administrador y Coordinador administrar campañas, sectores y puntos. Encargado puede consultar opciones e inscribir según sus permisos; Entregador no puede consultar directorios privados ni crear inscripciones. Todas estas reglas se aplican en middleware/controladores Laravel, además de reflejarse en la navegación React.
 

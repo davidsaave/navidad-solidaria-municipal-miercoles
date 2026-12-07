@@ -4,7 +4,7 @@ Documento de apoyo para el equipo. No forma parte del ZIP de entrega.
 
 ## 1. Mensaje central (1 minuto)
 
-El sistema administra una campaña municipal de juguetes para niños de 1 a 10 años, desde la inscripción hasta la entrega con firma. React consume una API REST en Laravel; los datos viven en PostgreSQL (Supabase) y solo el backend se conecta a la base. Cada acción se autoriza por rol y queda auditada.
+El sistema administra una campaña municipal de juguetes para niños de 0 a 10 años, desde la inscripción hasta la entrega con firma. React consume una API REST en Laravel; los datos viven en PostgreSQL (Supabase) y solo el backend se conecta a la base. Cada acción se autoriza por rol y queda auditada.
 
 ## 2. Arquitectura en una frase por capa
 
