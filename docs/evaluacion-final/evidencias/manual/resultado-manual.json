@@ -1,0 +1,106 @@
+{
+  "started_at": "2026-12-07T14:43:44.332Z",
+  "checks": [
+    {
+      "name": "Administrador inicia sesión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Datos sintéticos preparados",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Crea Encargado",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Crea Entregador",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Encargado inicia sesión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Encargado registra una postulación",
+      "ok": true,
+      "detail": "NAV-2026-000005"
+    },
+    {
+      "name": "Entregador inicia sesión",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Entregador confirma la entrega con firma",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "La inscripción ya entregada no permite otra entrega",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Entregador no accede a la administración de usuarios",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Cuenta desactivada no puede iniciar sesión",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    "01-acceso-inicio-sesion.png",
+    "02-acceso-recuperar-contrasena.png",
+    "25-admin-usuarios-crear.png",
+    "26-admin-usuarios-creado.png",
+    "10-admin-inicio.png",
+    "11-admin-campanas.png",
+    "12-admin-territorios-puntos.png",
+    "13-admin-organizaciones.png",
+    "14-admin-inscripciones.png",
+    "15-admin-validacion.png",
+    "18-admin-abastecimiento.png",
+    "21-admin-entregas.png",
+    "16-admin-validacion-revision.png",
+    "19-admin-asignacion-seleccion.png",
+    "20-admin-asignacion-reservada.png",
+    "30-encargado-inicio.png",
+    "31-encargado-postulacion-paso1.png",
+    "32-encargado-postulacion-paso2.png",
+    "33-encargado-postulacion-paso3.png",
+    "34-encargado-postulacion-paso4.png",
+    "35-encargado-postulacion-confirmada.png",
+    "36-encargado-constancia.png",
+    "37-encargado-consulta.png",
+    "38-encargado-rechazo-confirmar.png",
+    "39-encargado-rechazo-enviada.png",
+    "17-admin-solicitudes.png",
+    "17b-admin-solicitudes-resolver.png",
+    "40-entregador-inicio.png",
+    "41-entregador-escanear-qr.png",
+    "42-entregador-registrar-entrega.png",
+    "43-entregador-entrega-confirmada.png",
+    "44-entregador-comprobante.png",
+    "45-entregador-entregas-completadas.png",
+    "46-entregador-entrega-repetida.png",
+    "22-admin-reportes-estadisticas.png",
+    "23-admin-reportes-planificacion.png",
+    "24-admin-reportes-rendicion.png",
+    "24b-admin-reportes-exportacion.png",
+    "21b-admin-entregas-completadas.png",
+    "27-admin-usuarios-desactivado.png",
+    "03-acceso-cuenta-desactivada.png"
+  ],
+  "finished_at": "2026-12-07T14:45:34.029Z",
+  "passed": 11,
+  "failed": 0
+}
