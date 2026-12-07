@@ -1,0 +1,78 @@
+{
+  "counts": {
+    "tables": 48,
+    "columns": 406,
+    "fks": 88,
+    "relations": 85,
+    "pks": 48,
+    "checks": 63,
+    "uniques": 55,
+    "oneToOne": 7
+  },
+  "diagrams": [
+    {
+      "file": "01-general",
+      "title": "Vista general",
+      "width": 2816,
+      "height": 896,
+      "relations": 64,
+      "tables": 48
+    },
+    {
+      "file": "02-acceso",
+      "title": "Acceso y seguridad",
+      "width": 1855,
+      "height": 955,
+      "relations": 12,
+      "tables": 10
+    },
+    {
+      "file": "03-territorio",
+      "title": "Territorio, organizaciones y campañas",
+      "width": 1488,
+      "height": 864,
+      "relations": 10,
+      "tables": 7
+    },
+    {
+      "file": "04-beneficiarios",
+      "title": "Beneficiarios e inscripciones",
+      "width": 1996,
+      "height": 1294,
+      "relations": 21,
+      "tables": 7
+    },
+    {
+      "file": "05-compras",
+      "title": "Catálogo, compras y recepción",
+      "width": 1725,
+      "height": 786,
+      "relations": 12,
+      "tables": 7
+    },
+    {
+      "file": "06-inventario",
+      "title": "Existencias y asignación",
+      "width": 1809,
+      "height": 934,
+      "relations": 12,
+      "tables": 3
+    },
+    {
+      "file": "07-entrega",
+      "title": "Autorización y entrega",
+      "width": 1916,
+      "height": 1363,
+      "relations": 20,
+      "tables": 6
+    },
+    {
+      "file": "08-infraestructura",
+      "title": "Infraestructura de Laravel",
+      "width": 1407,
+      "height": 683,
+      "relations": 0,
+      "tables": 8
+    }
+  ]
+}

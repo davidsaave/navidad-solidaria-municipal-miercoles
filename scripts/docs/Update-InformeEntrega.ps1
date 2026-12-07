@@ -15,9 +15,13 @@ if (-not $Portada) { $Portada = Join-Path $root 'entrega-final\portada.json' }
 $evidence = Join-Path $root 'docs\evaluacion-final\evidencias'
 $manual = Join-Path $evidence 'manual\capturas'
 $tests = Join-Path $evidence 'informe\pruebas'
+$diagrams = Join-Path $evidence 'modelo\png'
 $cover = Get-Content -Raw -Encoding UTF8 $Portada | ConvertFrom-Json
 $data = Get-Content -Raw -Encoding UTF8 (Join-Path $here 'informe-entrega.json') | ConvertFrom-Json
 
+foreach ($figure in $data.modelo.figuras) {
+    if (-not (Test-Path (Join-Path $diagrams $figure[0]))) { throw "Falta el diagrama $($figure[0]). Ejecute Build-ModeloDatos.ps1." }
+}
 foreach ($figure in @($data.pruebas) + @($data.manual | ForEach-Object { $_.figuras })) {
     $folder = if ($figure.captura -like 'P*') { $tests } else { $manual }
     if (-not (Test-Path (Join-Path $folder $figure.captura))) { throw "Falta la captura $($figure.captura)." }
@@ -96,16 +100,30 @@ try {
         $script:cursor = $paragraph
         $paragraph
     }
-    function Add-Figure([string]$File, [string]$Caption) {
+    function Add-Figure([string]$File, [string]$Caption, [double]$MaxWidth = $contentWidth, [double]$MaxHeight = $maxHeight, [switch]$NewPage, [switch]$Fill) {
         $paragraph = Add-Block '' 'Normal' $imageFormat
         $target = $paragraph.Range
         [void]$target.MoveEnd(1, -1)
         $picture = $doc.InlineShapes.AddPicture($File, $false, $true, $target)
         $picture.LockAspectRatio = -1
-        if ($picture.Width -gt $contentWidth) { $picture.Width = $contentWidth }
-        if ($picture.Height -gt $maxHeight) { $picture.Height = $maxHeight }
+        # Word ajusta la imagen a la columna vertical al insertarla; -Fill la amplía al máximo indicado.
+        if ($Fill) { $picture.Width = $MaxWidth }
+        if ($picture.Width -gt $MaxWidth) { $picture.Width = $MaxWidth }
+        if ($picture.Height -gt $MaxHeight) { $picture.Height = $MaxHeight }
         $paragraph.KeepWithNext = -1
+        if ($NewPage) { $paragraph.Format.PageBreakBefore = -1 }
         [void](Add-Block $Caption 'Descripción' $captionFormat)
+        $script:lastFigure = $paragraph
+    }
+    # Salto de sección (página siguiente) después del cursor. El párrafo vacío que queda
+    # al inicio de la nueva sección se reutiliza como siguiente bloque.
+    function Add-SectionBreak {
+        $paragraph = Add-Block '' 'Normal'
+        $start = $paragraph.Range.Start
+        $doc.Range($start, $start).InsertBreak(2)
+        $next = $doc.Range($start + 1, $start + 1).Paragraphs.Item(1)
+        $script:cursor = $next
+        $script:reuse = $next
     }
     function Add-Table([string[]]$Header, [object[]]$Rows, [double[]]$Widths) {
         $placeholder = Add-Block '' 'Normal'
@@ -173,6 +191,37 @@ try {
     $intro = Find-Paragraph 'La interfaz usa React, TypeScript y Bootstrap.'
     Set-ParagraphText $intro $data.introduccion
 
+    # 3b. Modelo de datos: diagramas entidad-relación, cardinalidad y normalización
+    $model = Find-Heading '4.1 Modelo de datos (relacional o físico)'
+    Clear-Section $model (Find-Heading '4.2 Script de base de datos')
+    $script:cursor = $model
+    foreach ($text in $data.modelo.parrafos) { [void](Add-Block $text) }
+    # Los diagramas van en una sección horizontal, uno por página.
+    Add-SectionBreak
+    $setup = $doc.PageSetup
+    $landscapeWidth = $setup.PageHeight - $setup.LeftMargin - $setup.RightMargin
+    $landscapeHeight = $setup.PageWidth - $setup.TopMargin - $setup.BottomMargin - 70
+    $first = $null
+    foreach ($figure in $data.modelo.figuras) {
+        Add-Figure (Join-Path $diagrams $figure[0]) $figure[1] $landscapeWidth $landscapeHeight -NewPage:([bool]$first) -Fill
+        if (-not $first) { $first = $script:lastFigure }
+    }
+    Add-SectionBreak
+    $first.Range.Sections.Item(1).PageSetup.Orientation = 1
+    foreach ($part in $data.modelo.cardinalidad, $data.modelo.normalizacion) {
+        [void](Add-Block $part.titulo 'Título 3' $null)
+        foreach ($text in $part.parrafos) { [void](Add-Block $text) }
+        [void](Add-Block $part.tabla 'Descripción' $tableCaptionFormat)
+        if ($part.filas[0].Count -eq 4) { $header = @('Relación', 'Cardinalidad', 'Regla en la base de datos', 'Significado'); $widths = @(0.24, 0.17, 0.29, 0.30) }
+        else { $header = @('Forma normal', 'Qué exige', 'Cómo se cumple en el modelo'); $widths = @(0.12, 0.28, 0.60) }
+        Add-Table $header @($part.filas | ForEach-Object { , @($_) }) $widths
+        foreach ($text in $part.cierre) { [void](Add-Block $text) }
+    }
+    # Si la sección siguiente empieza con un párrafo vacío, se elimina.
+    $after = $script:cursor.Next(1)
+    if ($after -and $after.Range.Text.Trim() -eq '' -and $after.Range.InlineShapes.Count -eq 0 -and $after.Range.Tables.Count -eq 0) { $after.Range.Delete() | Out-Null }
+    Write-Host 'Sección 4.1 actualizada.'
+
     # 4. Script de base de datos
     $sql = Find-Heading '4.2 Script de base de datos'
     Clear-Section $sql (Find-Heading '4.3 Códigos importantes del sistema')
@@ -225,7 +274,8 @@ try {
     $trailing = $bibliography.Next(1)
     if ($trailing -and $trailing.Range.Text.Trim() -eq '') { $script:reuse = $trailing }
     foreach ($entry in $data.bibliografia) {
-        $paragraph = Add-Block ($entry.autor + ' (' + $entry.fecha + '). ' + $entry.titulo + '. ' + $(if ($entry.sitio) { $entry.sitio + '. ' } else { '' }) + $entry.url)
+        $edition = if ($entry.edicion) { ' (' + $entry.edicion + ')' } else { '' }
+        $paragraph = Add-Block (($entry.autor + ' (' + $entry.fecha + '). ' + $entry.titulo + $edition + '. ' + $(if ($entry.sitio) { $entry.sitio + '. ' } else { '' }) + $entry.url).TrimEnd())
         $paragraph.LeftIndent = 36
         $paragraph.FirstLineIndent = -36
         $paragraph.Alignment = 0
@@ -242,7 +292,37 @@ try {
     }
     Write-Host 'Bibliografía actualizada.'
 
-    # 8. Índices: contenido, tablas y figuras con su página
+    # 8. Numeración correlativa: las figuras y tablas se numeran según su orden en el
+    # documento y cada mención en el texto pasa al número nuevo.
+    $maps = @{ Figura = @{}; Tabla = @{} }
+    $counters = @{ Figura = 0; Tabla = 0 }
+    foreach ($paragraph in $doc.Range((Find-Heading '3. Introducción').Range.Start, $doc.Content.End).Paragraphs) {
+        if ($paragraph.Style.NameLocal -ne 'Descripción') { continue }
+        if ($paragraph.Range.Text -match '^(Figura|Tabla) (\d+)\.') {
+            $kind = $Matches[1]; $old = [int]$Matches[2]
+            if ($maps[$kind].ContainsKey($old)) { throw "Número repetido: $kind $old" }
+            $counters[$kind]++
+            $maps[$kind][$old] = $counters[$kind]
+        }
+    }
+    foreach ($kind in 'Figura', 'Tabla') {
+        $range = $doc.Content
+        $find = $range.Find
+        $find.ClearFormatting()
+        $find.MatchWildcards = $true
+        $find.Wrap = 0
+        # "@" (uno o más) no depende del idioma de Word, a diferencia de {1,}.
+        $find.Text = $kind + ' [0-9]@'
+        while ($find.Execute()) {
+            while ($doc.Range($range.End, $range.End + 1).Text -match '^\d$') { [void]$range.MoveEnd(1, 1) }
+            $old = [int]($range.Text -replace '\D', '')
+            if ($maps[$kind].ContainsKey($old)) { $range.Text = "$kind $($maps[$kind][$old])" }
+            $range.Collapse(0)
+        }
+    }
+    Write-Host "Numeración: $($counters.Figura) figuras y $($counters.Tabla) tablas."
+
+    # 9. Índices: contenido, tablas y figuras con su página
     $indexHeading = Find-Heading '2. Índice'
     $doc.Range($indexHeading.Range.End, (Find-Heading '3. Introducción').Range.Start).Delete() | Out-Null
     $bodyStart = (Find-Heading '3. Introducción').Range.Start

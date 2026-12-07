@@ -473,6 +473,14 @@
       "url": "https://getbootstrap.com/docs/5.3/getting-started/introduction/"
     },
     {
+      "autor": "Elmasri, R., y Navathe, S. B.",
+      "fecha": "2016",
+      "titulo": "Fundamentals of database systems",
+      "edicion": "7.ª ed.",
+      "sitio": "Pearson",
+      "url": ""
+    },
+    {
       "autor": "Google.",
       "fecha": "s. f.",
       "titulo": "Chrome DevTools Protocol",
@@ -543,5 +551,150 @@
       "url": "https://vite.dev/guide/"
     }
   ],
-  "reemplazos": []
+  "reemplazos": [],
+  "modelo": {
+    "parrafos": [
+      "El modelo de datos de esta sección es físico: describe las tablas tal como existen en PostgreSQL 17, con sus columnas, tipos de datos, llaves primarias (PK), llaves foráneas (FK) y restricciones. Para que el diagrama corresponda exactamente al sistema, no se dibujó a mano. El script Export-Esquema.ps1 aplica las 35 migraciones de Laravel en una base local vacía y lee el catálogo del motor (pg_catalog); luego erd.mjs dibuja los diagramas en notación pata de gallo y Chrome los exporta como imágenes y como PDF (PostgreSQL Global Development Group, s. f.).",
+      "El esquema tiene 48 tablas, 406 columnas, 48 llaves primarias, 88 llaves foráneas, 55 índices únicos y 63 restricciones CHECK. Las 88 FK forman 85 relaciones distintas, porque tres FK compuestas refuerzan a una FK simple sobre la misma tabla y se dibujan como una sola línea.",
+      "La Figura 101 presenta la vista general: las 48 tablas, coloreadas por módulo, y sus relaciones principales. Para que sea legible, omite las referencias de auditoría a users (columnas como created_by o approved_by), que sí aparecen en los diagramas por módulo. De la Figura 102 a la Figura 108 se muestra cada módulo con todas sus columnas: Acceso y seguridad (10 tablas); Territorio, organizaciones y campañas (7); Beneficiarios e inscripciones (7); Catálogo, compras y recepción (7); Existencias y asignación (3); Autorización y entrega (6), e Infraestructura de Laravel (8). Las tablas de otro módulo aparecen con borde punteado y solo con la columna referenciada. El archivo Modelo_de_datos.pdf, en la carpeta 01_Sistema, contiene los mismos diagramas en formato vectorial A3, que se pueden ampliar sin perder nitidez."
+    ],
+    "figuras": [
+      [
+        "01-general.png",
+        "Figura 101. Vista general del modelo de datos (48 tablas)"
+      ],
+      [
+        "02-acceso.png",
+        "Figura 102. Modelo de datos: Acceso y seguridad"
+      ],
+      [
+        "03-territorio.png",
+        "Figura 103. Modelo de datos: Territorio, organizaciones y campañas"
+      ],
+      [
+        "04-beneficiarios.png",
+        "Figura 104. Modelo de datos: Beneficiarios e inscripciones"
+      ],
+      [
+        "05-compras.png",
+        "Figura 105. Modelo de datos: Catálogo, compras y recepción"
+      ],
+      [
+        "06-inventario.png",
+        "Figura 106. Modelo de datos: Existencias y asignación"
+      ],
+      [
+        "07-entrega.png",
+        "Figura 107. Modelo de datos: Autorización y entrega"
+      ],
+      [
+        "08-infraestructura.png",
+        "Figura 108. Modelo de datos: Infraestructura de Laravel"
+      ]
+    ],
+    "cardinalidad": {
+      "titulo": "Cardinalidad",
+      "parrafos": [
+        "La cardinalidad se lee en los extremos de cada línea. En el lado de la tabla padre, dos barras (1) indican que la FK es NOT NULL, de modo que cada fila hija tiene exactamente un padre; una barra con un círculo (0..1) indica que la FK admite nulos. En el lado de la tabla hija, la pata de gallo con un círculo (0..N) indica que un padre puede tener cero o muchas filas hijas; si la FK además es UNIQUE o forma la PK, ese extremo es 0..1 y la relación es uno a uno. Las relaciones muchos a muchos se resuelven con una tabla asociativa que tiene una FK hacia cada lado (Elmasri y Navathe, 2016). Los diagramas aplican estas reglas a partir del catálogo, no de una interpretación manual. La Tabla 101 muestra ejemplos de cada tipo."
+      ],
+      "tabla": "Tabla 101. Ejemplos de cardinalidad en el modelo",
+      "filas": [
+        [
+          "sectors – delivery_points",
+          "1 : 0..N",
+          "delivery_points.sector_id es NOT NULL",
+          "Cada punto de entrega pertenece a un solo sector; un sector puede tener varios puntos o ninguno."
+        ],
+        [
+          "sectors – children",
+          "0..1 : 0..N",
+          "children.sector_id admite nulos",
+          "Un niño puede quedar registrado sin sector; un sector agrupa a muchos niños."
+        ],
+        [
+          "campaigns – campaign_registrations",
+          "1 : 0..N",
+          "campaign_id es NOT NULL y hay UNIQUE (campaign_id, child_id)",
+          "Una campaña reúne muchas inscripciones, pero cada niño se inscribe una sola vez por campaña."
+        ],
+        [
+          "deliveries – delivery_receipts",
+          "1 : 0..1 (uno a uno)",
+          "delivery_receipts.delivery_id es NOT NULL y UNIQUE",
+          "Cada entrega tiene como máximo una constancia, y cada constancia corresponde a una entrega."
+        ],
+        [
+          "delivery_authorizations – deliveries",
+          "0..1 : 0..1 (uno a uno)",
+          "deliveries.delivery_authorization_id admite nulos y es UNIQUE",
+          "Una autorización de retiro se usa en una sola entrega. Un CHECK la exige solo cuando retira un tercero; si retira el apoderado, queda nula."
+        ],
+        [
+          "children – guardians (muchos a muchos)",
+          "Resuelta con child_guardians",
+          "child_id y guardian_id NOT NULL; índice único parcial (child_id) donde is_primary es verdadero y ended_at es nulo",
+          "Un niño puede tener varios apoderados y un apoderado, varios niños; solo uno es el apoderado principal vigente."
+        ],
+        [
+          "purchases – toys (muchos a muchos)",
+          "Resuelta con purchase_items",
+          "UNIQUE (purchase_id, toy_id)",
+          "Una compra incluye muchos juguetes y un juguete aparece en muchas compras, una vez en cada una."
+        ],
+        [
+          "roles – permissions (muchos a muchos)",
+          "Resuelta con role_has_permissions",
+          "PK (permission_id, role_id)",
+          "Un rol reúne muchos permisos y un permiso puede pertenecer a varios roles, sin repetirse."
+        ],
+        [
+          "toy_categories – toy_categories",
+          "0..1 : 0..N (autorreferencia)",
+          "toy_categories.parent_id admite nulos",
+          "Una categoría puede tener subcategorías; las categorías raíz no tienen padre."
+        ],
+        [
+          "inventory_movements – inventory_movements",
+          "0..1 : 0..1 (autorreferencia uno a uno)",
+          "reversal_of_movement_id admite nulos y es UNIQUE",
+          "Un movimiento de inventario solo se puede revertir una vez."
+        ]
+      ],
+      "cierre": [
+        "Algunas reglas van más allá de la cardinalidad. Las FK compuestas obligan a que los datos relacionados pertenezcan al mismo caso. Por ejemplo, deliveries (delivery_authorization_id, campaign_registration_id) referencia a delivery_authorizations (id, campaign_registration_id), de modo que una entrega no puede usar la autorización de otra inscripción. Del mismo modo, toy_assignments (inventory_balance_id, delivery_point_id) referencia a inventory_balances (id, delivery_point_id), para que el juguete se reserve en las existencias del mismo punto de la inscripción.",
+        "Los índices únicos parciales, marcados como UQ* en los diagramas, limitan la cardinalidad según el estado de la fila. Una inscripción solo puede tener una entrega con estado «entregada» y una solicitud de rechazo «pendiente», y un usuario solo puede tener una membresía vigente (revoked_at nulo) en cada organización."
+      ]
+    },
+    "normalizacion": {
+      "titulo": "Normalización",
+      "parrafos": [
+        "El modelo está en tercera forma normal (3FN). Una relación está en primera forma normal (1FN) cuando sus valores son atómicos y no tiene grupos repetidos. Está en segunda forma normal (2FN) si, además, cada atributo que no es clave depende de la clave completa y no solo de una parte de ella. Y está en 3FN si, además, ningún atributo que no es clave depende de otro atributo que tampoco lo es (Elmasri y Navathe, 2016). La Tabla 102 muestra cómo se cumple cada forma con tablas reales del sistema."
+      ],
+      "tabla": "Tabla 102. Normalización aplicada con ejemplos del modelo",
+      "filas": [
+        [
+          "1FN",
+          "Valores atómicos, sin grupos repetidos y con llave primaria.",
+          "guardians y children guardan el nombre en first_name, last_name y second_last_name. Una compra no tiene columnas juguete_1, juguete_2, etc.: cada juguete comprado es una fila de purchase_items. Las 48 tablas tienen PK."
+        ],
+        [
+          "2FN",
+          "Ningún atributo que no es clave depende solo de una parte de una clave compuesta.",
+          "En campaign_effective_awards la PK es (campaign_id, child_id), y delivery_id depende de ambas columnas: es la entrega que dio el beneficio a ese niño en esa campaña. En purchase_items, cuya clave candidata es (purchase_id, toy_id), la cantidad y el precio dependen de la compra y del juguete a la vez. El nombre del juguete está en toys y el proveedor, en purchases."
+        ],
+        [
+          "3FN",
+          "Sin dependencias transitivas entre atributos que no son clave.",
+          "campaign_registrations guarda delivery_point_id, pero no el nombre ni la dirección del punto, ni su sector: esos datos se obtienen de delivery_points y sectors. purchases guarda supplier_id, y los datos del proveedor solo están en suppliers."
+        ]
+      ],
+      "cierre": [
+        "El modelo tiene algunas redundancias deliberadas y controladas, que no producen anomalías de actualización:",
+        "Instantáneas históricas. delivery_items (toy_name_snapshot y toy_sku_snapshot), deliveries (recipient_name_snapshot) y delivery_receipts (child_name_snapshot, items_snapshot y otras) guardan los datos tal como estaban al momento de la entrega. Registran un hecho, no la ficha actual del juguete o del niño: si después se corrige un nombre, la constancia emitida no debe cambiar.",
+        "Columnas repetidas para la integridad. deliveries.child_id, delivery_items.campaign_registration_id y toy_assignments.delivery_point_id existen para formar las FK compuestas descritas en la cardinalidad. La propia FK impide que contradigan a la fila referenciada.",
+        "Saldos de inventario. inventory_balances guarda on_hand_quantity y reserved_quantity, que podrían calcularse sumando inventory_movements. Se mantienen para bloquear el saldo (SELECT … FOR UPDATE) al reservar o entregar. InventoryService actualiza el saldo y registra el movimiento en la misma transacción, y las restricciones CHECK impiden saldos negativos o reservas mayores que las existencias.",
+        "Documentos completos. activity_logs.metadata (json) y delivery_receipts.items_snapshot (jsonb) se leen completos y no se filtran por sus campos internos, por lo que no se descompusieron en tablas."
+      ]
+    }
+  }
 }
