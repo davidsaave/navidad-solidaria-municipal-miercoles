@@ -104,8 +104,10 @@ class MunicipalOrganizationTest extends TestCase
             ->assertUnprocessable()->assertJsonValidationErrors('delivery_point');
         $code = $this->postJson('/api/portal/registrations', $payload)->assertCreated()->json('data.code');
 
-        $this->actingAs($this->admin)->deleteJson("/api/users/{$manager->id}/organizations/$first")->assertNoContent();
+        // CR-01: la cuenta no puede quedar sin organización, así que primero se asocia la nueva.
+        $this->actingAs($this->admin)->deleteJson("/api/users/{$manager->id}/organizations/$first")->assertUnprocessable();
         $this->putJson("/api/users/{$manager->id}/organizations/$second")->assertNoContent();
+        $this->deleteJson("/api/users/{$manager->id}/organizations/$first")->assertNoContent();
         $this->assertDatabaseHas('campaign_registrations', ['code' => $code, 'organization_id' => $first]);
         $this->actingAs($manager)->postJson('/api/portal/registration-search', ['type' => 'code', 'value' => $code])
             ->assertOk()->assertJsonCount(0, 'data');

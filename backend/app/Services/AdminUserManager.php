@@ -247,9 +247,9 @@ class AdminUserManager
         });
     }
 
-    public function syncRoles(User $actor, User $target, array $roleNames): User
+    public function syncRoles(User $actor, User $target, array $roleNames, ?int $organizationId = null): User
     {
-        return DB::transaction(function () use ($actor, $target, $roleNames): User {
+        return DB::transaction(function () use ($actor, $target, $roleNames, $organizationId): User {
             $administratorRole = $this->lockAdministratorRole();
             $target = $this->lockUser($target);
             $actor = $this->authorizedActor($actor, 'users.assign_roles');
@@ -281,7 +281,18 @@ class AdminUserManager
                 $this->releaseLegacyReview($actor, $target);
                 $target->save();
             }
+            // CR-01: una cuenta territorial no puede quedar sin organización al cambiarle el rol.
+            $needsOrganization = $roles->isNotEmpty()
+                && $roles->every(fn (Role $role): bool => $role->permissions->contains('name', PermissionCatalog::SCOPE_ORGANIZATION))
+                && ! $roles->contains(fn (Role $role): bool => $role->permissions->contains('name', PermissionCatalog::SCOPE_DELIVERY_POINT));
+            $hasOrganization = $target->authorizedOrganizations()->exists();
+            if ($needsOrganization && ! $hasOrganization && $organizationId === null) {
+                throw ValidationException::withMessages(['organization_id' => 'Selecciona la organización (JJVV u otra) a la que pertenece la cuenta.']);
+            }
             $target->syncRoles($roles);
+            if ($needsOrganization && ! $hasOrganization) {
+                $this->grantOrganization($actor, $target, $roles, $organizationId);
+            }
 
             $this->activityLogger->record('user.roles_changed', $actor, $target, [
                 'from' => $previousRoles,

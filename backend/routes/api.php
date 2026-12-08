@@ -103,8 +103,9 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
         Route::put('/users/{user}/organizations/{organization}', [OrganizationController::class, 'assign']);
         Route::delete('/users/{user}/organizations/{organization}', [OrganizationController::class, 'revoke']);
     });
+    // La lista la usan también quienes crean cuentas territoriales; el controlador exige organizations.manage.
+    Route::get('/organizations', [OrganizationController::class, 'index']);
     Route::middleware('can:sectors.manage')->group(function (): void {
-        Route::get('/organizations', [OrganizationController::class, 'index']);
         Route::post('/organizations', [OrganizationController::class, 'store']);
         Route::patch('/organizations/{organization}', [OrganizationController::class, 'update']);
         Route::post('/sectors', [SectorController::class, 'store']);
@@ -183,8 +184,8 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
         Route::get('/deliveries', [DeliveryWorkflowController::class, 'history']);
         Route::post('/deliveries/lookup', [DeliveryWorkflowController::class, 'lookup'])->middleware('throttle:30,1');
         Route::post('/campaign-registrations/{registration}/deliveries', [DeliveryWorkflowController::class, 'store'])->middleware('throttle:30,1');
-        Route::post('/deliveries/{delivery}/void', [DeliveryVoidController::class, 'store'])->middleware('can:audit.view');
-        Route::post('/deliveries/{delivery}/void-approval', [DeliveryVoidController::class, 'approve'])->middleware('can:audit.view');
+        Route::post('/deliveries/{delivery}/void', [DeliveryVoidController::class, 'store'])->middleware('can:deliveries.void');
+        Route::post('/deliveries/{delivery}/void-approval', [DeliveryVoidController::class, 'approve'])->middleware('can:deliveries.void');
         Route::get('/deliveries/pending', [DeliveryWorkflowController::class, 'pending']);
         Route::get('/deliveries/summary', [DeliveryWorkflowController::class, 'summary']);
     });

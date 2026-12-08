@@ -112,6 +112,7 @@ class RoleController extends Controller
             'id' => $role->id,
             'name' => $role->name,
             'permissions' => $role->permissions->pluck('name')->values(),
+            'ineffective_permissions' => PermissionCatalog::ineffectiveFor($role->permissions->pluck('name')->all()),
             'users_count' => $counts[$role->id] ?? 0,
             // Los roles base sostienen reglas de negocio (punto de entrega, organización); no se renombran ni eliminan.
             'system' => in_array($role->name, RoleNames::ALL, true),

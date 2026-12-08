@@ -18,7 +18,7 @@ Las pruebas se ejecutaron en local, sobre un clúster PostgreSQL 17 desechable (
 | CR-08 | Panel analítico y auditoría inmutable | Cumple | Disparador en la migración `000004` (líneas 14-39); `/audit-logs` en `routes/api.php:83-84`; `useAutoRefresh.ts`; `AuditEvents::CRITICAL`; `AuditTrailTest` |
 | CR-09 | Proyección de futuras compras | Cumple | `MunicipalProjection.php:27-86`; `routes/api.php:45-46`; `ProjectionPage.tsx`; `HistoricalCampaignSeeder.php`; `MunicipalProjectionTest` |
 
-Resultado de las pruebas: **PHPUnit 190 aprobadas, 0 fallidas (2.662 aserciones)** y **E2E 68 comprobaciones aprobadas, 0 fallidas**. Detalle en la sección 5.
+Resultado de las pruebas: **PHPUnit 197 aprobadas, 0 fallidas (2.706 aserciones)** tras las correcciones de la auditoría (sección 2.1) y **E2E 68 comprobaciones aprobadas, 0 fallidas** (corrida anterior, commit `9d0c689`). Detalle en la sección 5.
 
 ## 2. Detalle por CR
 
@@ -128,6 +128,21 @@ Migraciones: `2026_12_08_000004_make_activity_logs_immutable.php`.
 
 Sin migraciones propias.
 
+## 2.1 Correcciones posteriores a la auditoría (8-dic-2026)
+
+Una auditoría de solo lectura sobre `a6b7a70` encontró seis problemas. Quedaron corregidos así:
+
+| CR | Problema | Corrección | Prueba |
+| --- | --- | --- | --- |
+| CR-05 | Un duplicado con el **mismo documento** podía marcarse como "distinto", validarse y recibir un segundo regalo | `MunicipalRegistrationReview::decide()` rechaza "distinto" cuando ambos registros tienen el mismo documento, y `blockReason()` también busca entregas efectivas por documento en la campaña | `ChildDocumentAndDuplicateTest::test_same_document_cannot_be_declared_distinct_nor_receive_a_second_gift` |
+| CR-01 | El Supervisor no podía crear un Encargado desde la interfaz (403 en `GET /api/organizations`, que exigía `sectors.manage`) | La ruta sale del grupo `sectors.manage`; el controlador sigue exigiendo `organizations.manage`, que el Supervisor tiene | `DynamicRbacScopeTest::test_supervisor_can_list_organizations_to_create_territorial_accounts` |
+| CR-01 | Una cuenta territorial podía quedar sin organización al cambiarle el rol o quitarle la última | `PUT /api/users/{id}/roles` exige `organization_id` al pasar a un rol territorial sin organización y la asocia en la misma transacción; quitar la última organización de una cuenta territorial activa responde 422. El formulario pide la organización al cambiar el rol | `DynamicRbacScopeTest::test_territorial_account_cannot_be_left_without_organization` |
+| CR-03 | Los permisos de un rol con alcance que no tienen efecto se guardaban sin aviso, y la pantalla de roles no mostraba los alcances ni cinco permisos | `PermissionCatalog::ineffectiveFor()`; la API devuelve `ineffective_permissions` y **Roles y permisos** muestra el aviso. La pantalla ahora incluye los alcances, `organizations.manage`, `campaign_registrations.review`, `reports.municipal`, `toys.catalog.manage` y `deliveries.void` | `DynamicRbacScopeTest::test_roles_report_permissions_without_effect_because_of_their_scope` |
+| CR-08 | El rol de la aplicación podía activar `nsm.audit_maintenance` y alterar la auditoría, y podía borrar el actor de un registro | Migración `2026_12_08_000007`: el mantenimiento solo vale para el dueño de la tabla, y el actor solo queda en NULL si su usuario ya no existe. En Supabase además se quita `UPDATE`, `DELETE` y `TRUNCATE` al rol `nsm_academica_runtime` | `AuditTrailTest::test_actor_cannot_be_erased_while_the_user_exists`, `test_maintenance_mode_does_not_work_for_a_role_that_does_not_own_the_table` |
+| — | Anular entregas dependía de `audit.view`, que tiene el Supervisor | Permiso nuevo `deliveries.void` (Administrador y Coordinador) para solicitar y aprobar anulaciones | `AuditTrailTest::test_voiding_deliveries_needs_its_own_permission_not_audit_access` |
+
+Se ajustaron dos pruebas anteriores que dejaban una cuenta territorial sin organización (`AccessControlChangesTest` y `MunicipalOrganizationTest`).
+
 ## 3. Tareas adicionales
 
 | Tarea | Estado | Documento |
@@ -147,15 +162,16 @@ Sin migraciones propias.
 - **Supabase:** no se aplicó ninguna migración. El rol de la aplicación (`nsm_academica_runtime`) no puede alterar tablas y la contraseña del dueño (`postgres`) no está en la bóveda. Se prepararon dos scripts para ejecutarlos en orden en el SQL Editor del panel:
   1. `deploy/supabase-migraciones-cr01-cr09.sql` (migraciones `000001` a `000004`).
   2. `deploy/supabase-migraciones-cr03-cr07-complemento.sql` (migraciones `000005` y `000006`).
+  3. `deploy/supabase-migraciones-anulaciones-auditoria.sql` (migración `000007`: permiso `deliveries.void` y auditoría endurecida). Este script no se probó en una copia del estado de Supabase; su SQL es el mismo de la migración, que sí pasó las pruebas.
 
   Ambos se probaron en local partiendo del estado anterior a los CR (rollback de 6 migraciones): terminaron con código 0, registraron las 6 migraciones y dejaron el mismo esquema que las migraciones de Laravel. La única diferencia es el formato del cuerpo de la función `protect_activity_logs` (saltos de línea y comentario); la lógica es la misma.
-- **GitHub:** el repositorio `https://github.com/davidsaave/navidad-solidaria-municipal-miercoles` existe y es el remoto `origin` de esta carpeta. Los cambios están en commits locales de la rama `feature/m1-accesos`, **sin push ni merge a `master`**. Los commits no mencionan herramientas de IA.
+- **GitHub:** el repositorio `https://github.com/davidsaave/navidad-solidaria-municipal-miercoles` existe y es el remoto `origin` de esta carpeta. `master` está publicado en GitHub. Los commits no mencionan herramientas de IA.
 
 ## 5. Resultado completo de las pruebas
 
 | Batería | Comando | Resultado observado (8-dic-2026) |
 | --- | --- | --- |
-| PHPUnit (backend) | `scripts/test/Run-DisposableTests.ps1` | **190 aprobadas, 0 fallidas, 2.662 aserciones**, 1 min 28 s |
+| PHPUnit (backend) | `scripts/test/Run-DisposableTests.ps1` | **197 aprobadas, 0 fallidas, 2.706 aserciones** (8-dic, tras las correcciones de la auditoría) |
 | E2E (Chrome, escritorio y móvil) | `scripts/test/Run-E2E.ps1` | **68 aprobadas, 0 fallidas** |
 | Estilo PHP | `php vendor/bin/pint --test` | Correcto |
 | Tipos y lint del frontend | `npx tsc -b`, `npx oxlint` | Sin errores |
@@ -167,7 +183,7 @@ Pruebas nuevas o ampliadas en esta etapa: `DynamicRbacScopeTest` (5 pruebas), `A
 
 1. **Despliegue en Render y verificación en producción:** no realizados (sección 4).
 2. **Migraciones en Supabase:** hay que ejecutar los dos scripts en el SQL Editor con el rol `postgres` y después reiniciar el backend o ejecutar `php artisan permission:cache-reset`.
-3. **Push y merge:** los commits están solo en local.
+3. **Push:** las correcciones de la sección 2.1 deben subirse a GitHub.
 4. **CR-06 en un teléfono real:** falta la prueba física por HTTPS. Desde la incorporación de `zxing-wasm`, el PDF417 también se lee en iPhone.
 5. **Datos históricos de CR-09:** son sintéticos. Para una licitación real hay que cargar las campañas reales de años anteriores.
 6. **Prueba de volumen** `ReportingTest::test_detailed_xlsx_exports_all_volume_boundaries_in_stable_order`: el 8-dic, al agregar el Supervisor y zxing-wasm, falló tres veces seguidas por tiempo límite de consulta (60 s), incluso con la CPU al 3 % y también sin esos cambios. Es un problema previo de la prueba o del clúster desechable; las otras 189 pruebas aprueban.

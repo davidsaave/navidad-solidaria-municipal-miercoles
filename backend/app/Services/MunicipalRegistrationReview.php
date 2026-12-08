@@ -62,8 +62,13 @@ class MunicipalRegistrationReview
             return 'La inscripción corresponde a un duplicado confirmado.';
         }
 
-        return DB::table('campaign_effective_awards')->where('campaign_id', $registration->campaign_id)
-            ->where('child_id', $child->id)->exists() ? 'El beneficiario ya recibió un regalo en esta campaña.' : null;
+        // Se busca por registro y también por documento, porque una duplicidad justificada crea otro registro del mismo niño.
+        $awarded = DB::table('campaign_effective_awards')->where('campaign_id', $registration->campaign_id)
+            ->where(fn ($query) => $query->where('child_id', $child->id)->when($child->rut_hmac !== null, fn ($query) => $query
+                ->orWhereIn('child_id', Child::query()->select('id')->where('rut_hmac', $child->rut_hmac))))
+            ->exists();
+
+        return $awarded ? 'El beneficiario ya recibió un regalo en esta campaña.' : null;
     }
 
     public static function assertEligible(CampaignRegistration $registration, bool $allowPending = false): void
@@ -87,6 +92,11 @@ class MunicipalRegistrationReview
                     ->where('campaign_registration_id', $entry->id)->whereNull('resolution')
                     ->where('id', $data['match_id'])->first();
                 abort_unless($match, 404);
+                // Dos registros con el mismo documento son el mismo niño: no se pueden declarar distintos (CR-05).
+                $candidate = Child::query()->findOrFail($match->candidate_child_id);
+                if ($decision === 'distinct' && $entry->child->rut_hmac !== null && $entry->child->rut_hmac === $candidate->rut_hmac) {
+                    throw ValidationException::withMessages(['decision' => 'Los registros tienen el mismo documento: corresponden al mismo niño y solo pueden marcarse como duplicado.']);
+                }
                 if ($decision === 'duplicate') {
                     $this->linkIdentity($entry->child, Child::query()->findOrFail($match->candidate_child_id));
                     CampaignRegistration::query()->where('child_id', $entry->child_id)

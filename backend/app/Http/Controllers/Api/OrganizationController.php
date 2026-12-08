@@ -129,6 +129,11 @@ class OrganizationController extends Controller
                 if ($membership === null) {
                     return;
                 }
+                // CR-01: una cuenta territorial activa no puede quedar sin organización.
+                $others = $currentUser->authorizedOrganizations()->where('organizations.id', '<>', $currentOrg->id)->exists();
+                if ($currentUser->is_active && $currentUser->requiresOrganizationForRegistration() && ! $others) {
+                    throw ValidationException::withMessages(['organization_id' => 'La cuenta debe conservar al menos una organización. Asocia la nueva antes de quitar esta.']);
+                }
                 $membership->update(['revoked_by' => $request->user()->id, 'revoked_at' => now()]);
             }
 

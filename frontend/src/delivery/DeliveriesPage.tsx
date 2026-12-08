@@ -393,7 +393,7 @@ function DeliveryManagement({ delivery, refresh }: { delivery: History; refresh:
         <input id="delivery-photo" name="photo" className="form-control mb-2" type="file" required accept="image/png,image/jpeg,image/webp" />
         <button type="submit" className="btn btn-outline-success">Subir fotografía</button>
       </fieldset></form>}
-      {hasPermission('audit.view') && <>
+      {hasPermission('deliveries.void') && <>
       <h3 className="h6">Anulación con segundo aprobador</h3>
       <p className="small">Identificador de tu usuario: {user?.id}. El operador y el aprobador deben usar el mismo motivo.</p>
       {<form className="mb-3" onSubmit={(event) => {

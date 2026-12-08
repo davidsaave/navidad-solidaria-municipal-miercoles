@@ -8,10 +8,14 @@ type Role = { id: number; name: string; permissions: string[]; users_count: numb
 
 // Nombres legibles de los permisos del catálogo del backend, agrupados por área.
 const PERMISSION_GROUPS: { title: string; items: [string, string][] }[] = [
+  { title: 'Alcance de la cuenta', items: [
+    ['scope.organization', 'Limitada a sus organizaciones (JJVV, jardín u otra)'], ['scope.delivery_point', 'Limitada a su punto de entrega'],
+  ] },
   { title: 'Usuarios y permisos', items: [
     ['users.view', 'Ver usuarios'], ['users.create', 'Crear usuarios'], ['users.update', 'Editar usuarios'],
     ['users.deactivate', 'Activar, desactivar y eliminar usuarios'], ['users.assign_roles', 'Asignar roles'],
-    ['permissions.manage', 'Administrar roles y permisos'], ['audit.view', 'Ver auditoría y aprobar anulaciones'],
+    ['permissions.manage', 'Administrar roles y permisos'], ['audit.view', 'Ver auditoría'],
+    ['organizations.manage', 'Administrar organizaciones y asociarlas a cuentas'],
   ] },
   { title: 'Campañas y territorio', items: [
     ['campaigns.view', 'Ver campañas'], ['campaigns.manage', 'Administrar campañas'],
@@ -24,6 +28,7 @@ const PERMISSION_GROUPS: { title: string; items: [string, string][] }[] = [
     ['campaign_registrations.view', 'Consultar inscripciones'], ['campaign_registrations.create', 'Registrar inscripciones'],
     ['campaign_registrations.rejection.request', 'Solicitar rechazo de inscripciones'],
     ['campaign_registrations.rejection.review', 'Revisar solicitudes de rechazo'],
+    ['campaign_registrations.review', 'Validación municipal de inscripciones y duplicidades'],
   ] },
   { title: 'Abastecimiento y entregas', items: [
     ['inventory.manage', 'Administrar inventario'], ['purchases.manage', 'Administrar compras'],
@@ -31,9 +36,21 @@ const PERMISSION_GROUPS: { title: string; items: [string, string][] }[] = [
     ['deliveries.receipts.view_own', 'Ver comprobantes propios'], ['deliveries.evidence.upload', 'Subir evidencia de cualquier entrega'],
     ['deliveries.evidence.upload_own', 'Subir evidencia de entregas propias'], ['deliveries.evidence.download', 'Descargar toda la evidencia'],
     ['deliveries.evidence.download_own', 'Descargar evidencia propia'],
+    ['deliveries.void', 'Solicitar y aprobar anulaciones de entregas'], ['toys.catalog.manage', 'Administrar catálogo de juguetes'],
   ] },
-  { title: 'Informes', items: [['reports.view', 'Ver panel y reportes']] },
+  { title: 'Informes', items: [['reports.view', 'Ver panel y reportes'], ['reports.municipal', 'Reportes municipales y proyección de compras']] },
 ]
+
+const LABELS = Object.fromEntries(PERMISSION_GROUPS.flatMap((group) => group.items))
+// Debe coincidir con PermissionCatalog::ineffectiveFor del backend.
+const PORTAL = ['campaign_registrations.create', 'campaign_registrations.view', 'campaign_registrations.rejection.request']
+const POINT = ['deliveries.register', 'deliveries.receipts.view_own', 'deliveries.evidence.download_own', 'deliveries.evidence.upload_own']
+
+/** CR-03: permisos que no tendrán efecto porque el alcance del rol los limita. */
+function ineffective(permissions: string[]) {
+  const effective = permissions.includes('scope.delivery_point') ? POINT : permissions.includes('scope.organization') ? PORTAL : null
+  return effective ? permissions.filter((item) => !item.startsWith('scope.') && !effective.includes(item)) : []
+}
 
 export function RolesPage() {
   const [roles, setRoles] = useState<Role[]>()
@@ -165,6 +182,10 @@ export function RolesPage() {
                   </div>
                 </fieldset>
               ))}
+              {ineffective(permissions).length > 0 && <div className="alert alert-warning small" role="status">
+                <strong>Estos permisos no tendrán efecto</strong> porque el rol está {permissions.includes('scope.delivery_point') ? 'limitado a su punto de entrega, que solo permite registrar entregas y ver su evidencia' : 'limitado a sus organizaciones, que solo permite inscribir, consultar y pedir el rechazo de inscripciones'}:
+                {' '}{ineffective(permissions).map((item) => LABELS[item] ?? item).join(', ')}.
+              </div>}
               {!readOnly && <div className="d-flex flex-wrap gap-2">
                 <button className="btn btn-success" disabled={busy || name.trim().length < 3} type="submit">{busy ? 'Guardando…' : selected ? 'Guardar cambios' : 'Crear rol'}</button>
                 {selected && !selected.system && <button className="btn btn-outline-danger" disabled={busy || selected.users_count > 0} onClick={() => remove(selected)} type="button"

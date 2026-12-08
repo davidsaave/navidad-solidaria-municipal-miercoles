@@ -18,6 +18,29 @@ final class PermissionCatalog
 
     public const SCOPES = [self::SCOPE_ORGANIZATION, self::SCOPE_DELIVERY_POINT];
 
+    /** Únicos permisos que tienen efecto en una cuenta limitada a su punto de entrega. */
+    public const DELIVERY_POINT_EFFECTIVE = [
+        'deliveries.register',
+        'deliveries.receipts.view_own',
+        'deliveries.evidence.download_own',
+        'deliveries.evidence.upload_own',
+    ];
+
+    /**
+     * Permisos de un rol que no tendrán efecto por su alcance (CR-03): una cuenta limitada a su
+     * punto de entrega solo entrega, y una limitada a su organización solo usa el portal de inscripción.
+     */
+    public static function ineffectiveFor(array $names): array
+    {
+        $effective = match (true) {
+            in_array(self::SCOPE_DELIVERY_POINT, $names, true) => self::DELIVERY_POINT_EFFECTIVE,
+            in_array(self::SCOPE_ORGANIZATION, $names, true) => self::PORTAL,
+            default => null,
+        };
+
+        return $effective === null ? [] : array_values(array_diff($names, $effective, self::SCOPES));
+    }
+
     public const ALL = [
         self::REQUEST_REJECTION,
         self::REVIEW_REJECTION,
@@ -50,6 +73,7 @@ final class PermissionCatalog
         'deliveries.evidence.upload_own',
         'reports.view',
         'audit.view',
+        'deliveries.void',
         'reports.municipal',
         'toys.catalog.manage',
         'organizations.manage',
@@ -78,7 +102,7 @@ final class PermissionCatalog
             'delivery_points.view', 'delivery_points.manage', 'campaign_registrations.view', 'campaign_registrations.create',
             'inventory.manage', 'purchases.manage', 'deliveries.register', 'deliveries.receipts.view',
             'deliveries.evidence.download', 'deliveries.evidence.upload', 'deliveries.receipts.view_own',
-            'deliveries.evidence.download_own', 'deliveries.evidence.upload_own', 'reports.view', 'audit.view',
+            'deliveries.evidence.download_own', 'deliveries.evidence.upload_own', 'reports.view', 'audit.view', 'deliveries.void',
             'reports.municipal', 'toys.catalog.manage', 'organizations.manage', 'campaign_registrations.review',
         ],
         RoleNames::COORDINATOR => [
@@ -102,6 +126,7 @@ final class PermissionCatalog
             'deliveries.evidence.download',
             'reports.view',
             'audit.view',
+            'deliveries.void',
         ],
         RoleNames::MANAGER => [
             'children.view',

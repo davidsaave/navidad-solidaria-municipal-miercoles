@@ -53,7 +53,8 @@ export function AdminUsersPage() {
   const scopesOf = (name: string) => roleOptions.find((item) => item.name === name)?.scopes ?? []
   const needsPoint = scopesOf(role).includes('scope.delivery_point')
   // CR-01: las cuentas con alcance por organización (JJVV u otra) se crean asociadas a ella.
-  const offersOrganization = !selected && !needsPoint && scopesOf(role).includes('scope.organization') && hasPermission('organizations.manage')
+  // Al editar, se pide solo si la cuenta pasa a un rol territorial.
+  const offersOrganization = (!selected || role !== selected.roles[0]) && !needsPoint && scopesOf(role).includes('scope.organization') && hasPermission('organizations.manage')
   const deliveryPoints = useInventoryOptions(needsPoint ? '/api/delivery-points' : null)
   const organizations = useInventoryOptions(offersOrganization ? '/api/organizations?is_active=1' : null)
   const canListRoles = hasPermission('users.create')
@@ -126,7 +127,7 @@ export function AdminUsersPage() {
           await api.patch(`/api/users/${selected.id}`, { name, email })
         }
         if (role && role !== selected.roles[0]) {
-          await api.put(`/api/users/${selected.id}/roles`, { roles: [role] })
+          await api.put(`/api/users/${selected.id}/roles`, { roles: [role], ...(offersOrganization && organization ? { organization_id: Number(organization) } : {}) })
         }
         if (needsPoint && deliveryPoint && Number(deliveryPoint) !== selected.delivery_point_id) {
           await api.put(`/api/users/${selected.id}/delivery-point`, { delivery_point_id: Number(deliveryPoint) })

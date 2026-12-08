@@ -237,9 +237,14 @@ class UserController extends Controller
         $data = $request->validate([
             'roles' => ['present', 'array'],
             'roles.*' => ['required', 'string', Rule::exists('roles', 'name')->where('guard_name', 'web')],
+            // CR-01: al pasar a un rol territorial, la cuenta debe quedar asociada a su organización.
+            'organization_id' => ['sometimes', 'nullable', 'integer', Rule::exists('organizations', 'id')->where('is_active', true)],
+        ], [
+            'organization_id.exists' => 'Selecciona una organización activa.',
         ]);
 
-        return new UserResource($userManager->syncRoles($request->user(), $user, $data['roles']));
+        return new UserResource($userManager->syncRoles($request->user(), $user, $data['roles'],
+            isset($data['organization_id']) ? (int) $data['organization_id'] : null));
     }
 
     /** Cualquier rol existente es asignable, salvo el histórico Coordinador. */

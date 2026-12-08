@@ -48,6 +48,48 @@ class AuditTrailTest extends TestCase
         $this->assertSame('user.created', $log->fresh()->event);
     }
 
+    public function test_actor_cannot_be_erased_while_the_user_exists(): void
+    {
+        app(ActivityLogger::class)->record('auth.password_changed', $this->admin, $this->admin);
+        $log = ActivityLog::query()->latest('id')->firstOrFail();
+
+        $this->assertThrows(fn () => DB::transaction(fn () => DB::table('activity_logs')->where('id', $log->id)->update(['actor_user_id' => null])), QueryException::class);
+        $this->assertSame($this->admin->id, $log->fresh()->actor_user_id);
+    }
+
+    public function test_maintenance_mode_does_not_work_for_a_role_that_does_not_own_the_table(): void
+    {
+        app(ActivityLogger::class)->record('auth.password_changed', $this->admin, $this->admin);
+        $log = ActivityLog::query()->latest('id')->firstOrFail();
+        $role = 'nsm_audit_probe_'.bin2hex(random_bytes(4));
+        try {
+            DB::transaction(fn () => DB::statement("CREATE ROLE $role NOLOGIN"));
+        } catch (QueryException) {
+            $this->markTestSkipped('El usuario de pruebas no puede crear roles para simular el rol de la aplicación.');
+        }
+        DB::statement("GRANT SELECT, UPDATE, DELETE ON activity_logs TO $role");
+        DB::statement("GRANT SELECT ON users TO $role");
+
+        // El rol de la aplicación activa el mantenimiento por su cuenta: el disparador lo ignora.
+        $tamper = fn () => DB::transaction(function () use ($role, $log): void {
+            DB::statement("SET LOCAL ROLE $role");
+            DB::statement("select set_config('nsm.audit_maintenance', 'on', true)");
+            DB::table('activity_logs')->where('id', $log->id)->delete();
+        });
+        $this->assertThrows($tamper, QueryException::class);
+        DB::statement('RESET ROLE');
+        $this->assertNotNull($log->fresh());
+    }
+
+    public function test_voiding_deliveries_needs_its_own_permission_not_audit_access(): void
+    {
+        $supervisor = User::factory()->create();
+        $supervisor->assignRole(RoleNames::SUPERVISOR);
+        $this->assertTrue($supervisor->can('audit.view'));
+        $this->assertFalse($supervisor->can('deliveries.void'));
+        $this->assertTrue($this->admin->can('deliveries.void'));
+    }
+
     public function test_deleting_a_user_keeps_its_audit_records_without_the_actor(): void
     {
         $user = User::factory()->create();

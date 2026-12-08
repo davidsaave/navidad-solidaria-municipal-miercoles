@@ -103,7 +103,10 @@ class AccessControlChangesTest extends TestCase
             ->assertOk()->assertJsonPath('data.name', 'Jardines Infantiles');
         $this->deleteJson("/api/roles/{$role->id}")->assertUnprocessable()->assertJsonValidationErrors('role');
 
-        $this->putJson("/api/users/{$user->id}/roles", ['roles' => [RoleNames::MANAGER]])->assertOk();
+        $sector = Sector::query()->create(['code' => 'CR03', 'name' => 'Territorio sintético CR-03']);
+        $organization = Organization::query()->create(['name' => 'JJVV sintética CR-03', 'type' => 'junta_vecinos', 'sector_id' => $sector->id]);
+        $this->putJson("/api/users/{$user->id}/roles", ['roles' => [RoleNames::MANAGER]])->assertUnprocessable()->assertJsonValidationErrors('organization_id');
+        $this->putJson("/api/users/{$user->id}/roles", ['roles' => [RoleNames::MANAGER], 'organization_id' => $organization->id])->assertOk();
         $this->deleteJson("/api/roles/{$role->id}")->assertNoContent();
         $this->assertNull(Role::query()->find($role->id));
 

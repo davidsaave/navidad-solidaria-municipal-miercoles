@@ -95,6 +95,49 @@ class DynamicRbacScopeTest extends TestCase
         $this->assertDatabaseMissing('users', ['email' => 'admin2@example.test']);
     }
 
+    public function test_supervisor_can_list_organizations_to_create_territorial_accounts(): void
+    {
+        $supervisor = User::factory()->create();
+        $supervisor->assignRole(RoleNames::SUPERVISOR);
+
+        $this->actingAs($supervisor);
+        $this->getJson('/api/organizations?is_active=1')->assertOk()->assertJsonFragment(['id' => $this->organization->id]);
+        $this->postJson('/api/organizations', ['name' => 'Otra', 'type' => 'junta_vecinos', 'sector_id' => $this->organization->sector_id, 'is_active' => true])
+            ->assertForbidden();
+    }
+
+    public function test_territorial_account_cannot_be_left_without_organization(): void
+    {
+        $this->actingAs($this->administrator);
+        $user = User::factory()->create();
+
+        $this->putJson('/api/users/'.$user->id.'/roles', ['roles' => [RoleNames::MANAGER]])
+            ->assertUnprocessable()->assertJsonValidationErrors('organization_id');
+        $this->assertFalse($user->fresh()->hasRole(RoleNames::MANAGER));
+
+        $this->putJson('/api/users/'.$user->id.'/roles', ['roles' => [RoleNames::MANAGER], 'organization_id' => $this->organization->id])->assertOk();
+        $this->assertTrue($user->fresh()->authorizedOrganizations()->whereKey($this->organization->id)->exists());
+
+        $url = '/api/users/'.$user->id.'/organizations/'.$this->organization->id;
+        $this->deleteJson($url)->assertUnprocessable()->assertJsonValidationErrors('organization_id');
+
+        $other = Organization::query()->create(['name' => 'JJVV sintética', 'type' => 'junta_vecinos', 'sector_id' => $this->organization->sector_id]);
+        $this->putJson('/api/users/'.$user->id.'/organizations/'.$other->id)->assertNoContent();
+        $this->deleteJson($url)->assertNoContent();
+    }
+
+    public function test_roles_report_permissions_without_effect_because_of_their_scope(): void
+    {
+        $this->actingAs($this->administrator);
+        $ineffective = $this->postJson('/api/roles', ['name' => 'Educadora de jardín', 'permissions' => [
+            PermissionCatalog::SCOPE_ORGANIZATION, 'campaign_registrations.create', 'reports.view', 'inventory.manage',
+        ]])->assertCreated()->json('data.ineffective_permissions');
+        $this->assertEqualsCanonicalizing(['reports.view', 'inventory.manage'], $ineffective);
+
+        $this->assertSame(['children.view'], PermissionCatalog::ineffectiveFor(PermissionCatalog::ROLE_PERMISSIONS[RoleNames::DELIVERER]));
+        $this->assertSame([], PermissionCatalog::ineffectiveFor(PermissionCatalog::ROLE_PERMISSIONS[RoleNames::ADMINISTRATOR]));
+    }
+
     public function test_permission_changes_in_the_panel_take_effect_for_scoped_roles(): void
     {
         $manager = User::factory()->create();

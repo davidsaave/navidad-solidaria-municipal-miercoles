@@ -76,12 +76,7 @@ class User extends Authenticatable
     public function operationalPermissions(): ?array
     {
         if ($this->isPointDeliverer()) {
-            return $this->delivery_point_id === null ? [] : $this->heldAmong([
-                'deliveries.register',
-                'deliveries.receipts.view_own',
-                'deliveries.evidence.download_own',
-                'deliveries.evidence.upload_own',
-            ]);
+            return $this->delivery_point_id === null ? [] : $this->heldAmong(PermissionCatalog::DELIVERY_POINT_EFFECTIVE);
         }
 
         if (! $this->requiresOrganizationForRegistration()) {

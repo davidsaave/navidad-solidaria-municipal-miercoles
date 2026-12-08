@@ -192,7 +192,7 @@ class DeliveryService
     public function void(User $actor, User $approver, Delivery $delivery, string $reason): Delivery
     {
         $this->authorize($actor, 'deliveries.register');
-        $this->authorize($approver, 'audit.view');
+        $this->authorize($approver, 'deliveries.void');
         if ($actor->is($approver) || trim($reason) === '') {
             throw ValidationException::withMessages(['approval' => 'Se requiere otro aprobador y un motivo de anulación.']);
         }

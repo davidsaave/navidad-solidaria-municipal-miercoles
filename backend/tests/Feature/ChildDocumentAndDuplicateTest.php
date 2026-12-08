@@ -13,6 +13,7 @@ use App\Services\MunicipalRegistrationReview;
 use App\Support\RoleNames;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /** CR-04 (identificación con RUT o IPE) y CR-05 (duplicidad justificada). */
@@ -129,6 +130,34 @@ class ChildDocumentAndDuplicateTest extends TestCase
         $this->postJson($url.'/decisions', ['decision' => 'validated'])->assertOk()->assertJsonPath('data.validation_status', 'validated');
 
         $this->assertNull(MunicipalRegistrationReview::blockReason(CampaignRegistration::query()->with('child')->findOrFail($second['id'])));
+    }
+
+    public function test_same_document_cannot_be_declared_distinct_nor_receive_a_second_gift(): void
+    {
+        $document = ['document_type' => 'rut', 'document_number' => '22.222.222-2'];
+        $first = $this->postJson('/api/campaign-registrations', $this->payload('Mismo documento', $document))->assertCreated()->json('data');
+        $second = $this->postJson('/api/campaign-registrations', $this->payload('Mismo documento', $document) + [
+            'duplicate_resolution' => 'justified', 'duplicate_justification' => self::JUSTIFICATION,
+        ])->assertCreated()->json('data');
+
+        $url = '/api/municipal-reviews/'.$second['id'];
+        $match = $this->getJson($url)->assertOk()->assertJsonPath('data.matches.0.same_document', true)->json('data.matches.0.id');
+        $this->postJson($url.'/decisions', ['decision' => 'distinct', 'match_id' => $match, 'reason' => 'Se intenta declarar otro niño'])
+            ->assertUnprocessable()->assertJsonValidationErrors('decision');
+        $this->assertSame('observed', CampaignRegistration::query()->findOrFail($second['id'])->validation_status);
+
+        // Aunque un dato antiguo hubiera quedado como "distinto", el documento ya premiado bloquea la segunda entrega.
+        $link = DB::table('child_guardians')->where('child_id', $first['child']['id'])->first();
+        DB::table('deliveries')->insert([
+            'campaign_registration_id' => $first['id'], 'child_id' => $first['child']['id'], 'status' => 'entregada',
+            'recipient_type' => 'apoderado', 'receiver_guardian_id' => $link->guardian_id, 'receiver_guardian_link_id' => $link->id,
+            'recipient_name_snapshot' => 'Adulto sintético', 'delivered_by' => auth()->id(), 'delivered_at' => now(),
+        ]);
+        DB::table('municipal_registration_matches')->where('id', $match)->update(['resolution' => 'distinct']);
+        CampaignRegistration::query()->whereKey($second['id'])->update(['validation_status' => 'validated']);
+
+        $this->assertSame('El beneficiario ya recibió un regalo en esta campaña.',
+            MunicipalRegistrationReview::blockReason(CampaignRegistration::query()->with('child')->findOrFail($second['id'])));
     }
 
     private function payload(string $name, array $document): array

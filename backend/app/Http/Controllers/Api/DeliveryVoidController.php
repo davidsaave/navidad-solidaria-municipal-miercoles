@@ -55,7 +55,7 @@ class DeliveryVoidController extends Controller
             throw ValidationException::withMessages(['approval' => 'La aprobación no corresponde a esta anulación o ha vencido.']);
         }
         $approver = User::query()->where('is_active', true)->findOrFail($approval['approver']);
-        abort_unless($approver->can('audit.view'), 403);
+        abort_unless($approver->can('deliveries.void'), 403);
         $record = $service->void($request->user(), $approver, $delivery, $data['reason']);
 
         return response()->json(['data' => $record->only(['id', 'status', 'voided_by', 'void_approved_by', 'voided_at'])]);
