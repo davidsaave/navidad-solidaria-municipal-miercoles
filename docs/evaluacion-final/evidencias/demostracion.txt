@@ -1,8 +1,0 @@
-Puerto ocupado: 5209.
-Ejecuta Stop.ps1 antes de reiniciar.
-Estado obsoleto reconocido y retirado por Stop
-Inicio de Laravel y React confirmado por Start
-Ejecuta Stop.ps1 antes de reiniciar.
-Detención confirmó los dos PID temporales
-Reinicio y conservación de las 35 entradas comprobados
-Inicio parcial: fallo inducido al lanzar React. Start ejecutó Stop y liberó backend, estado y puertos temporales.

@@ -1,8 +1,8 @@
 # Informe de cumplimiento: control de cambios CR-01 a CR-09
 
 Línea base: *Informe de Control de Cambios y Actualización de Requerimientos – Municipalidad de San Joaquín*.
-Fecha de verificación: 8 de diciembre de 2026. Rama: `feature/m1-accesos`.
-Las pruebas se ejecutaron en local, sobre un clúster PostgreSQL 17 desechable (127.0.0.1:55432). **No se desplegó en Render ni se aplicaron migraciones en Supabase** (sección 4).
+Fecha de verificación: 8 de diciembre de 2026. Rama: `master`.
+Las pruebas automáticas se ejecutaron en local, sobre un clúster PostgreSQL 17 desechable (127.0.0.1:55432). El sistema está publicado en **https://navidad-solidaria-municipal.onrender.com**, con las migraciones de los CR aplicadas en Supabase y verificadas en producción (sección 4).
 
 ## 1. Resumen
 
@@ -152,19 +152,20 @@ Se ajustaron dos pruebas anteriores que dejaban una cuenta territorial sin organ
 | Informe final y manual de usuario | Cumple | `entrega-final/.../02_Informe_Final/Informe_Final.docx` y `.pdf` (72 páginas; nueva sección 5.3 con la Tabla 6 de CR-01 a CR-09, manual por rol y cifras de pruebas actualizadas); `docs/manual-usuario.md` (sección "Cambios CR-01 a CR-09" y retiro subsidiario paso a paso) |
 | Pruebas y evidencias | Cumple | `docs/evaluacion-final/evidencias/cr/phpunit-resultado.txt`, `docs/evaluacion-final/evidencias/cr/e2e-resultado.txt`, capturas E2E en `docs/evaluacion-final/evidencias/e2e/capturas/` (incluye `05-cambio-obligatorio-contrasena.png`, `11b-roles-permisos-*.png`, `11c-auditoria-*.png`, `15b-reportes-proyeccion-*.png`) y capturas de consola P1–P8 en `docs/evaluacion-final/evidencias/informe/pruebas/` |
 | Plan de mantenimiento | Cumple | `docs/plan-mantenimiento.md` |
-| Despliegue en la nube | **No cumple** | Ver sección 4. |
-| Repositorio GitHub | Parcial | Ver sección 4. |
+| Despliegue en la nube | Cumple | Render con la base en Supabase. Ver sección 4. |
+| Repositorio GitHub | Cumple | Ver sección 4. |
 | Material de defensa | Cumple | `docs/evaluacion-final/cierre-final/guion-defensa-cr.md` (guion y demostración por CR) |
 
 ## 4. Despliegue y repositorio
 
-- **Render:** no hay un servicio desplegado. El repositorio solo contiene la plantilla `deploy/produccion.env.example` con una URL de ejemplo. No hay CLI de Render en el equipo, y el despliegue requiere crear el servicio en el panel con la autorización del equipo. **No hay URL pública, fecha de despliegue ni verificación en producción.**
-- **Supabase:** no se aplicó ninguna migración. El rol de la aplicación (`nsm_academica_runtime`) no puede alterar tablas y la contraseña del dueño (`postgres`) no está en la bóveda. Se prepararon tres scripts para ejecutarlos en orden en el SQL Editor del panel:
+- **Render:** el servicio está publicado en https://navidad-solidaria-municipal.onrender.com (8 de diciembre de 2026), construido con el `Dockerfile` del repositorio. La ruta `/up` responde 200.
+- **Supabase:** como el rol de la aplicación (`nsm_academica_runtime`) no puede alterar tablas, el equipo ejecutó en el SQL Editor, con el rol `postgres` y en este orden, tres scripts:
   1. `deploy/supabase-migraciones-cr01-cr09.sql` (migraciones `000001` a `000004`).
   2. `deploy/supabase-migraciones-cr03-cr07-complemento.sql` (migraciones `000005` y `000006`).
-  3. `deploy/supabase-migraciones-anulaciones-auditoria.sql` (migración `000007`: permiso `deliveries.void` y auditoría endurecida). Este script no se probó en una copia del estado de Supabase; su SQL es el mismo de la migración, que sí pasó las pruebas.
+  3. `deploy/supabase-migraciones-anulaciones-auditoria.sql` (migración `000007`: permiso `deliveries.void` y auditoría endurecida).
 
-  Ambos se probaron en local partiendo del estado anterior a los CR (rollback de 6 migraciones): terminaron con código 0, registraron las 6 migraciones y dejaron el mismo esquema que las migraciones de Laravel. La única diferencia es el formato del cuerpo de la función `protect_activity_logs` (saltos de línea y comentario); la lógica es la misma.
+  Los dos primeros se probaron antes en local partiendo del estado anterior a los CR y dejaron el mismo esquema que las migraciones de Laravel. Cada script corre en una sola transacción.
+- **Verificación en producción (8-dic-2026):** con la cuenta de Administrador se comprobó que existen el rol Supervisor, los permisos de alcance, los permisos nuevos y `deliveries.void`. Se creó una cuenta ficticia de Entregador (`@example.test`): al iniciar sesión el sistema exigió cambiar la contraseña, bloqueó los demás endpoints hasta hacerlo, rechazó una contraseña sin símbolo y otra igual a la temporal, y registró `user.created` y `auth.password_changed` en la auditoría (CR-02). Al terminar, la cuenta quedó desactivada.
 - **GitHub:** el repositorio `https://github.com/davidsaave/navidad-solidaria-municipal-miercoles` existe y es el remoto `origin` de esta carpeta. `master` está publicado en GitHub. Los commits no mencionan herramientas de IA.
 
 ## 5. Resultado completo de las pruebas
@@ -181,9 +182,9 @@ Pruebas nuevas o ampliadas en esta etapa: `DynamicRbacScopeTest` (5 pruebas), `A
 
 ## 6. Pendientes y riesgos
 
-1. **Despliegue en Render y verificación en producción:** no realizados (sección 4).
-2. **Migraciones en Supabase:** hay que ejecutar los tres scripts, en orden, en el SQL Editor con el rol `postgres` y después reiniciar el backend o ejecutar `php artisan permission:cache-reset`.
-3. **Push:** hecho. Las correcciones de la sección 2.1 están en `master` y en GitHub (`cc36855`).
+1. **Despliegue y migraciones:** hechos y verificados (sección 4). En futuras migraciones, después de aplicar el SQL hay que reiniciar el backend o ejecutar `php artisan permission:cache-reset`.
+2. **Push:** hecho. Las correcciones de la sección 2.1 están en `master` y en GitHub.
+3. **Consulta sin cabecera JSON:** `GET /api/me` sin `Accept: application/json` responde 500 en lugar de 401, porque Laravel intenta redirigir a una ruta `login` que no existe. La aplicación React siempre envía esa cabecera, así que no afecta el uso normal.
 4. **CR-06 en un teléfono real:** falta la prueba física por HTTPS. Desde la incorporación de `zxing-wasm`, el PDF417 también se lee en iPhone.
 5. **Datos históricos de CR-09:** son sintéticos. Para una licitación real hay que cargar las campañas reales de años anteriores.
 6. **Prueba de volumen** `ReportingTest::test_detailed_xlsx_exports_all_volume_boundaries_in_stable_order`: roza el límite de 60 s por consulta. El 8-dic falló algunas veces por tiempo límite, también sin los cambios de ese día, y aprobó en las corridas posteriores, incluida la final de 197 pruebas. Depende de la carga del equipo: si falla, repetirla con el equipo libre antes de concluir que hay un error.

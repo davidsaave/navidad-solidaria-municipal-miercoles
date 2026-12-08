@@ -1,8 +1,0 @@
-PHPUnit con estadísticas actualizadas · 156 pruebas, 2.197 aserciones, 76,414 s.
-PHPUnit con estadísticas frías · 156 pruebas, 2.195 aserciones, 1 fallo. SQLSTATE 57014 a los 45 s de la sentencia.
-PostgreSQL 17.12 · 35 migraciones existentes, 48 tablas, 88 FK y 63 CHECK comprobados.
-Laravel · 94 rutas API. Pint, Oxlint, TypeScript y build aprobados.
-Detalle XLSX · 13.500 filas de datos, sin fórmulas.
-Rendición XLSX · 15 hojas, 13.500 filas de Beneficiarios, sin fórmulas, diferencias física y reservada en cero.
-Entrega en Chrome · segundo envío HTTP 422, saldo final de 1 unidad física y 0 reservadas.
-QR · decodificación con flujo de cámara simulado en Chrome.

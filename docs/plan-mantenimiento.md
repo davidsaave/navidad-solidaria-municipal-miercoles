@@ -1,6 +1,6 @@
 # Plan de mantenimiento
 
-Navidad Solidaria Municipal (Laravel 13, React 19, PostgreSQL en Supabase, despliegue en Render). Este plan complementa el [manual de seguridad y mantenimiento](manual-seguridad-mantenimiento.md) e incorpora los controles de los cambios CR-01 a CR-09.
+Navidad Solidaria Municipal (Laravel 13, React 19, PostgreSQL en Supabase, despliegue en Render). Este plan complementa el [manual técnico](manual-tecnico.md) e incorpora los controles de los cambios CR-01 a CR-09.
 
 ## 1. Objetivo y alcance
 

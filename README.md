@@ -2,7 +2,23 @@
 
 Sistema web para organizar una campaña municipal de entrega de juguetes a niños y niñas de 0 a 10 años: inscripción de beneficiarios, validación municipal, inventario, asignación de juguetes, entrega con firma y comprobante, y reportes.
 
-Proyecto Integrado (TIHI43) · INACAP Sede Santiago Sur.
+Proyecto Integrado (TIHI43) · INACAP Sede Santiago Sur. Integrantes: David Saavedra y Franco Castro.
+
+**Producción:** https://navidad-solidaria-municipal.onrender.com (Render, con la base en Supabase).
+
+Incluye los cambios CR-01 a CR-09 del Informe de Control de Cambios de la Municipalidad de San Joaquín. El detalle de su cumplimiento, con archivos y pruebas, está en [docs/evaluacion-final/INFORME_CUMPLIMIENTO_CR.md](docs/evaluacion-final/INFORME_CUMPLIMIENTO_CR.md).
+
+| Código | Cambio |
+| --- | --- |
+| CR-01 | Sin autorregistro público: solo la administración y los roles con permiso crean cuentas, asociadas a su organización o punto. |
+| CR-02 | Cambio obligatorio de contraseña segura en el primer ingreso y tras un restablecimiento. |
+| CR-03 | Roles y permisos editables desde el panel, con permisos de alcance por organización o punto. |
+| CR-04 | Documento del niño RUT o IPE. |
+| CR-05 | Duplicidades con justificación y revisión municipal, sin doble entrega. |
+| CR-06 | Escaneo de la cédula (QR o PDF417) con la cámara. |
+| CR-07 | Retiro subsidiario por la junta de vecinos cuando el apoderado no tiene RUN. |
+| CR-08 | Estadísticas que se actualizan solas y auditoría inmutable. |
+| CR-09 | Proyección de compras para la próxima campaña. |
 
 ## Arquitectura
 
@@ -12,7 +28,7 @@ Proyecto Integrado (TIHI43) · INACAP Sede Santiago Sur.
 | Backend (`backend/`) | Laravel 13 (PHP 8.4), API REST con respuestas JSON y Eloquent |
 | Base de datos | PostgreSQL 17 (en producción, Supabase) |
 | Autenticación | Laravel Sanctum con sesión por cookie HttpOnly y protección CSRF |
-| Autorización | Spatie Laravel Permission: roles Administrador, Encargado y Entregador |
+| Autorización | Spatie Laravel Permission: roles editables (Administrador, Supervisor, Coordinador, Encargado y Entregador) con 38 permisos |
 
 El frontend solo se comunica con la API de Laravel. Nunca se conecta directamente a la base de datos.
 
@@ -22,8 +38,8 @@ El frontend solo se comunica con la API de Laravel. Nunca se conecta directament
 | --- | --- |
 | `backend/` | API Laravel: controladores, servicios, modelos, migraciones, seeders y pruebas PHPUnit |
 | `frontend/` | Aplicación React |
-| `deploy/` y `Dockerfile` | Imagen Apache para desplegar en un servidor o en Render |
-| `docs/` | Arquitectura, manuales y guías |
+| `deploy/` y `Dockerfile` | Imagen Apache para Render y scripts SQL para aplicar las migraciones de los CR en Supabase |
+| `docs/` | Manual de usuario, manual técnico, plan de mantenimiento y documentos de la evaluación final |
 | `scripts/` | Pruebas automatizadas, generación de evidencias y utilidades |
 
 ## Requisitos
@@ -50,7 +66,7 @@ createdb -U postgres navidad_solidaria
 psql -U postgres -d navidad_solidaria -v ON_ERROR_STOP=1 -f Base_de_datos.sql
 ```
 
-El script crea las 48 tablas con sus llaves y restricciones, registra las migraciones como aplicadas y carga roles, permisos y datos ficticios (3 sectores, 3 puntos de entrega, 1 campaña abierta, 4 juguetes y 6 inscripciones).
+El script crea las 48 tablas con sus llaves y restricciones, registra las migraciones como aplicadas y carga los 5 roles, los 38 permisos y datos ficticios (3 sectores, 3 puntos de entrega, 1 campaña abierta, 4 juguetes y 6 inscripciones).
 
 **Opción B: migraciones de Laravel (base vacía).** Crea la base con `createdb` y, después de configurar el backend (paso 2), ejecuta:
 
@@ -106,7 +122,7 @@ $u->assignRole('Administrador');
 exit
 ```
 
-Las demás cuentas (Encargado y Entregador) se crean desde la pantalla **Usuarios** del Administrador.
+Las demás cuentas se crean desde la pantalla **Usuarios** del Administrador. Cada cuenta nueva debe cambiar su contraseña en el primer ingreso.
 
 ### 4. Frontend
 
@@ -147,12 +163,12 @@ Los scripts de `scripts/test/` usan un clúster PostgreSQL local desechable y nu
 
 ## Documentación
 
-- [Arquitectura](docs/arquitectura.md)
-- [Guía de instalación detallada](docs/guia-instalacion.md)
 - [Manual de usuario](docs/manual-usuario.md)
-- [Manual técnico](docs/manual-tecnico.md)
-- [Pruebas](docs/pruebas.md)
-- [Seguridad y mantenimiento](docs/manual-seguridad-mantenimiento.md)
+- [Manual técnico](docs/manual-tecnico.md) (arquitectura, seguridad, modelo de datos, despliegue y pruebas)
+- [Plan de mantenimiento](docs/plan-mantenimiento.md)
+- [Cumplimiento de CR-01 a CR-09](docs/evaluacion-final/INFORME_CUMPLIMIENTO_CR.md)
+- [Guion de defensa](docs/evaluacion-final/cierre-final/guion-defensa-cr.md)
+- Modelo de datos y script SQL: `docs/evaluacion-final/cierre-final/` (`Modelo_de_datos.pdf` y `Base_de_datos.sql`)
 
 ## Seguridad
 

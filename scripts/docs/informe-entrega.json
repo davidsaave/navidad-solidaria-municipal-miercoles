@@ -731,7 +731,7 @@
       "parrafos": [
         "La solución es una aplicación web con tres perfiles. El Administrador gestiona usuarios, territorios, organizaciones, puntos de entrega, campañas, la validación municipal de las inscripciones, el abastecimiento, la planificación y los reportes. El Encargado inscribe a los niños de su organización y solicita rechazos. El Entregador registra las entregas de su punto.",
         "El sistema cubre el ciclo completo de una campaña: inscripción, validación y revisión de duplicados, planificación de regalos, compras y recepción, existencias por punto, asignación de juguetes, entrega con firma y constancia, estadísticas, reportes y rendición. Los datos se guardan en PostgreSQL; la base remota funciona en Supabase.",
-        "Quedan fuera del alcance de esta entrega la publicación del sistema en Render, la prueba de resistencia de 30 minutos con 50 sesiones simultáneas y la validación con funcionarios municipales y datos reales. Las pruebas de este informe usan datos sintéticos."
+        "El sistema está publicado en Render (https://navidad-solidaria-municipal.onrender.com) con la base en Supabase. Quedan fuera del alcance de esta entrega la prueba de resistencia de 30 minutos con 50 sesiones simultáneas y la validación con funcionarios municipales y datos reales. Las pruebas de este informe usan datos sintéticos."
       ],
       "usar_tecnologias": true
     }
@@ -852,13 +852,13 @@
           [
             "15",
             "Publicar el sistema en Render con la base en Supabase.",
-            "Pendiente",
-            "La base remota funciona en Supabase y la imagen Docker está preparada, pero la publicación en Render no se ha realizado."
+            "Cumplido",
+            "Publicado en https://navidad-solidaria-municipal.onrender.com con la imagen Docker del proyecto y la base en Supabase. Los cambios CR-01 a CR-09 se aplicaron con los scripts SQL de deploy/ y se verificaron en producción el inicio de sesión, los roles y el cambio obligatorio de contraseña de una cuenta nueva (CR-02)."
           ]
         ]
       },
       "cierre": [
-        "En resumen, se cumplen 12 de los 15 requerimientos, dos se cumplen parcialmente y uno queda pendiente. Los tres casos dependen de ensayos con volumen real, de la validación municipal o de la publicación del sistema, no de funciones que falten en la aplicación."
+        "En resumen, se cumplen 13 de los 15 requerimientos y dos se cumplen parcialmente. Ambos casos dependen de ensayos con volumen real o de la validación municipal, no de funciones que falten en la aplicación."
       ]
     },
     {
