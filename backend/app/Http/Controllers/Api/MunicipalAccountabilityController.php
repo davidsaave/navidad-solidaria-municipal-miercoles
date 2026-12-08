@@ -8,7 +8,6 @@ use App\Services\MunicipalAccountability;
 use App\Services\MunicipalWorkbook;
 use App\Services\ReportExport;
 use App\Support\MunicipalPlanningFilters;
-use App\Support\RoleNames;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
@@ -42,7 +41,7 @@ final class MunicipalAccountabilityController extends Controller
 
     private function inputs(Request $request): array
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('reports.municipal'), 403);
         Gate::authorize('campaigns.view');
         Gate::authorize('campaign_registrations.view');
         Gate::authorize('inventory.manage');

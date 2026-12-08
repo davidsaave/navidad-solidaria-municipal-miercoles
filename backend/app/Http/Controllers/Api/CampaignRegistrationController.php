@@ -21,7 +21,6 @@ use App\Services\MunicipalRegistrationReview;
 use App\Services\RutProtectionService;
 use App\Support\ChildDocument;
 use App\Support\PickupQr;
-use App\Support\RoleNames;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -132,7 +131,9 @@ class CampaignRegistrationController extends Controller
             'guardian.first_name' => ['required', 'string', 'max:100'],
             'guardian.last_name' => ['required', 'string', 'max:100'],
             'guardian.second_last_name' => ['nullable', 'string', 'max:100'],
-            'guardian.rut' => ['required', 'string', 'max:20'],
+            // CR-07: el adulto responsable puede no tener RUN; entonces la entrega será por retiro subsidiario.
+            'guardian.without_run' => ['sometimes', 'boolean'],
+            'guardian.rut' => ['exclude_if:guardian.without_run,true', 'required', 'string', 'max:20'],
             'guardian.phone' => ['nullable', 'string', 'max:40'],
             'guardian.email' => ['nullable', 'email:rfc', 'max:254'],
             'relationship' => ['required', 'string', 'max:40'],
@@ -415,7 +416,7 @@ class CampaignRegistrationController extends Controller
             $organization = $actor->authorizedOrganizations()->whereKey($id)->where('is_active', true)->lockForUpdate()->first();
             abort_unless($organization, 403, 'La organización no está autorizada.');
         } elseif ($id !== null) {
-            abort_unless(! $portal && $actor->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+            abort_unless(! $portal && $actor->can('organizations.manage'), 403);
             $organization = Organization::query()->where('is_active', true)->lockForUpdate()->findOrFail($id);
         } else {
             return null;

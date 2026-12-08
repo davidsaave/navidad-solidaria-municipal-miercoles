@@ -18,6 +18,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Spatie\Permission\Models\Role;
 
 class UserController extends Controller
 {
@@ -58,6 +59,9 @@ class UserController extends Controller
             $request->merge(['email' => mb_strtolower(trim($request->input('email')))]);
         }
 
+        // El punto de entrega y la organización dependen de los permisos de alcance del rol elegido, no de su nombre.
+        $roleHas = fn (string $scope): bool => is_string($request->input('roles.0')) && Role::query()->where('guard_name', 'web')
+            ->where('name', $request->input('roles.0'))->whereHas('permissions', fn ($query) => $query->where('name', $scope))->exists();
         $attributes = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:rfc', 'max:255', 'unique:users,email'],
@@ -73,13 +77,14 @@ class UserController extends Controller
             'roles' => ['required', 'array', 'size:1'],
             'roles.*' => ['required', 'string', $this->assignableRole()],
             'delivery_point_id' => [
-                Rule::requiredIf(fn () => $request->input('roles.0') === RoleNames::DELIVERER),
-                Rule::prohibitedIf(fn () => $request->input('roles.0') !== RoleNames::DELIVERER),
+                Rule::requiredIf(fn () => $roleHas(PermissionCatalog::SCOPE_DELIVERY_POINT)),
+                Rule::prohibitedIf(fn () => ! $roleHas(PermissionCatalog::SCOPE_DELIVERY_POINT)),
                 'integer', Rule::exists('delivery_points', 'id')->where('is_active', true),
             ],
             'organization_id' => [
-                'nullable',
-                Rule::prohibitedIf(fn () => $request->input('roles.0') !== RoleNames::MANAGER),
+                // CR-01: las cuentas territoriales quedan asociadas a su organización (JJVV u otra).
+                Rule::requiredIf(fn () => $roleHas(PermissionCatalog::SCOPE_ORGANIZATION) && ! $roleHas(PermissionCatalog::SCOPE_DELIVERY_POINT)),
+                Rule::prohibitedIf(fn () => ! $roleHas(PermissionCatalog::SCOPE_ORGANIZATION)),
                 'integer', Rule::exists('organizations', 'id')->where('is_active', true),
             ],
             'permissions' => ['prohibited'],
@@ -93,6 +98,7 @@ class UserController extends Controller
             'password_confirmation.required' => 'La confirmación de contraseña es obligatoria.',
             'roles.required' => 'Selecciona un rol.',
             'delivery_point_id.required' => 'Selecciona un punto de entrega.',
+            'organization_id.required' => 'Selecciona la organización (JJVV u otra) a la que pertenece la cuenta.',
             'organization_id.exists' => 'Selecciona una organización activa.',
         ]);
 
@@ -133,9 +139,30 @@ class UserController extends Controller
         return new UserResource($userManager->update($request->user(), $user, $attributes));
     }
 
+    /** CR-02: asigna una contraseña temporal y obliga a cambiarla en el siguiente inicio de sesión. */
+    public function resetPassword(Request $request, User $user, AdminUserManager $manager): JsonResponse
+    {
+        $data = $request->validate([
+            'password' => [
+                'bail', 'required', 'string', 'confirmed', Password::min(12)->letters()->numbers(),
+                function (string $attribute, string $value, \Closure $fail): void {
+                    if (strlen($value) > 72 || str_contains($value, "\0")) {
+                        $fail('La contraseña admite hasta 72 bytes y no puede incluir caracteres nulos.');
+                    }
+                },
+            ],
+        ], [
+            'password.required' => 'La contraseña temporal es obligatoria.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
+        ]);
+        $manager->resetPassword($request->user(), $user, $data['password']);
+
+        return response()->json(null, JsonResponse::HTTP_NO_CONTENT);
+    }
+
     public function destroy(Request $request, User $user, AdminUserManager $manager): JsonResponse
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('users.deactivate'), 403);
         $manager->retire($request->user(), $user);
 
         return response()->json(null, JsonResponse::HTTP_NO_CONTENT);
@@ -185,7 +212,7 @@ class UserController extends Controller
 
     public function assignDeliveryPoint(Request $request, User $user, ActivityLogger $audit): UserResource
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('users.update'), 403);
         $data = $request->validate([
             'delivery_point_id' => ['required', 'integer', Rule::exists('delivery_points', 'id')->where('is_active', true)],
         ]);

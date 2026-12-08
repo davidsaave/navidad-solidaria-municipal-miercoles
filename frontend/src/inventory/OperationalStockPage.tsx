@@ -10,8 +10,8 @@ type Stock = Toy & { available: number; central: number; status: 'Disponible' | 
 type Action = { kind: 'create' } | { kind: 'replenish' | 'distribute'; toy: Toy }
 
 export function OperationalStockPage() {
-  const { user } = useAuth()
-  const admin = user?.roles.includes('Administrador')
+  const { hasPermission } = useAuth()
+  const admin = hasPermission('toys.catalog.manage')
   const [page, setPage] = useState(1)
   const [revision, setRevision] = useState(0)
   const [action, setAction] = useState<Action>()

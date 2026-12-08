@@ -3,7 +3,6 @@
 namespace App\Providers;
 
 use App\Models\User;
-use App\Support\RoleNames;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
@@ -29,7 +28,8 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::before(function (User $user, string $ability): ?bool {
             if ($ability === 'portal.access') {
-                return ! $user->hasRole(RoleNames::ADMINISTRATOR, 'web') && ! $user->isPointDeliverer();
+                // El portal es para cuentas sin administración municipal ni punto de entrega.
+                return ! $user->isPointDeliverer() && ! $user->holdsPermission('organizations.manage');
             }
 
             $permissions = $user->operationalPermissions();

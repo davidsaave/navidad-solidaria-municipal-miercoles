@@ -15,9 +15,9 @@ const views = [
 ] as const
 
 export function ReportsHub() {
-  const { user } = useAuth()
+  const { hasPermission } = useAuth()
   const [params, setParams] = useSearchParams()
-  const isAdmin = Boolean(user?.roles.includes('Administrador'))
+  const isAdmin = hasPermission('reports.municipal')
   const available = views.filter((view) => !view.admin || isAdmin)
   const active = available.find((view) => view.key === params.get('vista')) ?? available[0]
 

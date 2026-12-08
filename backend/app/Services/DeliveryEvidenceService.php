@@ -7,7 +7,6 @@ use App\Models\Delivery;
 use App\Models\DeliveryEvidence;
 use App\Models\DeliveryReceipt;
 use App\Models\User;
-use App\Support\RoleNames;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -106,20 +105,16 @@ class DeliveryEvidenceService
 
     private function authorize(User $actor, Delivery $delivery, string $operation): void
     {
-        $administrator = $actor->hasRole(RoleNames::ADMINISTRATOR, 'web');
-        $coordinator = $actor->hasRole(RoleNames::COORDINATOR, 'web');
-        $manager = $actor->hasRole(RoleNames::MANAGER, 'web');
+        // Las cuentas sin alcance restringido usan los permisos generales; el entregador, los de su punto.
+        $global = ! $actor->isPointDeliverer() && ! $actor->requiresOrganizationForRegistration();
         $delivererAtPoint = $actor->isPointDeliverer() && $actor->canDeliverAt($delivery->registration->delivery_point_id);
 
         $allowed = match ($operation) {
-            'view' => $administrator
-                || ($coordinator && $actor->can('deliveries.receipts.view'))
+            'view' => ($global && $actor->can('deliveries.receipts.view'))
                 || ($delivererAtPoint && $actor->can('deliveries.receipts.view_own')),
-            'download' => $administrator
-                || ($coordinator && $actor->can('deliveries.evidence.download'))
+            'download' => ($global && $actor->can('deliveries.evidence.download'))
                 || ($delivererAtPoint && $actor->can('deliveries.evidence.download_own')),
-            'upload' => $administrator
-                || ($manager && $actor->can('deliveries.evidence.upload'))
+            'upload' => ($global && $actor->can('deliveries.evidence.upload'))
                 || ($delivererAtPoint && $actor->can('deliveries.evidence.upload_own')),
             default => false,
         };

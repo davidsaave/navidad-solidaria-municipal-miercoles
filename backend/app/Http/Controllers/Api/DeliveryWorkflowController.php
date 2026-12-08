@@ -111,9 +111,10 @@ class DeliveryWorkflowController extends Controller
         if (! $staff) {
             $guardians->where('guardians.rut_hmac', $hash);
         }
-        $guardianOptions = $guardians->get(['guardians.id', 'first_name', 'last_name', 'second_last_name'])
+        $guardianOptions = $guardians->get(['guardians.id', 'first_name', 'last_name', 'second_last_name', 'without_run'])
             ->map(fn (Guardian $guardian) => [
                 'id' => $guardian->id, 'name' => $staff ? trim($guardian->first_name.' '.$guardian->last_name.' '.$guardian->second_last_name) : 'Apoderado verificado',
+                'without_run' => $guardian->without_run,
             ]);
         abort_if(! $staff && $guardianOptions->isEmpty(), 404);
 

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Toy;
 use App\Models\ToyCategory;
 use App\Services\InventoryService;
-use App\Support\RoleNames;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -75,7 +74,7 @@ class ToyCatalogController extends Controller
 
     public function createWithStock(Request $request, InventoryService $inventory)
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('toys.catalog.manage'), 403);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:180'],
             'sku' => ['required', 'string', 'max:64'],
@@ -115,7 +114,7 @@ class ToyCatalogController extends Controller
 
     public function replenish(Request $request, Toy $toy, InventoryService $inventory)
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('toys.catalog.manage'), 403);
         $data = $request->validate(['quantity' => ['required', 'integer', 'between:1,2147483647']]);
         $inventory->receiveCentral($request->user(), $toy, $data['quantity']);
 
@@ -124,7 +123,7 @@ class ToyCatalogController extends Controller
 
     public function distribute(Request $request, Toy $toy, InventoryService $inventory)
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('toys.catalog.manage'), 403);
         $data = $request->validate([
             'quantity' => ['required', 'integer', 'between:1,2147483647'],
             'delivery_point_id' => ['required', 'integer', 'exists:delivery_points,id'],

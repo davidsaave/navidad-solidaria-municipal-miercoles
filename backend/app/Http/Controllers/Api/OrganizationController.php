@@ -8,7 +8,6 @@ use App\Models\OrganizationMembership;
 use App\Models\Sector;
 use App\Models\User;
 use App\Services\ActivityLogger;
-use App\Support\RoleNames;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -117,8 +116,7 @@ class OrganizationController extends Controller
             $membership = $currentOrg->memberships()->where('user_id', $currentUser->id)->whereNull('revoked_at')->first();
 
             if ($active) {
-                abort_unless($currentUser->hasRole(RoleNames::MANAGER, 'web')
-                    && ! $currentUser->hasRole(RoleNames::ADMINISTRATOR, 'web') && ! $currentUser->isPointDeliverer(), 422, 'La cuenta debe corresponder a un Encargado.');
+                abort_unless($currentUser->requiresOrganizationForRegistration(), 422, 'La cuenta debe tener un rol con alcance por organización (por ejemplo, Encargado).');
                 abort_unless($currentOrg->is_active && $currentOrg->sector->is_active, 422, 'La organización y el territorio deben estar activos.');
                 if ($membership !== null) {
                     return;
@@ -144,6 +142,6 @@ class OrganizationController extends Controller
 
     private function authorizeAdministrator(Request $request): void
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('organizations.manage'), 403);
     }
 }

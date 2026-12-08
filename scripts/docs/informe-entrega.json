@@ -2,9 +2,9 @@
   "introduccion": "La interfaz usa React con TypeScript, se compila con Vite y aplica estilos de Bootstrap (Bootstrap Team, s. f.; Meta Platforms, s. f.; Microsoft, s. f.; Vite, s. f.). Laravel recibe las solicitudes mediante una API REST, aplica las reglas de negocio y usa Eloquent y el constructor de consultas para acceder a PostgreSQL (Laravel, s. f.-a; PHP Group, s. f.). La sesión se protege con Laravel Sanctum y los roles y permisos se administran con Laravel Permission (Laravel, s. f.-b; Spatie, s. f.). La interfaz intercambia JSON con Laravel. Los ensayos de este informe emplean instancias locales y datos sintéticos.",
   "script": {
     "parrafos": [
-      "El archivo Base_de_datos.sql, incluido en la carpeta 01_Sistema de la entrega, contiene el DDL y el DML del sistema en un solo script para PostgreSQL 17. El DDL se obtuvo con pg_dump a partir de las migraciones de Laravel y crea 48 tablas con 48 claves primarias, 88 claves foráneas y 63 restricciones CHECK, además de sus secuencias e índices. El esquema emplea identificadores bigint, fechas para vigencias, tipos timestamp para el registro de eventos y restricciones CHECK para los dominios admitidos.",
-      "El DML carga primero los datos base del sistema: el registro de migraciones aplicadas, 4 roles, 31 permisos y su asignación. Luego agrega datos de prueba ficticios: 3 sectores, 3 organizaciones, 3 puntos de entrega con su fecha y horario, 1 campaña abierta, 4 categorías y 4 juguetes, 11 saldos de inventario, 6 niños sin RUT y 6 inscripciones con distintos estados de validación. Los INSERT se ordenan desde las entidades referenciadas hasta las inscripciones, y el contador de códigos queda sincronizado con la última inscripción cargada.",
-      "La Figura 12 muestra la ejecución del script con psql en una base vacía del servidor PostgreSQL 17 local. La carga terminó con código de salida 0. Los recuentos posteriores confirmaron las 48 tablas, las 88 claves foráneas y las filas de cada tabla de prueba. Al final se comprobó la integridad: PostgreSQL rechazó un punto de entrega asociado a un sector inexistente (clave foránea) y una campaña con un año fuera del rango admitido (CHECK)."
+      "El archivo Base_de_datos.sql, incluido en la carpeta 01_Sistema de la entrega, contiene el DDL y el DML del sistema en un solo script para PostgreSQL 17. El DDL se obtuvo con pg_dump a partir de las migraciones de Laravel y crea 48 tablas con 48 claves primarias, 89 claves foráneas y 69 restricciones CHECK, además de sus secuencias e índices. El esquema emplea identificadores bigint, fechas para vigencias, tipos timestamp para el registro de eventos y restricciones CHECK para los dominios admitidos.",
+      "El DML carga primero los datos base del sistema: el registro de migraciones aplicadas, 4 roles, 37 permisos y su asignación. Luego agrega datos de prueba ficticios: 3 sectores, 3 organizaciones, 3 puntos de entrega con su fecha y horario, 1 campaña abierta, 4 categorías y 4 juguetes, 11 saldos de inventario, 6 niños sin RUT y 6 inscripciones con distintos estados de validación. Los INSERT se ordenan desde las entidades referenciadas hasta las inscripciones, y el contador de códigos queda sincronizado con la última inscripción cargada.",
+      "La Figura 12 muestra la ejecución del script con psql en una base vacía del servidor PostgreSQL 17 local. La carga terminó con código de salida 0. Los recuentos posteriores confirmaron las 48 tablas, las 89 claves foráneas y las filas de cada tabla de prueba. Al final se comprobó la integridad: PostgreSQL rechazó un punto de entrega asociado a un sector inexistente (clave foránea) y una campaña con un año fuera del rango admitido (CHECK)."
     ],
     "figura": "Figura 12. Ejecución de Base_de_datos.sql con psql en PostgreSQL 17"
   },
@@ -86,9 +86,9 @@
       "caso": "Solicitud y resolución de rechazos",
       "entrada": "Solicitud de un Encargado con su rol, solicitud repetida y resolución por un Administrador",
       "esperado": "Solicitud creada (201), duplicado rechazado (409) y decisión registrada sin modificar la inscripción",
-      "obtenido": "3 pruebas aprobadas, 55 aserciones",
+      "obtenido": "3 pruebas aprobadas, 56 aserciones",
       "evidencia": "Figura 33",
-      "detalle": "Herramienta: PHPUnit. Caso: el Encargado solicita el rechazo de una postulación propia y un Administrador lo resuelve. Entrada: solicitud de un Encargado con el rol asignado, una segunda solicitud para la misma postulación, una solicitud posterior a la asignación del juguete y la resolución por otro Administrador. Resultado esperado: solicitud creada, duplicados y casos no elegibles rechazados, y decisión registrada sin modificar la inscripción ni el inventario. Resultado obtenido: 3 pruebas aprobadas, 55 aserciones. Esta prueba incluye la regresión de un error detectado al preparar el manual: el Encargado recibía un error 403 al enviar la solicitud, porque el servicio verificaba el permiso solo en la base de datos y no según su rol. Se corrigió la verificación y se agregó la prueba.",
+      "detalle": "Herramienta: PHPUnit. Caso: el Encargado solicita el rechazo de una postulación propia y un Administrador lo resuelve. Entrada: solicitud de un Encargado con el rol asignado, una segunda solicitud para la misma postulación, una solicitud posterior a la asignación del juguete y la resolución por otro Administrador. Resultado esperado: solicitud creada, duplicados y casos no elegibles rechazados, y decisión registrada sin modificar la inscripción ni el inventario. Resultado obtenido: 3 pruebas aprobadas, 56 aserciones. Esta prueba incluye la regresión de un error detectado al preparar el manual: el Encargado recibía un error 403 al enviar la solicitud, porque el servicio verificaba el permiso solo en la base de datos y no según su rol. Se corrigió la verificación y se agregó la prueba.",
       "figura": "Figura 33. P6 · Pruebas de solicitudes de rechazo"
     },
     {
@@ -99,9 +99,9 @@
       "caso": "Regresión de todo el backend",
       "entrada": "Todas las pruebas de backend/tests sobre una base desechable",
       "esperado": "Todas las pruebas aprobadas",
-      "obtenido": "163 pruebas aprobadas, 2.282 aserciones, en 1 min 19 s",
+      "obtenido": "190 pruebas aprobadas, 2.662 aserciones, en 1 min 31 s",
       "evidencia": "Figura 34",
-      "detalle": "Herramienta: PHPUnit. Caso: regresión completa después de los cambios finales. Entrada: todas las pruebas de backend/tests, incluidas las de reportes con 13.500 inscripciones sintéticas, sobre una base PostgreSQL desechable. Resultado esperado: todas las pruebas aprobadas. Resultado obtenido: 163 pruebas aprobadas, 2.282 aserciones, en 1 min 19 s.",
+      "detalle": "Herramienta: PHPUnit. Caso: regresión completa después de los cambios finales. Entrada: todas las pruebas de backend/tests, incluidas las de reportes con 13.500 inscripciones sintéticas, sobre una base PostgreSQL desechable. Resultado esperado: todas las pruebas aprobadas. Resultado obtenido: 190 pruebas aprobadas, 2.662 aserciones, en 1 min 31 s.",
       "figura": "Figura 34. P7 · Batería completa de pruebas del backend"
     },
     {
@@ -112,9 +112,9 @@
       "caso": "Uso real de la aplicación por los tres roles",
       "entrada": "Backend y frontend compilado sobre una base desechable; acciones de Administrador, Encargado y Entregador",
       "esperado": "Todas las comprobaciones aprobadas y ninguna excepción de JavaScript",
-      "obtenido": "60 comprobaciones aprobadas, 0 fallidas",
+      "obtenido": "68 comprobaciones aprobadas, 0 fallidas",
       "evidencia": "Figura 35",
-      "detalle": "Herramienta: Chrome sin interfaz controlado con el protocolo de depuración mediante el script e2e.mjs, ejecutado por Run-E2E.ps1. Caso: uso de la aplicación compilada por los tres roles, en escritorio y en móvil. Entrada: el backend y el frontend compilado sobre una base desechable; el script crea cuentas, navega por las pantallas, desactiva y reactiva una cuenta y verifica permisos y rutas retiradas. Resultado esperado: todas las comprobaciones aprobadas y ninguna excepción de JavaScript. Resultado obtenido: 60 comprobaciones aprobadas, 0 fallidas.",
+      "detalle": "Herramienta: Chrome sin interfaz controlado con el protocolo de depuración mediante el script e2e.mjs, ejecutado por Run-E2E.ps1. Caso: uso de la aplicación compilada por los tres roles, en escritorio y en móvil. Entrada: el backend y el frontend compilado sobre una base desechable; el script crea cuentas, navega por las pantallas, desactiva y reactiva una cuenta y verifica permisos y rutas retiradas. Resultado esperado: todas las comprobaciones aprobadas y ninguna excepción de JavaScript. Resultado obtenido: 68 comprobaciones aprobadas, 0 fallidas.",
       "figura": "Figura 35. P8 · Recorrido automatizado en Chrome"
     }
   ],
@@ -196,9 +196,10 @@
       "titulo": "Acceso al sistema",
       "pasos": [
         "1. Abra la dirección del sistema en el navegador. En Iniciar sesión, ingrese el correo electrónico y la contraseña que le entregó el Administrador y seleccione Ingresar. El sistema muestra las opciones que corresponden a su rol.",
-        "2. Si olvidó la contraseña, seleccione ¿Olvidaste tu contraseña?, ingrese su correo y siga el enlace que recibirá para crear una nueva.",
-        "3. Si la cuenta fue desactivada, el sistema rechaza el acceso aunque la contraseña sea correcta. Solicite al Administrador que la reactive.",
-        "4. Para salir, seleccione Cerrar sesión en la barra superior."
+        "2. En el primer ingreso, o después de que el Administrador restablezca su contraseña, el sistema muestra Cambia tu contraseña. Ingrese la contraseña actual y una nueva de al menos 12 caracteres con mayúsculas, minúsculas, un número y un símbolo. Hasta completarlo solo puede cambiar la contraseña o cerrar sesión.",
+        "3. Si olvidó la contraseña, seleccione ¿Olvidaste tu contraseña?, ingrese su correo y siga el enlace que recibirá para crear una nueva.",
+        "4. Si la cuenta fue desactivada, el sistema rechaza el acceso aunque la contraseña sea correcta. Solicite al Administrador que la reactive.",
+        "5. Para salir, seleccione Cerrar sesión en la barra superior."
       ],
       "figuras": [
         {
@@ -232,7 +233,8 @@
         "9. En Asignaciones, busque una inscripción validada por código o nombre, seleccione Seleccionar y elija Reservar unidad en uno de los juguetes compatibles con la edad. La unidad queda reservada para la entrega.",
         "10. En Entregas, consulte las entregas pendientes de todos los puntos y el historial en Entregas completadas.",
         "11. En Reportes, use las pestañas Estadísticas, Planificación de regalos, Rendición municipal y Reportes y exportación. Aplique los filtros y descargue los archivos en Excel o CSV.",
-        "12. En Usuarios, seleccione Crear usuario, ingrese nombre, correo y contraseña inicial con su confirmación y elija el rol. Para un Encargado, asocie su organización; para un Entregador, su punto de entrega. La cuenta queda habilitada al guardar. Use Desactivar para bloquear el acceso y Activar para restablecerlo."
+        "12. En Usuarios, seleccione Crear usuario, ingrese nombre, correo y contraseña inicial con su confirmación y elija el rol. Para un Encargado, asocie su organización; para un Entregador, su punto de entrega. La cuenta queda habilitada al guardar. Use Desactivar para bloquear el acceso y Activar para restablecerlo.",
+        "13. En Roles y permisos, seleccione Crear rol, escriba el nombre y marque sus permisos; el permiso de alcance scope.organization limita la cuenta a su organización y scope.delivery_point a su punto. En Auditoría, filtre por evento o fecha y marque Solo operaciones críticas para revisar creación de usuarios, cambios de roles y permisos, duplicidades, retiros subsidiarios y cambios de contraseña. En Reportes, la pestaña Proyección de compras estima los regalos de la próxima campaña por territorio, edad y sexo y se exporta a Excel."
       ],
       "figuras": [
         {
@@ -351,7 +353,8 @@
         "4. En el paso 3, seleccione la campaña, el territorio, la organización y el punto de entrega. El sistema muestra la dirección, la fecha y el horario de retiro.",
         "5. En el paso 4, revise el resumen y seleccione Confirmar postulación. Conserve el código de inscripción y abra Ver constancia de retiro para imprimirla. El código QR de retiro aparece cuando la municipalidad valida la postulación.",
         "6. En Consultar postulación, elija el criterio de búsqueda, ingrese el dato y seleccione Buscar para revisar el estado.",
-        "7. En Solicitar rechazo, ingrese el código de una postulación propia, seleccione Buscar postulación, escriba el motivo, seleccione Revisar solicitud y luego Confirmar solicitud. La lista Mis solicitudes muestra el estado de cada solicitud."
+        "7. En Solicitar rechazo, ingrese el código de una postulación propia, seleccione Buscar postulación, escriba el motivo, seleccione Revisar solicitud y luego Confirmar solicitud. La lista Mis solicitudes muestra el estado de cada solicitud.",
+        "8. El documento del niño puede ser RUT o IPE. Si el sistema advierte que el niño ya está inscrito, escriba la justificación para continuar: la postulación queda observada hasta la revisión municipal. Si el apoderado no tiene RUN, marque El adulto responsable no tiene RUN; la entrega se hará como retiro subsidiario."
       ],
       "figuras": [
         {
@@ -415,7 +418,8 @@
         "4. Seleccione Confirmar entrega y acepte la confirmación. El sistema descuenta la unidad reservada y habilita Ver comprobante.",
         "5. El comprobante muestra el identificador, la inscripción, el receptor, el responsable, el punto, la fecha y los juguetes. Seleccione Ver firma para revisar la firma registrada.",
         "6. En Entregas completadas, consulte las entregas realizadas en su punto y abra su comprobante.",
-        "7. Si una inscripción ya fue entregada, el sistema lo informa y no permite registrar otra entrega."
+        "7. Si una inscripción ya fue entregada, el sistema lo informa y no permite registrar otra entrega.",
+        "8. Use Escanear cédula para leer el QR o el PDF417 de la cédula con la cámara trasera del teléfono; si no es posible, escriba el RUN. Cuando el apoderado no tiene RUN, elija Retiro subsidiario (junta de vecinos), escriba la justificación, los datos del representante de la junta y pida su firma en pantalla."
       ],
       "figuras": [
         {
@@ -554,7 +558,7 @@
   "modelo": {
     "parrafos": [
       "El modelo de datos de esta sección es físico: describe las tablas tal como existen en PostgreSQL 17, con sus columnas, tipos de datos, llaves primarias (PK), llaves foráneas (FK) y restricciones. Para que el diagrama corresponda exactamente al sistema, no se dibujó a mano. El script Export-Esquema.ps1 aplica las 35 migraciones de Laravel en una base local vacía y lee el catálogo del motor (pg_catalog); luego erd.mjs dibuja los diagramas en notación pata de gallo y Chrome los exporta como imágenes y como PDF (PostgreSQL Global Development Group, s. f.).",
-      "El esquema tiene 48 tablas, 406 columnas, 48 llaves primarias, 88 llaves foráneas, 55 índices únicos y 63 restricciones CHECK. Las 88 FK forman 85 relaciones distintas, porque tres FK compuestas refuerzan a una FK simple sobre la misma tabla y se dibujan como una sola línea.",
+      "El esquema tiene 48 tablas, 419 columnas, 48 llaves primarias, 89 llaves foráneas, 54 índices únicos y 69 restricciones CHECK. Las 89 FK forman 86 relaciones distintas, porque tres FK compuestas refuerzan a una FK simple sobre la misma tabla y se dibujan como una sola línea.",
       "La Figura 101 presenta la vista general: las 48 tablas, coloreadas por módulo, y sus relaciones principales. Para que sea legible, omite las referencias de auditoría a users (columnas como created_by o approved_by), que sí aparecen en los diagramas por módulo. De la Figura 102 a la Figura 108 se muestra cada módulo con todas sus columnas: Acceso y seguridad (10 tablas); Territorio, organizaciones y campañas (7); Beneficiarios e inscripciones (7); Catálogo, compras y recepción (7); Existencias y asignación (3); Autorización y entrega (6), e Infraestructura de Laravel (8). Las tablas de otro módulo aparecen con borde punteado y solo con la columna referenciada. El archivo Modelo_de_datos.pdf, en la carpeta 01_Sistema, contiene los mismos diagramas en formato vectorial A3, que se pueden ampliar sin perder nitidez."
     ],
     "figuras": [
@@ -736,9 +740,9 @@
     {
       "titulo": "5.1 Logros técnicos",
       "parrafos": [
-        "Se construyó una aplicación web completa con React 19 y TypeScript en el frontend, una API REST en Laravel 13 y PostgreSQL 17 como base de datos. El modelo tiene 48 tablas, 88 llaves foráneas y 63 restricciones CHECK, de modo que la propia base rechaza los datos incoherentes aunque fallara una validación de la aplicación.",
+        "Se construyó una aplicación web completa con React 19 y TypeScript en el frontend, una API REST en Laravel 13 y PostgreSQL 17 como base de datos. El modelo tiene 48 tablas, 89 llaves foráneas y 69 restricciones CHECK, de modo que la propia base rechaza los datos incoherentes aunque fallara una validación de la aplicación.",
         "Cada endpoint verifica el rol, el permiso y el ámbito del usuario (organización o punto de entrega). El RUT, los contactos de los apoderados, los motivos de rechazo y los códigos QR se guardan cifrados, y el RUT se busca mediante un HMAC sin descifrarlo. Las operaciones críticas, como reservar un juguete o registrar una entrega, se ejecutan en transacciones con bloqueos, para que dos usuarios simultáneos no puedan entregar dos veces ni reservar más existencias de las disponibles.",
-        "La calidad se verificó con 163 pruebas automatizadas del backend (2.282 aserciones), ocho pruebas de sistema y un recorrido completo en Chrome con 60 comprobaciones aprobadas. Contra la base remota de Supabase, las pantallas medidas pasaron a responder entre cuatro y seis veces más rápido después de reducir los viajes de red por consulta."
+        "La calidad se verificó con 190 pruebas automatizadas del backend (2.662 aserciones), ocho pruebas de sistema y un recorrido completo en Chrome con 68 comprobaciones aprobadas. Contra la base remota de Supabase, las pantallas medidas pasaron a responder entre cuatro y seis veces más rápido después de reducir los viajes de red por consulta."
       ]
     },
     {
@@ -777,7 +781,7 @@
             "3",
             "Evitar beneficiarios duplicados entre organizaciones.",
             "Cumplido",
-            "El RUT del niño se busca por HMAC con un índice único, el sistema marca posibles duplicados para revisión municipal y la base impide inscribir dos veces al mismo niño en una campaña (4.1; P3 y P5 en 4.4)."
+            "El RUT o IPE del niño se busca por HMAC, el sistema advierte los posibles duplicados y exige una justificación que deja la inscripción observada para revisión municipal (CR-05), y la base impide entregar dos regalos al mismo niño en una campaña (4.1; P3 y P5 en 4.4)."
           ],
           [
             "4",
@@ -858,7 +862,84 @@
       ]
     },
     {
-      "titulo": "5.3 Dificultades superadas",
+      "titulo": "5.3 Control de cambios de la Municipalidad de San Joaquín",
+      "parrafos": [
+        "Después de la línea base inicial, la Municipalidad entregó el Informe de Control de Cambios y Actualización de Requerimientos, con nueve cambios obligatorios (CR-01 a CR-09). Se implementaron sobre la misma arquitectura, con migraciones de Laravel, validación y autorización en cada endpoint y pruebas automatizadas por cambio. La Tabla 106 resume cómo se cumple cada uno."
+      ],
+      "tabla": {
+        "titulo": "Tabla 106. Cumplimiento del control de cambios CR-01 a CR-09",
+        "encabezado": [
+          "Código",
+          "Cambio solicitado",
+          "Estado",
+          "Implementación y prueba"
+        ],
+        "anchos": [
+          0.09,
+          0.27,
+          0.12,
+          0.52
+        ],
+        "filas": [
+          [
+            "CR-01",
+            "Eliminar el autorregistro público.",
+            "Cumplido",
+            "No existe ruta ni endpoint de registro. Solo crean cuentas los roles con el permiso users.create (Administrador o Supervisor). Las cuentas con alcance por organización se crean asociadas a su junta de vecinos (DynamicRbacScopeTest)."
+          ],
+          [
+            "CR-02",
+            "Cambio obligatorio de contraseña.",
+            "Cumplido",
+            "Columna must_change_password, activada al crear una cuenta o al restablecer su contraseña. El middleware EnsurePasswordChanged bloquea todos los endpoints salvo cambiar contraseña, consultar la sesión y cerrarla. Regla: 12 caracteres, mayúsculas, minúsculas, número y símbolo, distinta de la anterior (AccessControlChangesTest)."
+          ],
+          [
+            "CR-03",
+            "Roles dinámicos (RBAC).",
+            "Cumplido",
+            "La autorización usa permisos en lugar de nombres de rol, incluidos los permisos de alcance scope.organization y scope.delivery_point. Desde Roles y permisos se crean roles y se editan sus permisos; un rol para jardines infantiles funciona sin cambiar código (DynamicRbacScopeTest)."
+          ],
+          [
+            "CR-04",
+            "Identificación por RUT o IPE.",
+            "Cumplido",
+            "children.document_type con valores rut o ipe; dígito verificador para el RUT y validación alfanumérica para el IPE; búsqueda por ambos y tipo de documento en las exportaciones (ChildDocumentAndDuplicateTest, ReportingTest)."
+          ],
+          [
+            "CR-05",
+            "Duplicidades justificadas.",
+            "Cumplido",
+            "Se eliminó el índice único del documento. El sistema advierte la duplicidad, exige una justificación y guarda la inscripción como observada para que la municipalidad la apruebe o rechace. La doble entrega sigue bloqueada (ChildDocumentAndDuplicateTest)."
+          ],
+          [
+            "CR-06",
+            "Escaneo de cédula QR o PDF417.",
+            "Cumplido en código; pendiente prueba con teléfono",
+            "Lector con BarcodeDetector y cámara trasera, ingreso manual de respaldo; se guarda el formato y el SHA-256 del código como evidencia (SubsidiaryPickupAndIdScanTest)."
+          ],
+          [
+            "CR-07",
+            "Retiro subsidiario sin RUN del tutor.",
+            "Cumplido",
+            "Tipo de retiro retiro_subsidiario con justificación, firma dibujada del representante de la junta de vecinos, su identidad cifrada, fecha y hora. El adulto responsable puede inscribirse sin RUN (guardians.without_run) y entonces solo procede el retiro subsidiario (SubsidiaryPickupAndIdScanTest)."
+          ],
+          [
+            "CR-08",
+            "Panel analítico y auditoría inmutable.",
+            "Cumplido",
+            "Actualización automática cada 30 segundos, página de Auditoría con filtro de operaciones críticas y un disparador de PostgreSQL que impide modificar o borrar activity_logs (AuditTrailTest)."
+          ],
+          [
+            "CR-09",
+            "Proyección de futuras compras.",
+            "Cumplido",
+            "Proyección por territorio, edad y sexo a partir de la tasa real de entrega de campañas anteriores, con gráfico y exportación a Excel (MunicipalProjectionTest)."
+          ]
+        ]
+      }
+    },
+    {
+      "titulo": "5.4 Dificultades superadas",
       "parrafos": [
         "Separar organizaciones y puntos de entrega. Al principio el sistema no tenía una entidad para las organizaciones: el ámbito del Encargado se definía por el punto de entrega, aunque una Junta de Vecinos y un punto de entrega no son necesariamente lo mismo. Se agregó la tabla organizations, separada de delivery_points, con adscripciones vigentes por usuario (organization_memberships). Así cada Encargado queda limitado a su organización y cada Entregador, a su punto.",
         "Lentitud con la base remota. La principal dificultad técnica fue identificar cuánto tiempo correspondía al servidor HTTP, a Laravel y a las consultas en PostgreSQL. Las mediciones mostraron que OPcache reducía el tiempo de respuesta y que la causa principal de la lentitud con Supabase era la cantidad de viajes de red por consulta y por solicitud. Al reducirlos, las pantallas medidas pasaron a responder entre cuatro y seis veces más rápido.",
@@ -868,7 +949,7 @@
       ]
     },
     {
-      "titulo": "5.4 Aprendizajes del equipo",
+      "titulo": "5.5 Aprendizajes del equipo",
       "reservado": [
         "[ESPACIO RESERVADO: el equipo debe redactar aquí sus aprendizajes antes de la entrega. Borrar este aviso al completarlo.]",
         "Aprendizajes de David Saavedra: [por completar]",

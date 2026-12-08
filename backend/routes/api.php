@@ -61,6 +61,7 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
 
     Route::middleware('can:users.create')->post('/users', [UserController::class, 'store']);
     Route::middleware('can:users.update')->patch('/users/{user}', [UserController::class, 'update']);
+    Route::middleware('can:users.update')->put('/users/{user}/password', [UserController::class, 'resetPassword']);
     Route::middleware('can:users.update')->put('/users/{user}/delivery-point', [UserController::class, 'assignDeliveryPoint']);
     Route::middleware('can:users.deactivate')->patch('/users/{user}/status', [UserController::class, 'updateStatus']);
     Route::middleware('can:users.deactivate')->delete('/users/{user}', [UserController::class, 'destroy']);
@@ -68,6 +69,8 @@ Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(functio
     Route::middleware('can:users.deactivate')->delete('/users/{user}/activation-approval', [UserController::class, 'revokeActivation']);
     Route::middleware('can:users.assign_roles')->put('/users/{user}/roles', [UserController::class, 'syncRoles']);
 
+    // Quien crea cuentas (por ejemplo, un Supervisor) necesita conocer los roles y su alcance.
+    Route::middleware('can:users.create')->get('/role-options', [RoleController::class, 'options']);
     Route::middleware('can:permissions.manage')->group(function (): void {
         Route::get('/roles', [RoleController::class, 'index']);
         Route::post('/roles', [RoleController::class, 'store']);

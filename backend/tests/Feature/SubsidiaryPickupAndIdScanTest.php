@@ -155,6 +155,30 @@ class SubsidiaryPickupAndIdScanTest extends TestCase
         $this->post($url, $this->subsidiary(), ['Accept' => 'application/json'])->assertUnprocessable();
     }
 
+    public function test_a_guardian_without_run_can_register_and_the_child_is_delivered_through_subsidiary_pickup(): void
+    {
+        $admin = auth()->user();
+        $guardian = app(GuardianRegistrationService::class)->findOrCreateForRegistration($admin, [
+            'first_name' => 'Persona sin RUN', 'last_name' => 'Sintética', 'without_run' => true,
+        ], false);
+        $this->assertTrue($guardian->without_run);
+        $this->assertNull($guardian->rut_hmac);
+        // Sin RUN cada registro es independiente: no se reutiliza a otra persona por coincidencia de nombre.
+        $this->assertNotSame($guardian->id, app(GuardianRegistrationService::class)->findOrCreateForRegistration($admin, [
+            'first_name' => 'Persona sin RUN', 'last_name' => 'Sintética', 'without_run' => true,
+        ], false)->id);
+
+        $child = $this->registration->child;
+        $child->guardians()->updateExistingPivot($this->guardianId, ['ended_at' => now()]);
+        app(ChildGuardianService::class)->link($admin, $child, $guardian, ['relationship' => 'madre', 'authorized_to_collect' => true]);
+
+        $this->postJson('/api/deliveries/lookup', ['code' => $this->registration->code])->assertOk()
+            ->assertJsonPath('data.guardians.0.without_run', true);
+        $this->post($this->deliveryUrl(), ['recipient_type' => 'apoderado', 'recipient_id' => $guardian->id, 'recipient_rut' => self::GUARDIAN_RUT, 'signature' => $this->png()], ['Accept' => 'application/json'])
+            ->assertUnprocessable()->assertJsonValidationErrors('recipient');
+        $this->post($this->deliveryUrl(), $this->subsidiary(), ['Accept' => 'application/json'])->assertCreated();
+    }
+
     private function subsidiary(array $overrides = []): array
     {
         return array_replace([

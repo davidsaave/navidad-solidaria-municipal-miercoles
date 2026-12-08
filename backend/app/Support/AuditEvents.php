@@ -7,7 +7,7 @@ final class AuditEvents
 {
     public const CRITICAL = [
         'user.created', 'user.deleted', 'user.deactivated', 'user.activated', 'user.roles_changed', 'user.registration_permissions_changed',
-        'role.created', 'role.renamed', 'role.deleted', 'role.permissions_changed', 'auth.password_reset',
+        'role.created', 'role.renamed', 'role.deleted', 'role.permissions_changed', 'auth.password_reset', 'auth.password_changed', 'user.password_reset_by_admin',
         'campaign_registration.duplicate_justified', 'child.duplicate_reviewed', 'municipal_review.decided',
         'delivery.subsidiary_pickup', 'delivery.voided', 'delivery.authorization_issued', 'delivery.authorization_documented',
         'registration_rejection.approved',
@@ -20,6 +20,7 @@ final class AuditEvents
         'auth.logout' => 'Cierre de sesión',
         'auth.password_reset' => 'Restablecimiento de contraseña',
         'auth.password_changed' => 'Cambio de contraseña',
+        'user.password_reset_by_admin' => 'Contraseña restablecida por administración',
         'user.created' => 'Creación de usuario',
         'user.updated' => 'Edición de usuario',
         'user.activated' => 'Activación de usuario',

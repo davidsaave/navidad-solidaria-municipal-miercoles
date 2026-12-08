@@ -7,7 +7,6 @@ use App\Services\ActivityLogger;
 use App\Services\MunicipalPlanning;
 use App\Services\ReportExport;
 use App\Support\MunicipalPlanningFilters;
-use App\Support\RoleNames;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -79,7 +78,7 @@ class MunicipalPlanningController extends Controller
 
     private function inputs(Request $request): array
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('reports.municipal'), 403);
         Gate::authorize('campaigns.view');
 
         return MunicipalPlanningFilters::from($request);

@@ -30,6 +30,21 @@ class RoleController extends Controller
         return response()->json(['data' => $roles]);
     }
 
+    /** Roles asignables con sus permisos de alcance, para el formulario de cuentas. */
+    public function options(): JsonResponse
+    {
+        $roles = Role::query()->where('guard_name', 'web')->where('name', '<>', RoleNames::COORDINATOR)
+            ->with('permissions:id,name')->orderBy('id')->get(['id', 'name'])
+            ->map(fn (Role $role): array => [
+                'name' => $role->name,
+                'system' => in_array($role->name, RoleNames::ALL, true),
+                'scopes' => $role->permissions->pluck('name')->intersect(PermissionCatalog::SCOPES)->values(),
+                'permissions_count' => $role->permissions->count(),
+            ]);
+
+        return response()->json(['data' => $roles]);
+    }
+
     public function store(Request $request, AdminUserManager $userManager): JsonResponse
     {
         $data = $request->validate([

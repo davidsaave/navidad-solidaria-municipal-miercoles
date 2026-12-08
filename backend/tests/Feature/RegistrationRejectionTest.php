@@ -141,11 +141,15 @@ class RegistrationRejectionTest extends TestCase
         $ownRequest = RegistrationRejectionRequest::query()->where('campaign_registration_id', $own->id)->sole();
         $this->resolve($ownRequest, 'denegada')->assertForbidden();
 
+        // CR-03: revisar depende del permiso, no del nombre del rol.
         $other = User::factory()->create();
-        $other->givePermissionTo(PermissionCatalog::REVIEW_REJECTION);
+        $other->givePermissionTo('campaign_registrations.view');
         $this->actingAs($other);
         $this->getJson('/api/registration-rejections')->assertForbidden();
         $this->resolve($ownRequest, 'aprobada')->assertForbidden();
+        $other->givePermissionTo(PermissionCatalog::REVIEW_REJECTION);
+        $this->actingAs($other->fresh());
+        $this->getJson('/api/registration-rejections')->assertOk();
         $this->owner->revokePermissionTo(PermissionCatalog::REQUEST_REJECTION);
         $this->actingAs($this->owner->fresh());
         $this->getJson('/api/portal/rejections')->assertForbidden();

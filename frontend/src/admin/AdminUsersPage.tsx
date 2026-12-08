@@ -6,18 +6,26 @@ import { api, operationError } from '../lib/api'
 import { useDebouncedValue } from '../lib/useDebouncedValue'
 import { LoadState } from '../lib/LoadState'
 import { OrganizationMemberships } from './OrganizationMemberships'
+import { PasswordResetPanel } from './PasswordResetPanel'
 import { useInventoryOptions } from '../inventory/inventoryApi'
 import { Feedback } from '../inventory/InventoryControls'
 
 type UserRecord = Omit<AuthUser, 'permissions'> & { delivery_point_id?: number | null; can_sign_in: boolean; created_at: string; updated_at: string }
 type Paginated<T> = { data: T[]; meta: { current_page: number; last_page: number; total: number } }
-type RoleSummary = { name: string; permissions: string[]; system: boolean; assignable: boolean }
+type RoleOption = { name: string; system: boolean; scopes: string[]; permissions_count: number }
 
-const ROLES = [
-  { name: 'Administrador', description: 'Administra la campaña, el abastecimiento, las entregas y los usuarios.' },
-  { name: 'Encargado', description: 'Registra beneficiarios de su organización y consulta sus inscripciones.' },
-  { name: 'Entregador', description: 'Confirma entregas en el punto asignado.' },
-]
+// Descripciones de los roles base; los roles creados desde el panel muestran su cantidad de permisos.
+const BASE_DESCRIPTIONS: Record<string, string> = {
+  Administrador: 'Administra la campaña, el abastecimiento, las entregas y los usuarios.',
+  Encargado: 'Registra beneficiarios de su organización y consulta sus inscripciones.',
+  Entregador: 'Confirma entregas en el punto asignado.',
+}
+
+function describeRole(item: RoleOption) {
+  if (BASE_DESCRIPTIONS[item.name]) return BASE_DESCRIPTIONS[item.name]
+  const scope = item.scopes.includes('scope.delivery_point') ? ' Limitado a un punto de entrega.' : item.scopes.includes('scope.organization') ? ' Limitado a su organización.' : ''
+  return `Rol personalizado con ${item.permissions_count} ${item.permissions_count === 1 ? 'permiso' : 'permisos'}.${scope}`
+}
 
 export function AdminUsersPage() {
   const { hasPermission, user: currentUser } = useAuth()
@@ -41,14 +49,14 @@ export function AdminUsersPage() {
   const [retireTarget, setRetireTarget] = useState<UserRecord | null>(null)
   const submitting = useRef(false)
   const confirmationDialog = useRef<HTMLDialogElement>(null)
-  const isAdmin = Boolean(currentUser?.roles.includes('Administrador'))
-  const needsPoint = role === 'Entregador'
-  const offersOrganization = !selected && role === 'Encargado' && isAdmin
+  const [roleOptions, setRoleOptions] = useState<RoleOption[]>([])
+  const scopesOf = (name: string) => roleOptions.find((item) => item.name === name)?.scopes ?? []
+  const needsPoint = scopesOf(role).includes('scope.delivery_point')
+  // CR-01: las cuentas con alcance por organización (JJVV u otra) se crean asociadas a ella.
+  const offersOrganization = !selected && !needsPoint && scopesOf(role).includes('scope.organization') && hasPermission('organizations.manage')
   const deliveryPoints = useInventoryOptions(needsPoint ? '/api/delivery-points' : null)
   const organizations = useInventoryOptions(offersOrganization ? '/api/organizations?is_active=1' : null)
-  const [customRoles, setCustomRoles] = useState<{ name: string; description: string }[]>([])
-  const canListRoles = hasPermission('permissions.manage')
-  const roleOptions = [...ROLES, ...customRoles]
+  const canListRoles = hasPermission('users.create')
   const passwordValid = [...password].length >= 12 && /\p{L}/u.test(password) &&
     /\p{N}/u.test(password) && new TextEncoder().encode(password).length <= 72
   const listKey = `${debouncedSearch}|${page}|${revision}`
@@ -61,19 +69,13 @@ export function AdminUsersPage() {
     return () => controller.abort()
   }, [debouncedSearch, page, revision, listKey])
 
-  // Los roles creados desde el panel se suman a los roles base del sistema.
+  // Los roles y su alcance vienen de la API, así que un rol creado en el panel aparece sin cambiar el código.
   useEffect(() => {
     if (!canListRoles) return
     const controller = new AbortController()
-    api.get<{ data: RoleSummary[] }>('/api/roles', { signal: controller.signal })
-      .then(({ data }) => {
-        if (controller.signal.aborted) return
-        setCustomRoles(data.data.filter((item) => !item.system && item.assignable).map((item) => ({
-          name: item.name,
-          description: `Rol personalizado con ${item.permissions.length} ${item.permissions.length === 1 ? 'permiso' : 'permisos'}.`,
-        })))
-      })
-      .catch(() => { if (!controller.signal.aborted) setCustomRoles([]) })
+    api.get<{ data: RoleOption[] }>('/api/role-options', { signal: controller.signal })
+      .then(({ data }) => { if (!controller.signal.aborted) setRoleOptions(data.data) })
+      .catch(() => { if (!controller.signal.aborted) setRoleOptions([]) })
     return () => controller.abort()
   }, [canListRoles])
 
@@ -235,7 +237,7 @@ export function AdminUsersPage() {
                             {hasPermission('users.update') && <button className="btn btn-sm btn-outline-secondary me-2" disabled={busy} onClick={() => startEdit(user)} type="button">Editar</button>}
                             {hasPermission('users.deactivate') && user.id !== currentUser?.id &&
                               <button className="btn btn-sm btn-outline-secondary" disabled={busy} onClick={() => void toggleActive(user)} type="button">{user.can_sign_in ? 'Desactivar' : 'Activar'}</button>}
-                            {isAdmin && hasPermission('users.deactivate') && user.id !== currentUser?.id &&
+                            {hasPermission('users.deactivate') && user.id !== currentUser?.id &&
                               <button className="btn btn-sm btn-outline-danger ms-2" disabled={busy} type="button" aria-label={'Eliminar usuario ' + user.name} onClick={() => setRetireTarget(user)}>
                                 <Trash2 size={16} aria-hidden="true" />
                               </button>}
@@ -292,7 +294,7 @@ export function AdminUsersPage() {
                   <div className="form-check" key={item.name}>
                     <input checked={role === item.name} className="form-check-input" id={`role-${item.name}`} name="user-role" type="radio" required
                       disabled={selected?.id === currentUser?.id} onChange={() => setRole(item.name)} />
-                    <label className="form-check-label" htmlFor={`role-${item.name}`}>{item.name}<span className="d-block small text-secondary">{item.description}</span></label>
+                    <label className="form-check-label" htmlFor={`role-${item.name}`}>{item.name}<span className="d-block small text-secondary">{describeRole(item)}</span></label>
                   </div>
                 ))}
               </fieldset>}
@@ -306,9 +308,9 @@ export function AdminUsersPage() {
                 {deliveryPoints?.error && <span className="text-danger small">{deliveryPoints.error}</span>}
               </div>}
               {offersOrganization && <div className="mb-3">
-                <label className="form-label" htmlFor="user-organization">Organización</label>
-                <select className="form-select" id="user-organization" disabled={!organizations} value={organization} onChange={(event) => setOrganization(event.target.value)}>
-                  <option value="">{organizations ? 'Sin organización por ahora' : 'Cargando organizaciones…'}</option>
+                <label className="form-label" htmlFor="user-organization">Organización <span aria-hidden="true">*</span></label>
+                <select className="form-select" id="user-organization" required disabled={!organizations} value={organization} onChange={(event) => setOrganization(event.target.value)}>
+                  <option value="">{organizations ? 'Selecciona la organización' : 'Cargando organizaciones…'}</option>
                   {organizations?.options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
                 <p className="form-text mb-0">El Encargado solo podrá inscribir beneficiarios de las organizaciones asignadas.</p>
@@ -319,7 +321,8 @@ export function AdminUsersPage() {
                 {selected && <button className="btn btn-outline-secondary" disabled={busy} onClick={resetForm} type="button">Cancelar</button>}
               </div>
             </form>
-            {selected && isAdmin && hasPermission('users.update') && selected.roles.includes('Encargado') && !selected.roles.includes('Administrador') && <OrganizationMemberships key={selected.id} userId={selected.id} />}
+            {selected && hasPermission('organizations.manage') && hasPermission('users.update') && selected.roles.some((name) => scopesOf(name).includes('scope.organization')) && <OrganizationMemberships key={selected.id} userId={selected.id} />}
+            {selected && selected.id !== currentUser?.id && hasPermission('users.update') && <PasswordResetPanel key={'reset-' + selected.id} userId={selected.id} />}
           </div></div>
         </div>}
       </div>

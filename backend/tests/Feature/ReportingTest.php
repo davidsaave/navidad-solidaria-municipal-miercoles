@@ -152,7 +152,7 @@ class ReportingTest extends TestCase
             ->assertJsonPath('data.0.date', '2026-11-23 02:03:04')
             ->assertJsonMissingPath('data.0.child_id')->assertJsonMissingPath('data.0.code')
             ->assertDontSee('MENOR-PRIVADO-C5')->json('data.0');
-        $this->assertSame(['id', 'date', 'sector', 'point', 'status', 'age_group', 'sex', 'validation_status'], array_keys($page));
+        $this->assertSame(['id', 'date', 'sector', 'point', 'status', 'age_group', 'sex', 'document_type', 'validation_status'], array_keys($page));
         $this->getJson('/api/reports/registrations?'.http_build_query(array_replace($filters, ['to' => '2026-11-22'])))
             ->assertUnprocessable()->assertJsonValidationErrors('to');
 

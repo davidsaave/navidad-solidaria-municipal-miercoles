@@ -39,7 +39,6 @@ function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const generalView = user?.registration_general_view ?? hasPermission('campaign_registrations.view')
   const generalCreate = user?.registration_general_create ?? hasPermission('campaign_registrations.create')
-  const isAdmin = Boolean(user?.roles.includes('Administrador'))
   const inventory = hasPermission('inventory.manage')
   const groups = [
     { label: 'Resumen', links: [
@@ -48,12 +47,12 @@ function AppLayout() {
     { label: 'Gestión de campaña', links: [
       { to: '/campaigns', label: 'Campañas', Icon: CalendarDays, show: hasPermission('campaigns.view') },
       { to: '/locations', label: 'Territorios y puntos', Icon: MapPin, show: hasPermission('sectors.view') },
-      { to: '/organizations', label: 'Organizaciones', Icon: Landmark, show: isAdmin && hasPermission('sectors.manage') },
+      { to: '/organizations', label: 'Organizaciones', Icon: Landmark, show: hasPermission('organizations.manage') && hasPermission('sectors.manage') },
       { to: '/registrations', label: 'Inscripciones', Icon: ClipboardList, show: generalView },
       { to: '/portal', label: 'Postulaciones', Icon: ClipboardList, show: (!generalView && hasPermission('campaign_registrations.view')) || ((!generalView || !generalCreate) && hasPermission('campaign_registrations.create')) },
-      { to: '/admin/validacion', label: 'Validación municipal', Icon: ListChecks, show: isAdmin && generalView },
-      { to: '/admin/solicitudes-rechazo', label: 'Solicitudes', Icon: ListChecks, show: isAdmin && hasPermission('campaign_registrations.rejection.review') },
-      { to: '/portal/rechazo', label: 'Solicitar rechazo', Icon: ListChecks, show: !isAdmin && hasPermission('campaign_registrations.rejection.request') },
+      { to: '/admin/validacion', label: 'Validación municipal', Icon: ListChecks, show: hasPermission('campaign_registrations.review') && generalView },
+      { to: '/admin/solicitudes-rechazo', label: 'Solicitudes', Icon: ListChecks, show: hasPermission('campaign_registrations.rejection.review') },
+      { to: '/portal/rechazo', label: 'Solicitar rechazo', Icon: ListChecks, show: !hasPermission('campaign_registrations.rejection.review') && hasPermission('campaign_registrations.rejection.request') },
     ] },
     { label: 'Inventario', links: [
       { to: '/toys', label: 'Abastecimiento', Icon: Gift, show: inventory },
@@ -114,7 +113,7 @@ function AppLayout() {
 
 function HomePage() {
   const { user, hasPermission } = useAuth()
-  if (user?.roles.includes('Administrador') && hasPermission('reports.view')) return <HomeDashboard />
+  if (hasPermission('reports.municipal') && hasPermission('reports.view')) return <HomeDashboard />
 
   const shortcuts = [
     { show: hasPermission('campaigns.view'), title: 'Campañas', text: 'Consulta periodos, estados y fechas de inscripción.', to: '/campaigns' },
@@ -141,8 +140,8 @@ function AppRoutes() {
   const { hasPermission, user } = useAuth()
   const portal = usesRegistrationPortal(user)
   const generalView = user?.registration_general_view ?? hasPermission('campaign_registrations.view')
-  const isAdmin = Boolean(user?.roles.includes('Administrador'))
-  const pointDeliverer = Boolean(user?.roles.includes('Entregador') && !isAdmin)
+  // El alcance viene de los permisos del rol, no de su nombre.
+  const pointDeliverer = Boolean(user?.scopes?.includes('scope.delivery_point'))
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
@@ -156,7 +155,7 @@ function AppRoutes() {
             <Route path="/portal/rechazo" element={portal ? <PortalRejection /> : <Navigate to="/" replace />} />
           </Route>
           <Route element={<PermissionRoute permission="campaign_registrations.rejection.review" />}>
-            <Route path="/admin/solicitudes-rechazo" element={isAdmin ? <RejectionReviewPage /> : <Navigate to="/" replace />} />
+            <Route path="/admin/solicitudes-rechazo" element={<RejectionReviewPage />} />
           </Route>
           <Route element={<PermissionRoute permission="campaign_registrations.create" />}>
             <Route path="/portal/nueva" element={portal ? <PortalWizard /> : <Navigate to="/" replace />} />
@@ -184,14 +183,14 @@ function AppRoutes() {
             <Route path="/campaigns" element={<CampaignsPage />} />
           </Route>
           <Route element={<PermissionRoute permission="sectors.manage" />}>
-            <Route path="/organizations" element={isAdmin ? <OrganizationsPage /> : <Navigate to="/" replace />} />
+            <Route path="/organizations" element={hasPermission('organizations.manage') ? <OrganizationsPage /> : <Navigate to="/" replace />} />
           </Route>
           <Route element={<PermissionRoute permission="sectors.view" />}>
             <Route path="/locations" element={<LocationsPage />} />
           </Route>
           <Route element={<PermissionRoute permission="campaign_registrations.view" />}>
             <Route path="/registrations" element={generalView ? <CampaignRegistrationsPage /> : <Navigate to="/portal" replace />} />
-            <Route path="/admin/validacion" element={generalView && isAdmin ? <MunicipalReviewPage /> : <Navigate to="/" replace />} />
+            <Route path="/admin/validacion" element={generalView && hasPermission('campaign_registrations.review') ? <MunicipalReviewPage /> : <Navigate to="/" replace />} />
           </Route>
           <Route element={<PermissionRoute permission="inventory.manage" />}>
             <Route path="/toys" element={<OperationalStockPage />} />

@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\ActivityLog;
+use App\Models\Organization;
+use App\Models\Sector;
 use App\Models\User;
 use App\Support\RoleNames;
 use Database\Seeders\RolePermissionSeeder;
@@ -150,6 +152,26 @@ class AccessControlChangesTest extends TestCase
             ->assertJsonPath('organizations', []);
     }
 
+    public function test_password_reset_by_administration_forces_a_new_change(): void
+    {
+        $user = User::factory()->create(['password' => 'TestPassword123']);
+        $user->assignRole(RoleNames::DELIVERER);
+
+        $this->putJson("/api/users/{$this->administrator->id}/password", ['password' => self::INITIAL_PASSWORD, 'password_confirmation' => self::INITIAL_PASSWORD])
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->putJson("/api/users/{$user->id}/password", ['password' => self::INITIAL_PASSWORD, 'password_confirmation' => self::INITIAL_PASSWORD])
+            ->assertNoContent();
+
+        $this->assertTrue($user->fresh()->must_change_password);
+        $this->assertTrue(ActivityLog::query()->where('event', 'user.password_reset_by_admin')->where('subject_id', $user->id)->exists());
+
+        $this->loginAs($user->email, self::INITIAL_PASSWORD);
+        $this->getJson('/api/me')->assertOk()->assertJsonPath('data.must_change_password', true);
+        $this->getJson('/api/campaigns')->assertForbidden()->assertJsonPath('code', 'password_change_required');
+        $this->putJson("/api/users/{$this->administrator->id}/password", ['password' => self::INITIAL_PASSWORD, 'password_confirmation' => self::INITIAL_PASSWORD])
+            ->assertForbidden();
+    }
+
     public function test_only_accounts_with_permission_management_can_change_roles(): void
     {
         $manager = User::factory()->create(['password' => 'TestPassword123']);
@@ -174,7 +196,14 @@ class AccessControlChangesTest extends TestCase
         return [
             'name' => 'Cuenta de prueba', 'email' => $email, 'roles' => [$role],
             'password' => self::INITIAL_PASSWORD, 'password_confirmation' => self::INITIAL_PASSWORD,
-        ];
+        ] + ($role === RoleNames::MANAGER ? ['organization_id' => $this->organization()->id] : []);
+    }
+
+    private function organization(): Organization
+    {
+        $sector = Sector::query()->firstOrCreate(['code' => 'CR01'], ['name' => 'Territorio sintético CR-01']);
+
+        return Organization::query()->firstOrCreate(['name' => 'Junta sintética CR-01'], ['type' => 'junta_vecinos', 'sector_id' => $sector->id]);
     }
 
     private function passwordPayload(string $current, string $password): array

@@ -71,7 +71,6 @@ class RegistrationRejectionService
 
         return DB::transaction(function () use ($original, $request, $decision, $justification): RegistrationRejectionRequest {
             $reviewer = $this->lockActor($original, PermissionCatalog::REVIEW_REJECTION);
-            abort_unless($reviewer->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
 
             $registration = CampaignRegistration::query()->lockForUpdate()->findOrFail($request->campaign_registration_id);
             $current = RegistrationRejectionRequest::query()->lockForUpdate()->findOrFail($request->id);
@@ -102,7 +101,7 @@ class RegistrationRejectionService
         Role::query()->where(['guard_name' => 'web', 'name' => RoleNames::ADMINISTRATOR])->sharedLock()->firstOrFail();
         $actor = User::query()->with(['roles.permissions', 'permissions', 'activationApproval'])
             ->lock('FOR NO KEY UPDATE')->findOrFail($original->id);
-        // Misma regla que Gate::before: el Encargado recibe los permisos del portal por su rol.
+        // Misma regla que Gate::before: las cuentas con alcance por organización reciben los permisos del portal.
         $granted = $actor->operationalPermissions() ?? $actor->getAllPermissions()->where('guard_name', 'web')->pluck('name')->all();
         abort_unless($actor->canSignIn() && (int) $actor->session_generation === (int) $original->session_generation
             && in_array($permission, $granted, true), 403);

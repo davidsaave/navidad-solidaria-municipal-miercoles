@@ -7,6 +7,7 @@ export type AuthUser = {
   is_active: boolean
   roles: string[]
   permissions: string[]
+  scopes?: string[]
   must_change_password?: boolean
   registration_general_view?: boolean
   registration_general_create?: boolean

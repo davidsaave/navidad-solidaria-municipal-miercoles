@@ -57,6 +57,9 @@ class GuardianRegistrationService
     public function findOrCreateForRegistration(User $actor, array $data, bool $portal): Guardian
     {
         $this->assertPermission($actor, $portal ? 'campaign_registrations.create' : 'children.create');
+        if (! empty($data['without_run'])) {
+            return $this->createWithoutRun($actor, $data);
+        }
         $guardian = $this->findByRut($data['rut']);
         if ($guardian === null) {
             return $this->create($actor, $data, $portal);
@@ -71,6 +74,27 @@ class GuardianRegistrationService
         }
 
         return $guardian;
+    }
+
+    /** CR-07: sin RUN no hay forma segura de reconocer a la misma persona, así que cada registro es nuevo. */
+    private function createWithoutRun(User $actor, array $data): Guardian
+    {
+        return DB::transaction(function () use ($actor, $data): Guardian {
+            $guardian = Guardian::query()->create([
+                'first_name' => trim($data['first_name']),
+                'last_name' => trim($data['last_name']),
+                'second_last_name' => isset($data['second_last_name']) ? trim($data['second_last_name']) : null,
+                'rut_ciphertext' => null,
+                'rut_hmac' => null,
+                'without_run' => true,
+                'phone_ciphertext' => $this->encryption->encrypt($data['phone'] ?? null),
+                'email_ciphertext' => $this->encryption->encrypt($data['email'] ?? null),
+                'is_active' => true,
+            ]);
+            $this->activityLogger->record('guardian.created', $actor, $guardian, ['rut_protected' => false]);
+
+            return $guardian;
+        }, attempts: 3);
     }
 
     public function findByRut(string $rut): ?Guardian

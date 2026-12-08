@@ -105,8 +105,21 @@ class AuthTest extends TestCase
         $this->postJson('/api/reset-password', [
             'email' => $user->email,
             'token' => 'invalid-token',
+            'password' => 'New-Password123',
+            'password_confirmation' => 'New-Password123',
+        ])->assertUnprocessable()->assertJsonValidationErrors('email');
+    }
+
+    public function test_reset_password_requires_a_secure_password(): void
+    {
+        $user = User::factory()->create();
+
+        // CR-02: sin símbolo no cumple la regla segura.
+        $this->postJson('/api/reset-password', [
+            'email' => $user->email,
+            'token' => 'invalid-token',
             'password' => 'NewPassword123',
             'password_confirmation' => 'NewPassword123',
-        ])->assertUnprocessable()->assertJsonValidationErrors('email');
+        ])->assertUnprocessable()->assertJsonValidationErrors('password');
     }
 }

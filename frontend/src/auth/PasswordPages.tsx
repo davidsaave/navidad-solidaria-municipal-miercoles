@@ -68,7 +68,8 @@ export function ResetPasswordPage() {
         <label className="form-label" htmlFor="email">Correo electrónico</label>
         <input className="form-control mb-3" id="email" onChange={(event) => setEmail(event.target.value)} required type="email" value={email} />
         <label className="form-label" htmlFor="password">Nueva contraseña</label>
-        <input className="form-control mb-3" id="password" minLength={12} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} />
+        <input className="form-control mb-3" id="password" minLength={12} onChange={(event) => setPassword(event.target.value)} required type="password" value={password} aria-describedby="password-rules" />
+        <p className="form-text mt-n2 mb-3" id="password-rules">Al menos 12 caracteres, con mayúsculas, minúsculas, un número y un símbolo.</p>
         <label className="form-label" htmlFor="confirmation">Confirma la contraseña</label>
         <input className="form-control mb-3" id="confirmation" onChange={(event) => setConfirmation(event.target.value)} required type="password" value={confirmation} />
         <button className="btn btn-success w-100" type="submit">Restablecer contraseña</button>

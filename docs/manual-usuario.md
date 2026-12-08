@@ -12,7 +12,9 @@ Abre la dirección que te indicó la municipalidad e inicia sesión con tu corre
 | Encargado | Registra niños y apoderados, consulta sus inscripciones y solicita revisión si detecta un error. |
 | Entregador | Consulta y confirma entregas del punto que tiene asignado. |
 
-Cada perfil accede a las acciones del rol y a los permisos autorizados. El Encargado usa el portal de postulaciones y el Entregador tiene una vista de entregas.
+Cada perfil accede a las acciones del rol y a los permisos autorizados. El Encargado usa el portal de postulaciones y el Entregador tiene una vista de entregas. Desde **Roles y permisos** la administración puede crear otros roles, como Supervisor o un rol para jardines infantiles, sin cambios en el sistema (consulta [Cambios CR-01 a CR-09](#cambios-cr-01-a-cr-09)).
+
+En el primer inicio de sesión, y después de que la administración restablezca tu contraseña, el sistema te pide una contraseña nueva antes de continuar. Debe tener al menos 12 caracteres, mayúsculas, minúsculas, un número y un símbolo, y ser distinta de la anterior.
 
 ![Inicio de sesión rediseñado](capturas/d6-1/despues-acceso-escritorio.png)
 
@@ -30,10 +32,10 @@ En el encabezado, usa el botón de menú para contraer la navegación en el comp
 ### Crear y habilitar una cuenta
 
 1. En **Usuarios**, selecciona **Crear usuario**. Ingresa el nombre completo, el correo, la contraseña inicial y su confirmación. Usa al menos 12 caracteres con letras y números. Puedes usar una frase con espacios de hasta 72 bytes. El icono de ojo cambia la visibilidad del campo.
-2. Selecciona Administrador, Encargado o Entregador. Si eliges Entregador, selecciona el punto de entrega obligatorio.
+2. Selecciona el rol. La lista incluye los roles creados en **Roles y permisos**. Si el rol está limitado a un punto (como Entregador), elige el punto de entrega obligatorio. Si está limitado a una organización (como Encargado), elige su junta de vecinos u organización: es obligatoria.
 3. Selecciona **Crear usuario** en el formulario. La confirmación indica si la cuenta quedó pendiente de aprobación. Selecciona **Revisar aprobación**, verifica identidad, rol y permisos, indica la vigencia y selecciona **Registrar aprobación**.
 4. Selecciona **Activar** en el listado. Comprueba que el estado indique **Habilitado**. Entrega la contraseña inicial mediante un canal institucional autorizado.
-5. Editar un usuario conserva su contraseña. Para recuperar el acceso, usa el flujo institucional de restablecimiento. Los cambios de identidad o permisos pueden exigir una nueva aprobación.
+5. Editar un usuario conserva su contraseña. Para recuperar el acceso, abre **Editar** y usa **Restablecer contraseña** para asignar una contraseña temporal: se cierran sus sesiones y la persona debe cambiarla al ingresar. También puede usar **¿Olvidaste tu contraseña?**. Los cambios de identidad o permisos pueden exigir una nueva aprobación.
 
 ![Formulario de creación con las credenciales en blanco](capturas/d6-2/creacion-escritorio.png)
 
@@ -44,8 +46,8 @@ Desde **Usuarios**, selecciona la papelera de la cuenta, revisa el nombre y elig
 ## Niños, apoderados e inscripciones
 
 1. Abre **Inscripciones** y elige una campaña abierta, un sector y un punto programado. Revisa la dirección, fecha y horario que muestra el sistema.
-2. Ingresa los datos solicitados del niño y su fecha de nacimiento. El RUT del niño es opcional. El sistema calcula la edad a la fecha de referencia de la campaña.
-3. Registra al apoderado con su RUT, indica el parentesco y marca si es principal y si puede retirar. Revisa los posibles duplicados antes de continuar. El sistema no fusiona registros automáticamente.
+2. Ingresa los datos solicitados del niño y su fecha de nacimiento. El documento del niño es opcional: elige RUT o IPE (Identificador Provisorio Escolar) y escribe el número. El sistema calcula la edad a la fecha de referencia de la campaña.
+3. Registra al apoderado con su RUT (o marca **No tiene RUN**), indica el parentesco y marca si es principal y si puede retirar. Revisa los posibles duplicados antes de continuar. El sistema no fusiona registros automáticamente.
 4. Confirma y conserva el código con formato NAV-AAAA-NNNNNN. Consulta la inscripción por código. En el portal puedes descargar una constancia de texto con el código, el estado y la información de retiro. Puedes imprimirla desde el visor de texto.
 
 ## Abastecimiento
@@ -114,3 +116,27 @@ En **Entregas**, pulsa **Escanear QR**, permite el acceso a la cámara y apunta 
 ## Rendición municipal E3.6
 
 Selecciona **Rendición municipal** desde el perfil Administrador. Elige campaña y aplica los filtros. Revisa los indicadores y advertencias antes de seleccionar **Exportar rendición XLSX**. Las hojas de inventario y conciliación muestran diferencias y saldos sin historial. La exportación no cierra la campaña. Para detalle superior a 10.000 filas, usa **Exportar Excel** desde **Reportes**. [Informe E3.6](reportes-excel-rendicion-e3-6.md)
+
+## Cambios CR-01 a CR-09
+
+Estas funciones responden al Informe de Control de Cambios de la Municipalidad de San Joaquín.
+
+| Código | Qué cambia para ti | Dónde |
+| --- | --- | --- |
+| CR-01 | No hay registro público. Solo la administración y los roles con permiso para crear cuentas (por ejemplo, Supervisor) crean usuarios. Las cuentas de Encargado se crean asociadas a su junta de vecinos u organización. | **Usuarios** |
+| CR-02 | La primera vez que ingresas, o tras un restablecimiento, debes crear una contraseña segura. Hasta entonces solo puedes cambiarla o cerrar sesión. | Pantalla **Cambia tu contraseña** |
+| CR-03 | La administración crea roles y elige sus permisos. Los permisos de alcance limitan la cuenta a su organización (`scope.organization`) o a su punto de entrega (`scope.delivery_point`). | **Roles y permisos** |
+| CR-04 | El documento del niño puede ser RUT (se valida el dígito verificador) o IPE (letras y números). Puedes buscar por cualquiera de los dos. | **Inscripciones**, **Nueva postulación**, **Consultar postulación** |
+| CR-05 | Si el niño ya está inscrito, el sistema lo advierte. Puedes continuar escribiendo una justificación (mínimo 15 caracteres): la inscripción queda **Observada** hasta que la municipalidad la apruebe o la rechace. Un niño nunca recibe dos regalos. | **Inscripciones**, **Validación municipal** |
+| CR-06 | En **Entregas**, **Escanear cédula** lee el QR de la cédula nueva o el PDF417 de la antigua con la cámara trasera del teléfono y completa el RUN. Si la cámara no está disponible, escribe el RUN a mano. El resultado queda como evidencia en el comprobante. | **Entregas** |
+| CR-07 | Si el adulto responsable no tiene RUN, elige **Retiro subsidiario (junta de vecinos)**. Escribe la justificación, los datos del representante de la junta y pide su firma en pantalla. Al inscribir, marca **No tiene RUN** cuando corresponda. | **Entregas**, **Inscripciones** |
+| CR-08 | Las estadísticas de **Inicio**, **Reportes > Estadísticas** y **Auditoría** se actualizan solas cada 30 segundos. En **Auditoría** consultas los eventos con filtros y la opción **Solo operaciones críticas**. Nadie puede editar ni borrar estos registros. | **Inicio**, **Auditoría** |
+| CR-09 | **Reportes > Proyección de compras** estima los regalos necesarios para la próxima campaña según la tasa real de entrega de campañas anteriores, por territorio, edad y sexo. Puedes ajustar el crecimiento y el margen y exportar a Excel. | **Reportes** |
+
+### Retiro subsidiario paso a paso
+
+1. En **Entregas**, busca la inscripción por código o QR.
+2. Elige **Retiro subsidiario (junta de vecinos)**.
+3. Escribe por qué el apoderado no puede retirar (por ejemplo, no tiene RUN).
+4. Selecciona la junta de vecinos y escribe el nombre y RUN del representante, o escanea su cédula.
+5. Pide al representante que firme en el recuadro y confirma. El comprobante indica el tipo de retiro, el representante, la fecha y hora y la justificación.

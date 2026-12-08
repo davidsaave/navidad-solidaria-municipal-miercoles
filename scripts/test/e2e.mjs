@@ -227,6 +227,8 @@ async function createUser({ name, email, secret, role, select }) {
   await fill('#user-email', email)
   await fill('#user-password', secret)
   await fill('#user-password-confirmation', secret)
+  // Los roles se cargan desde /api/role-options.
+  await waitFor(`Boolean(document.querySelector(${JSON.stringify('#role-' + role)}))`)
   await click('#role-' + role)
   if (select) {
     await waitFor(`Boolean(document.querySelector(${JSON.stringify(select.selector)})) && !document.querySelector(${JSON.stringify(select.selector)}).disabled && document.querySelector(${JSON.stringify(select.selector)}).options.length > 1`)

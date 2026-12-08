@@ -8,7 +8,7 @@ export const registrationActions = [
 ]
 
 export function usesRegistrationPortal(user: AuthUser | null) {
-  return !!user && !user.roles.includes('Administrador') && user.permissions.length > 0 &&
+  return !!user && user.permissions.length > 0 &&
     user.permissions.every((permission) => registrationActions.some((action) => action.permission === permission))
 }
 

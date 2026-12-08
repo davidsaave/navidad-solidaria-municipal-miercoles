@@ -8,7 +8,6 @@ use App\Services\ActivityLogger;
 use App\Services\CampaignReporting;
 use App\Services\MunicipalWorkbook;
 use App\Services\ReportExport;
-use App\Support\RoleNames;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
@@ -37,7 +36,7 @@ class ReportingController extends Controller
 
     public function summary(Request $request, CampaignReporting $reporting)
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('reports.municipal'), 403);
         Gate::authorize('campaigns.view');
         $filters = $request->validate(['campaign_id' => ['sometimes', 'integer', 'exists:campaigns,id']]);
         $campaign = isset($filters['campaign_id'])
@@ -49,7 +48,7 @@ class ReportingController extends Controller
 
     public function dashboard(Request $request, CampaignReporting $reporting)
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('reports.municipal'), 403);
         Gate::authorize('campaigns.view');
         foreach (array_unique(array_merge(...array_values(CampaignReporting::PERMISSIONS))) as $permission) {
             Gate::authorize($permission);
@@ -73,7 +72,7 @@ class ReportingController extends Controller
     {
         $filters = $this->filters($request, $report, $reporting);
         $format = $request->validate(['format' => ['required', Rule::in(['csv', 'xlsx'])]])['format'];
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('reports.municipal'), 403);
         if ($format === 'xlsx') {
             return $workbook->download($report.'.xlsx', function (string $path) use ($workbook, $reporting, $filters, $report, $files, $audit, $request): void {
                 [$campaign, $count] = $workbook->snapshot(function () use ($workbook, $reporting, $filters, $report, $path, $files): array {

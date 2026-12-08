@@ -87,7 +87,7 @@ class UserAdministrationTest extends TestCase
         $sector = Sector::query()->create(['code' => 'E1-USERS', 'name' => 'Sector usuarios']);
         $point = DeliveryPoint::query()->create(['sector_id' => $sector->id, 'code' => 'E1-P1', 'name' => 'Punto uno']);
         $secondPoint = DeliveryPoint::query()->create(['sector_id' => $sector->id, 'code' => 'E1-P2', 'name' => 'Punto dos']);
-        $payload = array_replace($this->accountPayload(), ['roles' => [RoleNames::DELIVERER]]);
+        $payload = $this->accountPayload(RoleNames::DELIVERER);
         $this->postJson('/api/users', $payload)->assertUnprocessable()->assertJsonValidationErrors('delivery_point_id');
         $id = $this->postJson('/api/users', $payload + ['delivery_point_id' => $point->id])->assertCreated()
             ->assertJsonPath('data.delivery_point_id', $point->id)
@@ -128,12 +128,12 @@ class UserAdministrationTest extends TestCase
         $inactive = Organization::query()->create(['sector_id' => $sector->id, 'name' => 'Junta inactiva', 'type' => 'junta_vecinos', 'is_active' => false]);
         $payload = $this->accountPayload();
 
-        $this->postJson('/api/users', $payload + ['organization_id' => $inactive->id])
+        $this->postJson('/api/users', array_replace($payload, ['organization_id' => $inactive->id]))
             ->assertUnprocessable()->assertJsonValidationErrors('organization_id');
-        $this->postJson('/api/users', array_replace($payload, ['roles' => [RoleNames::ADMINISTRATOR]]) + ['organization_id' => $organization->id])
+        $this->postJson('/api/users', array_replace($payload, ['roles' => [RoleNames::ADMINISTRATOR], 'organization_id' => $organization->id]))
             ->assertUnprocessable()->assertJsonValidationErrors('organization_id');
 
-        $id = $this->postJson('/api/users', $payload + ['organization_id' => $organization->id])->assertCreated()
+        $id = $this->postJson('/api/users', array_replace($payload, ['organization_id' => $organization->id]))->assertCreated()
             ->assertJsonPath('data.can_sign_in', true)->json('data.id');
         $this->assertDatabaseHas('organization_memberships', [
             'user_id' => $id, 'organization_id' => $organization->id, 'granted_by' => $this->administrator->id,
@@ -146,8 +146,8 @@ class UserAdministrationTest extends TestCase
     {
         foreach ([RoleNames::ADMINISTRATOR, RoleNames::MANAGER] as $index => $role) {
             $email = "role-{$index}@example.test";
-            $this->postJson('/api/users', array_replace($this->accountPayload(), [
-                'email' => $email, 'roles' => [$role],
+            $this->postJson('/api/users', array_replace($this->accountPayload($role), [
+                'email' => $email,
             ]))->assertCreated()->assertJsonPath('data.roles', [$role]);
         }
         $this->postJson('/api/users', array_replace($this->accountPayload(), ['roles' => [RoleNames::COORDINATOR]]))
@@ -163,14 +163,22 @@ class UserAdministrationTest extends TestCase
         $this->postJson('/api/users', $payload)->assertForbidden();
     }
 
-    private function accountPayload(): array
+    private function accountPayload(string $role = RoleNames::MANAGER): array
     {
         $password = bin2hex(random_bytes(16)).' 7A';
 
+        // CR-01: el Encargado se crea asociado a su organización.
         return [
             'name' => 'Encargado de punto', 'email' => 'manager@example.test',
-            'roles' => [RoleNames::MANAGER], 'password' => $password, 'password_confirmation' => $password,
-        ];
+            'roles' => [$role], 'password' => $password, 'password_confirmation' => $password,
+        ] + ($role === RoleNames::MANAGER ? ['organization_id' => $this->defaultOrganization()->id] : []);
+    }
+
+    private function defaultOrganization(): Organization
+    {
+        $sector = Sector::query()->firstOrCreate(['code' => 'CR01-USERS'], ['name' => 'Sector sintético CR-01']);
+
+        return Organization::query()->firstOrCreate(['name' => 'Junta sintética CR-01'], ['sector_id' => $sector->id, 'type' => 'junta_vecinos']);
     }
 
     public function test_coordinator_cannot_assign_roles_or_manage_users(): void

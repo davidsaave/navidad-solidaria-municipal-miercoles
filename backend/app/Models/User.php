@@ -4,7 +4,6 @@ namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Support\PermissionCatalog;
-use App\Support\RoleNames;
 use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -59,21 +58,49 @@ class User extends Authenticatable
         return $this->deleted_at === null && $this->is_active && (! $this->activation_review_required || $this->hasValidActivationApproval($at));
     }
 
+    /**
+     * Comprueba un permiso concedido por roles o directamente, sin pasar por Gate::before.
+     * Así el alcance de cada cuenta depende de los permisos de su rol y no del nombre del rol.
+     */
+    public function holdsPermission(string $name): bool
+    {
+        return $this->getAllPermissions()->contains(fn ($permission): bool => $permission->name === $name && $permission->guard_name === 'web');
+    }
+
+    /** Permisos de alcance (organización o punto de entrega) que tiene la cuenta. */
+    public function scopes(): array
+    {
+        return array_values(array_filter(PermissionCatalog::SCOPES, fn (string $scope): bool => $this->holdsPermission($scope)));
+    }
+
     public function operationalPermissions(): ?array
     {
-        if ($this->hasRole(RoleNames::ADMINISTRATOR, 'web')) {
-            return null;
-        }
         if ($this->isPointDeliverer()) {
-            return $this->delivery_point_id === null ? [] : [
+            return $this->delivery_point_id === null ? [] : $this->heldAmong([
                 'deliveries.register',
                 'deliveries.receipts.view_own',
                 'deliveries.evidence.download_own',
                 'deliveries.evidence.upload_own',
-            ];
+            ]);
         }
 
-        return $this->hasRole(RoleNames::MANAGER, 'web') ? PermissionCatalog::PORTAL : null;
+        if (! $this->requiresOrganizationForRegistration()) {
+            return null;
+        }
+        $portal = $this->heldAmong(PermissionCatalog::PORTAL);
+        // Quien inscribe por su organización puede pedir el rechazo de sus propias inscripciones.
+        if (in_array('campaign_registrations.create', $portal, true) && ! in_array(PermissionCatalog::REQUEST_REJECTION, $portal, true)) {
+            $portal[] = PermissionCatalog::REQUEST_REJECTION;
+        }
+
+        return $portal;
+    }
+
+    private function heldAmong(array $names): array
+    {
+        $held = $this->getAllPermissions()->where('guard_name', 'web')->pluck('name')->all();
+
+        return array_values(array_intersect($names, $held));
     }
 
     public function resolveRouteBindingQuery($query, $value, $field = null)
@@ -89,12 +116,12 @@ class User extends Authenticatable
 
     public function requiresOrganizationForRegistration(): bool
     {
-        return $this->hasRole(RoleNames::MANAGER, 'web') && ! $this->hasRole(RoleNames::ADMINISTRATOR, 'web');
+        return ! $this->isPointDeliverer() && $this->holdsPermission(PermissionCatalog::SCOPE_ORGANIZATION);
     }
 
     public function isPointDeliverer(): bool
     {
-        return ! $this->hasRole(RoleNames::ADMINISTRATOR, 'web') && $this->hasRole(RoleNames::DELIVERER, 'web');
+        return $this->holdsPermission(PermissionCatalog::SCOPE_DELIVERY_POINT);
     }
 
     public function canDeliverAt(int $pointId): bool
@@ -108,8 +135,8 @@ class User extends Authenticatable
             return false;
         }
 
-        return $this->hasRole(RoleNames::ADMINISTRATOR, 'web')
-            || $this->getAllPermissions()->pluck('name')->diff(PermissionCatalog::PORTAL)->isNotEmpty();
+        return ! $this->isPointDeliverer() && ! $this->requiresOrganizationForRegistration()
+            && $this->getAllPermissions()->pluck('name')->diff([...PermissionCatalog::PORTAL, ...PermissionCatalog::SCOPES])->isNotEmpty();
     }
 
     protected function email(): Attribute

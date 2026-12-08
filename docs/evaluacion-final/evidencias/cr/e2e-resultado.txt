@@ -1,0 +1,72 @@
+﻿Destino E2E verificado: 127.0.0.1:55432/navidad_solidaria_e2e
+﻿Administrador inicial creado.
+OK    Administrador inicia sesión · 1231 ms
+OK    Menú del Administrador agrupado según lo solicitado · [{"group":"Resumen","links":["Inicio"]},{"group":"Gestión de campaña","links":["Campañas","Territorios y puntos","Organizaciones","Inscripciones","Validación municipal","Solicitudes"]},{"group":"Inventario","links":["Abastecimiento"]},{"group":"Distribución","links":["Asignaciones","Entregas"]},{"group":"Administración","links":["Usuarios","Roles y permisos","Auditoría"]},{"group":"Informes","links":["Reportes"]}]
+OK    Sin estado vacío durante la carga: Inicio
+OK    Sin desplazamiento horizontal en móvil: Inicio
+OK    Sin estado vacío durante la carga: Campañas
+OK    Sin desplazamiento horizontal en móvil: Campañas
+OK    Sin estado vacío durante la carga: Territorios y puntos
+OK    Sin desplazamiento horizontal en móvil: Territorios y puntos
+OK    Sin estado vacío durante la carga: Organizaciones
+OK    Sin desplazamiento horizontal en móvil: Organizaciones
+OK    Sin estado vacío durante la carga: Inscripciones
+OK    Sin desplazamiento horizontal en móvil: Inscripciones
+OK    Sin estado vacío durante la carga: Validación municipal
+OK    Sin desplazamiento horizontal en móvil: Validación municipal
+OK    Sin estado vacío durante la carga: Solicitudes
+OK    Sin desplazamiento horizontal en móvil: Solicitudes
+OK    Sin estado vacío durante la carga: Abastecimiento
+OK    Sin desplazamiento horizontal en móvil: Abastecimiento
+OK    Sin estado vacío durante la carga: Asignaciones
+OK    Sin desplazamiento horizontal en móvil: Asignaciones
+OK    Sin estado vacío durante la carga: Entregas
+OK    Sin desplazamiento horizontal en móvil: Entregas
+OK    Sin estado vacío durante la carga: Usuarios
+OK    Sin desplazamiento horizontal en móvil: Usuarios
+OK    Sin estado vacío durante la carga: Roles y permisos
+OK    Sin desplazamiento horizontal en móvil: Roles y permisos
+OK    Sin estado vacío durante la carga: Auditoría
+OK    Sin desplazamiento horizontal en móvil: Auditoría
+OK    Sin estado vacío durante la carga: Reportes · Estadísticas
+OK    Sin desplazamiento horizontal en móvil: Reportes · Estadísticas
+OK    Sin estado vacío durante la carga: Reportes · Planificación
+OK    Sin desplazamiento horizontal en móvil: Reportes · Planificación
+OK    Sin estado vacío durante la carga: Reportes · Rendición
+OK    Sin desplazamiento horizontal en móvil: Reportes · Rendición
+OK    Sin estado vacío durante la carga: Reportes · Proyección de compras
+OK    Sin desplazamiento horizontal en móvil: Reportes · Proyección de compras
+OK    Sin estado vacío durante la carga: Reportes · Exportación
+OK    Sin desplazamiento horizontal en móvil: Reportes · Exportación
+OK    Inicio muestra los seis indicadores · Beneficiarios inscritos 3 | Inscripciones validadas 0 | Regalos disponibles 20 | Regalos asignados 0 | Regalos entregados 0 | Entregas pendientes 0
+OK    Ruta retirada redirige: /dashboard
+OK    Ruta retirada redirige: /statistics
+OK    Ruta retirada redirige: /planning
+OK    Ruta retirada redirige: /accountability
+OK    Administrador crea Encargado con organización · Usuario Encargada Demostración creado y habilitado. Al iniciar sesión con el correo encargada.mxekm4ra@example.test deberá cambiar la contraseña inicial.
+OK    Administrador crea Entregador con punto · Usuario Entregador Demostración creado y habilitado. Al iniciar sesión con el correo entregador.mxekm4ra@example.test deberá cambiar la contraseña inicial.
+OK    Administrador crea otro Administrador · Usuario Administradora Demostración creado y habilitado. Al iniciar sesión con el correo administradora.mxekm4ra@example.test deberá cambiar la contraseña inicial.
+OK    Usuarios creados persisten y aparecen activos
+OK    El Administrador no ve acción de estado sobre su propia cuenta
+OK    Cierre de sesión vuelve al inicio de sesión
+OK    Sesión cerrada no accede a la API
+OK    Cuenta nueva bloqueada hasta cambiar la contraseña (encargada.mxekm4ra@example.test)
+OK    Encargado nuevo inicia sesión sin aprobación adicional · 432 ms
+OK    Encargado nuevo cambia la contraseña inicial antes de continuar
+OK    Encargado no administra usuarios
+OK    Encargado no accede al resumen administrativo
+OK    La sesión del Encargado persiste al recargar
+OK    Cuenta nueva bloqueada hasta cambiar la contraseña (entregador.mxekm4ra@example.test)
+OK    Entregador nuevo inicia sesión · 434 ms
+OK    Entregador no administra usuarios
+OK    Entregador no crea campañas
+OK    Administrador vuelve a iniciar sesión
+OK    Administrador desactiva al Entregador
+OK    Cuenta desactivada no puede iniciar sesión
+OK    Administrador reactiva al Entregador
+OK    Cuenta reactivada vuelve a iniciar sesión
+OK    Cuenta nueva bloqueada hasta cambiar la contraseña (administradora.mxekm4ra@example.test)
+OK    Segundo Administrador inicia sesión y ve Usuarios
+OK    Sin excepciones de JavaScript en el navegador
+Comprobaciones: 68 aprobadas, 0 fallidas
+Clúster desechable detenido.

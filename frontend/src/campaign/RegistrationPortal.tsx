@@ -88,8 +88,8 @@ function formatRut(value: string): string {
   return body + '-' + compact.slice(-1)
 }
 
-function PersonFields({ person, change, guardian, document }: {
-  person: Person; change: Dispatch<SetStateAction<Person>>; guardian?: boolean
+function PersonFields({ person, change, guardian, document, hideRut }: {
+  person: Person; change: Dispatch<SetStateAction<Person>>; guardian?: boolean; hideRut?: boolean
   document?: { type: DocumentType; number: string; change: (type: DocumentType, number: string) => void }
 }) {
   return <>
@@ -98,7 +98,7 @@ function PersonFields({ person, change, guardian, document }: {
     <Field label="Apellido materno (opcional)" value={person.second_last_name} change={(second_last_name) => change((current) => ({ ...current, second_last_name }))} />
     {document
       ? <div className="mb-3"><DocumentField idPrefix="portal-child" type={document.type} number={document.number} onChange={document.change} /></div>
-      : <Field label={guardian ? 'RUT' : 'RUT (opcional)'} required={guardian} max={20} value={person.rut} change={(rut) => change((current) => ({ ...current, rut: formatRut(rut) }))} />}
+      : hideRut ? null : <Field label={guardian ? 'RUT' : 'RUT (opcional)'} required={guardian} max={20} value={person.rut} change={(rut) => change((current) => ({ ...current, rut: formatRut(rut) }))} />}
   </>
 }
 
@@ -120,6 +120,7 @@ export function PortalWizard() {
   const [step, setStep] = useState(0)
   const [child, setChild] = useState(blank)
   const [guardian, setGuardian] = useState(blank)
+  const [withoutRun, setWithoutRun] = useState(false)
   const [birth, setBirth] = useState('')
   const [sex, setSex] = useState('')
   const [relationship, setRelationship] = useState('')
@@ -183,7 +184,7 @@ export function PortalWizard() {
         campaign_id: Number(campaign), delivery_point_id: Number(point), organization_id: organization ? Number(organization) : undefined,
         toy_id: justified ? undefined : selectedToy?.toy_id,
         child: { ...childName, ...documentPayload(docType, docNumber), sex: sex || null, birth_date: birth, sector_id: Number(sector) },
-        guardian, relationship, is_primary: primary, authorized_to_collect: authorized, ...review,
+        guardian: withoutRun ? { ...guardian, rut: '', without_run: true } : guardian, relationship, is_primary: primary, authorized_to_collect: authorized, ...review,
       })
       setReceipt(data.data)
     } catch (error) {
@@ -257,7 +258,8 @@ export function PortalWizard() {
         <label className="form-label d-block">Sexo <select className="form-select form-select-lg mt-1" value={sex} onChange={(event) => setSex(event.target.value)}>
           <option value="">Sin informar</option><option value="F">Femenino</option><option value="M">Masculino</option>
         </select></label></>} 
-      {step === 1 && <><PersonFields person={guardian} change={setGuardian} guardian /><Field label="Parentesco" required max={40} value={relationship} change={setRelationship} />
+      {step === 1 && <><label className="form-check mb-3"><input className="form-check-input" type="checkbox" checked={withoutRun} onChange={(event) => setWithoutRun(event.target.checked)} /> El adulto responsable no tiene RUN <span className="d-block small text-secondary">La entrega se hará como retiro subsidiario con firma de la junta de vecinos.</span></label>
+        <PersonFields person={guardian} change={setGuardian} guardian hideRut={withoutRun} /><Field label="Parentesco" required max={40} value={relationship} change={setRelationship} />
         <label className="form-check mb-2"><input className="form-check-input" type="checkbox" checked={primary} onChange={(event) => setPrimary(event.target.checked)} /> Apoderado principal</label>
         <label className="form-check mb-3"><input className="form-check-input" type="checkbox" checked={authorized} onChange={(event) => setAuthorized(event.target.checked)} /> Autorizado para retirar</label>
       </>}
@@ -296,7 +298,7 @@ export function PortalWizard() {
           <dt>Niño o niña</dt><dd>{child.first_name} {child.last_name} {child.second_last_name} · {birth}{docNumber.trim() && ` · ${documentLabels[docType]} ${docNumber.trim()}`}</dd>
           {agePreview && <><dt>Edad a la fecha de campaña</dt><dd>{agePreview.age} años · {agePreview.group ?? 'Fuera de rango'}</dd></>}
           <dt>Sexo</dt><dd>{sex === 'F' ? 'Femenino' : sex === 'M' ? 'Masculino' : 'Sin informar'}</dd>
-          <dt>Apoderado</dt><dd>{guardian.first_name} {guardian.last_name} {guardian.second_last_name} · RUT {guardian.rut} · {relationship}{primary && ' · Principal'}{authorized && ' · Autorizado para retirar'}</dd>
+          <dt>Apoderado</dt><dd>{guardian.first_name} {guardian.last_name} {guardian.second_last_name} · {withoutRun ? 'Sin RUN' : 'RUT ' + guardian.rut} · {relationship}{primary && ' · Principal'}{authorized && ' · Autorizado para retirar'}</dd>
           {organization && <><dt>Organización</dt><dd>{options?.organizations.find((item) => String(item.id) === organization)?.name}</dd></>}
           <dt>Campaña y entrega</dt><dd>{options?.campaigns.find((item) => String(item.id) === campaign)?.name} · {options?.sectors.find((item) => String(item.id) === sector)?.name} · {options?.points.find((item) => String(item.id) === point)?.name}</dd>
         </dl>

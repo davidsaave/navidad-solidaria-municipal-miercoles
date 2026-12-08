@@ -99,7 +99,8 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'token' => ['required', 'string'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
-            'password' => ['required', 'confirmed', PasswordRule::min(12)->letters()->numbers()],
+            // CR-02: la contraseña elegida por la persona cumple la misma regla segura que el cambio obligatorio.
+            'password' => ['required', 'confirmed', PasswordRule::min(12)->mixedCase()->numbers()->symbols()],
         ]);
         $credentials['email'] = mb_strtolower($credentials['email']);
         $credentials['deleted_at'] = null;

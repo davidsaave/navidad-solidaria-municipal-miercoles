@@ -7,7 +7,6 @@ use App\Models\CampaignRegistration;
 use App\Services\MunicipalPlanning;
 use App\Services\MunicipalRegistrationReview;
 use App\Support\MunicipalPlanningFilters;
-use App\Support\RoleNames;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -100,7 +99,7 @@ class MunicipalReviewController extends Controller
 
     private function authorizeReviewer(Request $request): void
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can('campaign_registrations.review'), 403);
     }
 
     private function entries(): Builder

@@ -25,7 +25,7 @@ class AdminUserManager
         return DB::transaction(function () use ($actor, $attributes, $roleNames, $permissionNames, $organizationId, $mustChangePassword): User {
             $administratorRole = $this->lockAdministratorRole();
             $actor = $this->authorizedActor($actor, 'users.create');
-            if ($roleNames === [] && (! $actor->hasRole(RoleNames::ADMINISTRATOR, 'web') || ! in_array('permissions.manage', $this->currentPermissions($actor), true))) {
+            if ($roleNames === [] && ! in_array('permissions.manage', $this->currentPermissions($actor), true)) {
                 throw ValidationException::withMessages(['roles' => 'Solo un Administrador autorizado puede dejar una cuenta sin rol general.']);
             }
 
@@ -115,13 +115,33 @@ class AdminUserManager
         });
     }
 
+    public function resetPassword(User $actor, User $target, #[\SensitiveParameter] string $password): void
+    {
+        DB::transaction(function () use ($actor, $target, $password): void {
+            $target = $this->lockUser($target);
+            $actor = $this->authorizedActor($actor, 'users.update');
+            if ($actor->is($target)) {
+                throw ValidationException::withMessages(['password' => 'Para tu propia cuenta usa el cambio de contraseña.']);
+            }
+            // Nadie puede tomar el control de una cuenta con más permisos que los propios.
+            $this->assertActorCanGrantPermissions($actor, $target->getAllPermissions());
+            $target->forceFill([
+                'password' => Hash::make($password),
+                'remember_token' => null,
+                'session_generation' => (int) $target->session_generation + 1,
+                'must_change_password' => true,
+            ])->save();
+            DB::table('sessions')->where('user_id', $target->getKey())->delete();
+            $this->activityLogger->record('user.password_reset_by_admin', $actor, $target);
+        });
+    }
+
     public function retire(User $actor, User $target): void
     {
         DB::transaction(function () use ($actor, $target): void {
             $this->lockAdministratorRole();
             $target = $this->lockUser($target);
             $actor = $this->authorizedActor($actor, 'users.deactivate');
-            abort_unless($actor->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
             if ($actor->is($target)) {
                 throw ValidationException::withMessages(['user' => 'No puedes eliminar tu propia cuenta.']);
             }
@@ -239,7 +259,7 @@ class AdminUserManager
                 ]);
             }
 
-            if ($roleNames === [] && (! $actor->hasRole(RoleNames::ADMINISTRATOR, 'web') || ! in_array('permissions.manage', $this->currentPermissions($actor), true))) {
+            if ($roleNames === [] && ! in_array('permissions.manage', $this->currentPermissions($actor), true)) {
                 throw ValidationException::withMessages(['roles' => 'Solo un Administrador autorizado puede dejar una cuenta sin rol general.']);
             }
 
@@ -278,7 +298,7 @@ class AdminUserManager
             $this->lockAdministratorRole();
             $target = $this->lockUser($target);
             $actor = $this->authorizedActor($actor, 'permissions.manage');
-            abort_unless($actor->hasRole(RoleNames::ADMINISTRATOR, 'web') && ! $actor->is($target) && ! $target->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+            abort_unless(! $actor->is($target) && ! $target->holdsPermission('permissions.manage'), 403);
             $allowed = PermissionCatalog::PORTAL;
             $permissions = Permission::query()->where('guard_name', 'web')->whereIn('name', $names)->get();
             if (array_diff($names, $allowed) || $permissions->count() !== count($names)) {
@@ -419,7 +439,8 @@ class AdminUserManager
 
     private function assertActorCanGrantPermissions(User $actor, EloquentCollection $permissions): void
     {
-        if ($permissions->pluck('name')->diff($this->currentPermissions($actor))->isNotEmpty()) {
+        // Los permisos de alcance restringen a la cuenta que los recibe, así que concederlos no amplía privilegios.
+        if ($permissions->pluck('name')->diff([...$this->currentPermissions($actor), ...PermissionCatalog::SCOPES])->isNotEmpty()) {
             throw ValidationException::withMessages([
                 'permissions' => 'No puedes conceder permisos que no posees.',
             ]);
@@ -442,7 +463,7 @@ class AdminUserManager
             ]);
         }
 
-        if ($roles->contains('id', $administratorRole->id) && ! $actor->hasRole(RoleNames::ADMINISTRATOR, 'web')) {
+        if ($roles->contains('id', $administratorRole->id) && ! in_array('permissions.manage', $this->currentPermissions($actor), true)) {
             throw ValidationException::withMessages([
                 'roles' => 'Solo un Administrador puede asignar ese rol.',
             ]);
@@ -471,15 +492,17 @@ class AdminUserManager
 
     private function assertActivationReviewer(User $actor, User $target): void
     {
-        if (! $actor->hasRole(RoleNames::ADMINISTRATOR, 'web') || $actor->is($target)) {
+        if (! in_array('permissions.manage', $this->currentPermissions($actor), true) || $actor->is($target)) {
             throw ValidationException::withMessages(['approval' => 'La decisión requiere otro Administrador activo autorizado.']);
         }
     }
 
     private function grantOrganization(User $actor, User $user, EloquentCollection $roles, int $organizationId): void
     {
-        if (! $actor->hasRole(RoleNames::ADMINISTRATOR, 'web') || $roles->pluck('name')->all() !== [RoleNames::MANAGER]) {
-            throw ValidationException::withMessages(['organization_id' => 'Solo un Administrador puede asociar una organización a un Encargado.']);
+        // La asociación exige que todos los roles asignados tengan alcance por organización (JJVV, jardines u otras).
+        $scoped = $roles->isNotEmpty() && $roles->every(fn (Role $role): bool => $role->permissions->contains('name', PermissionCatalog::SCOPE_ORGANIZATION));
+        if (! in_array('organizations.manage', $this->currentPermissions($actor), true) || ! $scoped) {
+            throw ValidationException::withMessages(['organization_id' => 'Solo quien administra organizaciones puede asociarlas, y únicamente a cuentas con alcance por organización.']);
         }
 
         $organization = Organization::query()->with('sector:id,is_active')->lockForUpdate()->find($organizationId);

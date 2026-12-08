@@ -233,6 +233,9 @@ class DeliveryService
             if (! $recipient->is_active || ! $guardianLink) {
                 throw ValidationException::withMessages(['recipient' => 'El apoderado no está autorizado para retirar.']);
             }
+            if ($recipient->without_run) {
+                throw ValidationException::withMessages(['recipient' => 'El adulto responsable no tiene RUN: la entrega debe hacerse como retiro subsidiario.']);
+            }
             if ($recipientRut !== null && ! hash_equals($recipient->rut_hmac, $this->rutProtection->lookupHash($recipientRut))) {
                 throw ValidationException::withMessages(['recipient_rut' => 'El RUT no coincide con el apoderado autorizado.']);
             }

@@ -15,6 +15,7 @@ final class ActivityEventCatalog
         'auth.logout' => [],
         'auth.password_reset' => [],
         'auth.password_changed' => [],
+        'user.password_reset_by_admin' => [],
         'user.created' => ['roles' => 'string_list', 'active' => 'bool'],
         'user.activation_review_released' => ['approval_id' => 'int'],
         'user.updated' => ['fields' => 'user_fields'],

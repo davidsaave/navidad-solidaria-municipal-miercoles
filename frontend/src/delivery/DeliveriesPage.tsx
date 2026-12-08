@@ -14,7 +14,7 @@ import { localDate, useDeliveryAction, type Assignment, type Person } from './de
 
 type Pending = { id: number; code: string; child_name: string; guardians: string[]; status: string; delivery_point: Person; pickup?: Pickup; assignments: Assignment[] }
 type Lookup = {
-  id: number; code: string; delivery_point: Person; guardians: Person[]
+  id: number; code: string; delivery_point: Person; guardians: (Person & { without_run?: boolean })[]
   child_name: string; toys: string[]
   status: string; ready?: boolean; pickup?: Pickup; validation_block?: string | null
   subsidiary_organizations?: Person[]
@@ -39,7 +39,7 @@ type Summary = { name: string; address: string | null; pending: number; complete
 
 export function DeliveriesPage() {
   const { hasPermission, user } = useAuth()
-  const deliverer = user?.roles.includes('Entregador') === true && !user.roles.includes('Administrador')
+  const deliverer = user?.scopes?.includes('scope.delivery_point') === true
   const staff = hasPermission('campaign_registrations.view') || deliverer
   const [code, setCode] = useState('')
   const [lookupRut, setLookupRut] = useState('')
@@ -285,7 +285,7 @@ function DeliveryForm({ entry, busy, defaultRut, canvas, submit }: { entry: Look
         <div className="col-12 col-md-6"><label htmlFor="delivery-recipient" className="form-label">Receptor</label>
           <select id="delivery-recipient" name="recipient" className="form-select" required value={recipient} onChange={(event) => setRecipient(event.target.value)}>
             <option value="">Selecciona al receptor</option>
-            {entry.guardians.map((item) => <option key={'guardian-' + item.id} value={'apoderado:' + item.id}>{item.name} · Apoderado</option>)}
+            {entry.guardians.map((item) => <option key={'guardian-' + item.id} value={'apoderado:' + item.id} disabled={item.without_run}>{item.name} · Apoderado{item.without_run ? ' (sin RUN: usar retiro subsidiario)' : ''}</option>)}
           </select></div>
         <div className="col-12 col-md-6"><label htmlFor="delivery-recipient-rut" className="form-label">RUT del receptor verificado</label>
           <input id="delivery-recipient-rut" name="recipient_rut" className="form-control" maxLength={20} required autoComplete="off"

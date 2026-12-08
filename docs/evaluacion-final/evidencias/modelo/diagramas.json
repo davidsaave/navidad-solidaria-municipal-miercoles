@@ -1,12 +1,12 @@
 {
   "counts": {
     "tables": 48,
-    "columns": 406,
-    "fks": 88,
-    "relations": 85,
+    "columns": 419,
+    "fks": 89,
+    "relations": 86,
     "pks": 48,
-    "checks": 63,
-    "uniques": 55,
+    "checks": 69,
+    "uniques": 54,
     "oneToOne": 7
   },
   "diagrams": [
@@ -15,7 +15,7 @@
       "title": "Vista general",
       "width": 2816,
       "height": 896,
-      "relations": 64,
+      "relations": 65,
       "tables": 48
     },
     {
@@ -37,8 +37,8 @@
     {
       "file": "04-beneficiarios",
       "title": "Beneficiarios e inscripciones",
-      "width": 1996,
-      "height": 1294,
+      "width": 2024,
+      "height": 1290,
       "relations": 21,
       "tables": 7
     },
@@ -61,7 +61,7 @@
     {
       "file": "07-entrega",
       "title": "Autorización y entrega",
-      "width": 1916,
+      "width": 1926,
       "height": 1363,
       "relations": 20,
       "tables": 6

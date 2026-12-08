@@ -12,7 +12,6 @@ use App\Models\InventoryMovement;
 use App\Models\Toy;
 use App\Models\ToyAssignment;
 use App\Models\User;
-use App\Support\RoleNames;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -47,7 +46,7 @@ class InventoryService
 
     public function receiveCentral(User $actor, Toy $toy, int $quantity): InventoryMovement
     {
-        abort_unless($actor->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($actor->can('toys.catalog.manage'), 403);
         if ($quantity < 1) {
             throw ValidationException::withMessages(['quantity' => 'La cantidad debe ser positiva.']);
         }
@@ -57,7 +56,7 @@ class InventoryService
 
     public function distribute(User $actor, Toy $toy, int $pointId, int $quantity): void
     {
-        abort_unless($actor->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($actor->can('toys.catalog.manage'), 403);
         if ($quantity < 1) {
             throw ValidationException::withMessages(['quantity' => 'La cantidad debe ser positiva.']);
         }

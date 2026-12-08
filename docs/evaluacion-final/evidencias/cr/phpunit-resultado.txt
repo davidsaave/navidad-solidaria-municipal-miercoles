@@ -1,0 +1,16 @@
+﻿Destino verificado: 127.0.0.1:55432/navidad_solidaria_disposable_test como navidad_solidaria_test
+PHPUnit 12.5.44 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.4.27
+Configuration: ~\AppData\Local\Temp\nsm-phpunit\phpunit.disposable.xml
+
+...............................................................  63 / 190 ( 33%)
+............................................................... 126 / 190 ( 66%)
+............................................................... 189 / 190 ( 99%)
+.                                                               190 / 190 (100%)
+
+Time: 01:27.878, Memory: 108.00 MB
+
+OK (190 tests, 2662 assertions)
+PHPUnit terminó con código 0
+Clúster desechable detenido.

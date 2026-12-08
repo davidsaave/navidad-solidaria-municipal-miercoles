@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\RegistrationRejectionRequest;
 use App\Services\RegistrationRejectionService;
-use App\Support\RoleNames;
+use App\Support\PermissionCatalog;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -41,7 +41,7 @@ class RegistrationRejectionController extends Controller
 
     public function reviewQueue(Request $request, RegistrationRejectionService $service)
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can(PermissionCatalog::REVIEW_REJECTION), 403);
         $data = $request->validate([
             'view' => ['sometimes', Rule::in(['pending', 'history', 'accepted', 'denied'])],
             'page' => ['sometimes', 'integer', 'min:1'],
@@ -72,7 +72,7 @@ class RegistrationRejectionController extends Controller
 
     public function resolve(Request $request, int $rejection, RegistrationRejectionService $service): JsonResponse
     {
-        abort_unless($request->user()->hasRole(RoleNames::ADMINISTRATOR, 'web'), 403);
+        abort_unless($request->user()->can(PermissionCatalog::REVIEW_REJECTION), 403);
         $data = $request->validate([
             'decision' => ['required', Rule::in([RegistrationRejectionRequest::APPROVED, RegistrationRejectionRequest::DENIED])],
             'justification' => ['required', 'string', 'max:1000'],

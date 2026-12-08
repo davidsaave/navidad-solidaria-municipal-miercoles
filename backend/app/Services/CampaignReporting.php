@@ -39,7 +39,7 @@ class CampaignReporting
     ];
 
     private const COLUMNS = [
-        'registrations' => ['id', 'date', 'sector', 'point', 'status', 'age_group', 'sex', 'validation_status'],
+        'registrations' => ['id', 'date', 'sector', 'point', 'status', 'age_group', 'sex', 'document_type', 'validation_status'],
         'assignments' => ['id', 'registration_id', 'date', 'sector', 'point', 'sku', 'toy', 'quantity', 'status'],
         'deliveries' => ['id', 'registration_id', 'date', 'sector', 'point', 'quantity', 'status'],
         'inventory' => ['sector', 'point', 'sku', 'toy', 'physical', 'reserved', 'available', 'minimum', 'status'],
@@ -49,7 +49,7 @@ class CampaignReporting
     private const HEADERS = [
         'id' => 'ID', 'registration_id' => 'ID inscripción', 'purchase_id' => 'ID compra',
         'date' => 'Fecha (UTC)', 'sector' => 'Sector', 'point' => 'Punto de entrega',
-        'age_group' => 'Rango de edad', 'sex' => 'Sexo', 'validation_status' => 'Validación municipal',
+        'age_group' => 'Rango de edad', 'sex' => 'Sexo', 'document_type' => 'Tipo de documento', 'validation_status' => 'Validación municipal',
         'status' => 'Estado', 'sku' => 'SKU', 'toy' => 'Juguete', 'quantity' => 'Unidades',
         'physical' => 'Stock físico', 'reserved' => 'Reservado', 'available' => 'Disponible',
         'minimum' => 'Mínimo', 'physical_delta' => 'Variación física', 'reserved_delta' => 'Variación reservada',
@@ -106,7 +106,7 @@ class CampaignReporting
         $query = match ($report) {
             'registrations' => $this->registrations($campaign)
                 ->join('children as child', 'child.id', '=', 'r.child_id')->join('campaigns as c', 'c.id', '=', 'r.campaign_id')
-                ->select('r.id', 'r.status', 'child.sex', 'r.validation_status')->selectRaw('r.registered_at as occurred_at, '.self::REGISTRATION_AGE.' as age_years')
+                ->select('r.id', 'r.status', 'child.sex', 'child.document_type', 'r.validation_status')->selectRaw('r.registered_at as occurred_at, '.self::REGISTRATION_AGE.' as age_years')
                 ->addSelect('s.name as sector', 'p.name as point'),
             'assignments' => $this->assignments($campaign)
                 ->select('a.id', 'a.status', 'a.quantity', 'r.id as registration_id', 't.sku', 't.name as toy')
@@ -167,6 +167,12 @@ class CampaignReporting
                     $report === 'purchases' ? 'Y-m-d' : 'Y-m-d H:i:s',
                 ),
                 'quantity' => (int) $row->quantity,
+                // CR-04: solo el tipo de documento (RUT o IPE), nunca su número.
+                'document_type' => match ($row->document_type) {
+                    'rut' => 'RUT',
+                    'ipe' => 'IPE',
+                    default => 'Sin documento',
+                },
                 default => $row->{$column},
             };
         }
