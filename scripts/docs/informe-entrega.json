@@ -188,6 +188,49 @@
     ],
     "cierre": "Los valores son medianas de tres rondas con el servidor de desarrollo de PHP, que atiende una solicitud a la vez, por lo que cada pantalla suma sus llamadas en serie. Los datos de cada medición están en docs/evaluacion-final/evidencias/rendimiento. Para producción se recomienda ubicar el servicio de Render en la región de Virginia, la misma de la base, para reducir la latencia de cada consulta."
   },
+  "resistencia": {
+    "titulo": "Prueba de resistencia",
+    "parrafos": [
+      "El 8 de diciembre de 2026 se ejecutó una prueba de resistencia de 30 minutos con 50 sesiones simultáneas. El script resistencia.mjs abre las sesiones con cuentas de prueba en poco más de dos minutos, respetando el límite de inicios de sesión, y cada sesión consulta pantallas de solo lectura (sesión, Inicio, inscripciones, validación municipal, entregas pendientes, historial de entregas, abastecimiento, inventario y reportes) con una pausa aleatoria de 3 a 8 segundos entre consultas, como lo haría un funcionario. La prueba no crea ni modifica datos.",
+      "La prueba se ejecutó en un entorno local: ocho procesos PHP detrás de un repartidor de solicitudes, que cumplen el papel de los procesos de Apache en Render, y PostgreSQL 17 en un clúster desechable con la misma carga de demostración usada en Supabase (200 inscripciones ficticias, 144 validadas y 75 entregas). Las sesiones y la caché se guardaron en la base de datos, como se recomienda para producción. La Tabla 900 resume el resultado del periodo sostenido."
+    ],
+    "tabla": "Tabla 900. Prueba de resistencia de 30 minutos con 50 sesiones simultáneas (entorno local)",
+    "filas": [
+      [
+        "Sesiones abiertas",
+        "50 de 50"
+      ],
+      [
+        "Sesiones perdidas durante la prueba",
+        "0"
+      ],
+      [
+        "Solicitudes en los 30 minutos sostenidos",
+        "15.894"
+      ],
+      [
+        "Errores (tiempo agotado, 429 o 5xx)",
+        "0; todas las respuestas fueron 200"
+      ],
+      [
+        "Mediana del tiempo de respuesta",
+        "139 ms"
+      ],
+      [
+        "Percentil 95",
+        "248 ms"
+      ],
+      [
+        "Tiempo máximo",
+        "944 ms"
+      ],
+      [
+        "Percentil 95 por minuto",
+        "Entre 233 y 280 ms, sin aumento a lo largo de la prueba"
+      ]
+    ],
+    "cierre": "El sistema sostuvo la carga durante los 30 minutos sin errores, sin sesiones perdidas y sin degradarse con el tiempo. Como se ejecutó en local, la prueba no incluye la latencia de red, los recursos del plan gratuito de Render ni la base en Supabase; queda pendiente repetirla contra el despliegue con el script Run-Resistencia.ps1. El resultado completo, minuto a minuto y por pantalla, está en docs/evaluacion-final/evidencias/rendimiento."
+  },
   "manual_intro": [
     "Este manual describe el uso del sistema por cada rol. Las capturas se obtuvieron el 7 de diciembre de 2026 con la versión final, en una instalación local con datos ficticios, mediante el script manual.mjs. Las pantallas de Auditoría y de Roles fueron retiradas del sistema y no forman parte de este manual. Los perfiles vigentes son Administrador, Encargado y Entregador."
   ],
@@ -731,7 +774,7 @@
       "parrafos": [
         "La solución es una aplicación web con tres perfiles. El Administrador gestiona usuarios, territorios, organizaciones, puntos de entrega, campañas, la validación municipal de las inscripciones, el abastecimiento, la planificación y los reportes. El Encargado inscribe a los niños de su organización y solicita rechazos. El Entregador registra las entregas de su punto.",
         "El sistema cubre el ciclo completo de una campaña: inscripción, validación y revisión de duplicados, planificación de regalos, compras y recepción, existencias por punto, asignación de juguetes, entrega con firma y constancia, estadísticas, reportes y rendición. Los datos se guardan en PostgreSQL; la base remota funciona en Supabase.",
-        "El sistema está publicado en Render (https://navidad-solidaria-municipal.onrender.com) con la base en Supabase. Quedan fuera del alcance de esta entrega la prueba de resistencia de 30 minutos con 50 sesiones simultáneas y la validación con funcionarios municipales y datos reales. Las pruebas de este informe usan datos sintéticos."
+        "El sistema está publicado en Render (https://navidad-solidaria-municipal.onrender.com) con la base en Supabase. La prueba de resistencia de 30 minutos con 50 sesiones simultáneas se ejecutó en un entorno local y aprobó sin errores (4.4); queda pendiente repetirla contra el despliegue. Quedan fuera del alcance de esta entrega la lectura de una cédula física con un teléfono y la validación con funcionarios municipales y datos reales. Las pruebas y evidencias de este informe usan datos sintéticos."
       ],
       "usar_tecnologias": true
     }
@@ -847,7 +890,7 @@
             "14",
             "Soportar una campaña de gran volumen.",
             "Cumplido parcialmente",
-            "Se probaron exportaciones de volumen y se midieron las pantallas contra Supabase (4.4). La prueba de resistencia de 30 minutos con 50 sesiones no se ejecutó."
+            "Se probaron exportaciones de volumen, se midieron las pantallas contra Supabase y la prueba de resistencia de 30 minutos con 50 sesiones simultáneas aprobó en un entorno local, sin errores (4.4). Falta repetirla contra el despliegue en Render."
           ],
           [
             "15",
@@ -914,7 +957,7 @@
           [
             "CR-06",
             "Escaneo de cédula QR o PDF417.",
-            "Cumplido en código; pendiente prueba con teléfono",
+            "Cumplido en código; pendiente prueba con una cédula física y un teléfono",
             "Lector con la cámara trasera: BarcodeDetector cuando el navegador lee PDF417 y, si no, zxing-wasm servido por la propia aplicación; ingreso manual de respaldo; se guarda el formato y el SHA-256 del código como evidencia (SubsidiaryPickupAndIdScanTest)."
           ],
           [

@@ -291,6 +291,14 @@ try {
     [void](Add-Block 'Tabla 2. Tiempo por pantalla con PostgreSQL en Supabase' 'Descripción' $tableCaptionFormat)
     Add-Table @('Pantalla o acción', 'Antes', 'Después') @($data.rendimiento.filas | ForEach-Object { , @($_[0], $_[1], $_[2]) }) @(0.5, 0.25, 0.25)
     [void](Add-Block $data.rendimiento.cierre)
+    if ($data.resistencia) {
+        # Prueba de resistencia: sesiones simultáneas sostenidas en el tiempo.
+        [void](Add-Block $data.resistencia.titulo 'Título 3' $null)
+        foreach ($text in $data.resistencia.parrafos) { [void](Add-Block $text) }
+        [void](Add-Block $data.resistencia.tabla 'Descripción' $tableCaptionFormat)
+        Add-Table @('Medida', 'Resultado') @($data.resistencia.filas | ForEach-Object { , @($_[0], $_[1]) }) @(0.6, 0.4)
+        foreach ($text in @($data.resistencia.cierre)) { [void](Add-Block $text) }
+    }
     Write-Host 'Sección 4.4 actualizada.'
 
     # 6. Manual de usuario

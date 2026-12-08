@@ -177,6 +177,7 @@ Se ajustaron dos pruebas anteriores que dejaban una cuenta territorial sin organ
 | Estilo PHP | `php vendor/bin/pint --test` | Correcto |
 | Tipos y lint del frontend | `npx tsc -b`, `npx oxlint` | Sin errores |
 | SQL para Supabase | Prueba local de ambos scripts | Código 0; esquema equivalente |
+| Resistencia en local (50 sesiones, 30 min) | `scripts/test/resistencia.mjs` contra 8 procesos PHP y PostgreSQL local, con 200 inscripciones ficticias | **50/50 sesiones abiertas, 0 perdidas; 15.894 peticiones, 0 errores (todas 200); mediana 139 ms, p95 248 ms, máximo 944 ms** (8-dic). Detalle en `evidencias/rendimiento/resistencia-local-50-sesiones-30-min-20261208-1625.json` |
 
 Pruebas nuevas o ampliadas en esta etapa: `DynamicRbacScopeTest` (5 pruebas), `AccessControlChangesTest::test_password_reset_by_administration_forces_a_new_change`, `AuthTest::test_reset_password_requires_a_secure_password`, `SubsidiaryPickupAndIdScanTest::test_a_guardian_without_run_can_register_and_the_child_is_delivered_through_subsidiary_pickup`, y ajustes en `UserAdministrationTest`, `RegistrationRejectionTest` y `ReportingTest` por las nuevas reglas.
 
@@ -186,7 +187,7 @@ Pruebas nuevas o ampliadas en esta etapa: `DynamicRbacScopeTest` (5 pruebas), `A
 2. **Push:** hecho. Las correcciones de la sección 2.1 están en `master` y en GitHub.
 3. **Consulta sin cabecera JSON:** `GET /api/me` sin `Accept: application/json` responde 500 en lugar de 401, porque Laravel intenta redirigir a una ruta `login` que no existe. La aplicación React siempre envía esa cabecera, así que no afecta el uso normal.
 4. **CR-06 con un dispositivo físico:** falta comprobar la lectura de una cédula real (QR de la cédula nueva y PDF417 de la antigua) con la cámara de un teléfono, por HTTPS. La lectura solo se verificó con códigos generados; desde la incorporación de `zxing-wasm`, el PDF417 también se lee en iPhone.
-5. **Prueba de resistencia:** falta ejecutar la prueba de 30 minutos con 50 sesiones simultáneas contra el despliegue.
+5. **Prueba de resistencia:** la prueba de 30 minutos con 50 sesiones simultáneas se ejecutó en local y aprobó sin errores (sección 5): demuestra que la aplicación y la base de datos sostienen esa carga. Falta repetirla contra el despliegue en Render, porque la prueba local no incluye la red, el plan gratuito de Render ni Supabase en Virginia. Se ejecuta con `scripts/test/Run-Resistencia.ps1`, que pide la contraseña sin mostrarla.
 6. **Validación con la Municipalidad:** el sistema no se ha validado con la Municipalidad de San Joaquín ni con usuarios reales. Los CR se comprobaron con pruebas automáticas y recorridos del equipo.
 7. **Datos de las evidencias:** todas las evidencias académicas usan datos sintéticos. Ningún nombre, RUT, IPE, teléfono ni dirección corresponde a personas reales. La carga de demostración en Supabase (200 inscripciones, 75 entregas, capturas en `evidencias/demo-supabase/`) también es ficticia.
 8. **Datos históricos de CR-09:** son sintéticos. Para una licitación real hay que cargar las campañas reales de años anteriores.
