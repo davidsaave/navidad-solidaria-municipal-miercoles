@@ -7,7 +7,7 @@ type DetectorClass = { new (options: { formats: string[] }): Detector; getSuppor
 
 /**
  * CR-06: lee el QR (cédula vigente) o el PDF417 (cédula antigua) con la cámara del teléfono.
- * Usa el lector nativo del navegador cuando existe; si no, lee solo QR con qr-scanner.
+ * Usa el lector nativo del navegador cuando lee PDF417; si no, usa zxing-wasm para ambos códigos.
  * También acepta el texto de un lector de códigos USB, que se comporta como teclado.
  */
 export function IdCardScanner({ scanned, cancel }: { scanned: (scan: IdScan) => void; cancel: () => void }) {
@@ -45,7 +45,7 @@ export function IdCardScanner({ scanned, cancel }: { scanned: (scan: IdScan) => 
       const Native = (window as unknown as { BarcodeDetector?: DetectorClass }).BarcodeDetector
       const supported = Native?.getSupportedFormats ? await Native.getSupportedFormats() : []
       const formats = ['qr_code', 'pdf417'].filter((format) => supported.includes(format))
-      if (Native && formats.length) {
+      if (Native && formats.includes('pdf417')) {
         const detector = new Native({ formats })
         const timer = window.setInterval(() => {
           void detector.detect(element).then((codes) => {
@@ -54,16 +54,22 @@ export function IdCardScanner({ scanned, cancel }: { scanned: (scan: IdScan) => 
           }).catch(() => {})
         }, 300)
         stop = () => { window.clearInterval(timer); stream.getTracks().forEach((track) => track.stop()); element.srcObject = null }
-        setMessage(formats.includes('pdf417')
-          ? 'Acerca el QR o el código PDF417 del reverso de la cédula.'
-          : 'Este navegador solo lee el QR de la cédula vigente. Para la cédula antigua usa un lector USB.')
+        setMessage('Acerca el QR o el código PDF417 del reverso de la cédula.')
         return
       }
-      const { default: QrScanner } = await import('qr-scanner')
-      const scanner = new QrScanner(element, (result) => accept({ format: 'qr', payload: result.data }), { returnDetailedScanResult: true, maxScansPerSecond: 6 })
-      stop = () => { stream.getTracks().forEach((track) => track.stop()); scanner.destroy(); element.srcObject = null }
-      await scanner.start()
-      setMessage('Este navegador solo lee el QR de la cédula vigente. Para la cédula antigua usa un lector USB.')
+      // Sin lector nativo de PDF417 (por ejemplo, Safari en iPhone) se usa zxing-wasm, que lee ambos códigos.
+      setMessage('Preparando el lector de códigos…')
+      const { readIdCardFrame } = await import('./zxingIdCardReader')
+      if (closed) { stream.getTracks().forEach((track) => track.stop()); return }
+      const canvas = document.createElement('canvas')
+      let reading = false
+      const timer = window.setInterval(() => {
+        if (reading || closed) return
+        reading = true
+        void readIdCardFrame(element, canvas).then((scan) => { if (scan) accept(scan) }).catch(() => {}).finally(() => { reading = false })
+      }, 300)
+      stop = () => { window.clearInterval(timer); stream.getTracks().forEach((track) => track.stop()); element.srcObject = null }
+      setMessage('Acerca el QR o el código PDF417 del reverso de la cédula.')
     }
 
     void start(preview).catch(() => {

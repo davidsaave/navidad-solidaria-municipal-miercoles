@@ -74,16 +74,15 @@ class DynamicRbacScopeTest extends TestCase
 
     public function test_supervisor_role_can_create_territorial_accounts_but_not_administrators(): void
     {
+        // Una instalación nueva ya trae el rol Supervisor, editable desde el panel.
+        $role = Role::findByName(RoleNames::SUPERVISOR, 'web');
+        $this->assertTrue($role->hasPermissionTo('users.create'));
+        $this->assertFalse($role->hasPermissionTo('permissions.manage'));
         $this->actingAs($this->administrator);
-        $this->postJson('/api/roles', ['name' => 'Supervisor', 'permissions' => [
-            'users.view', 'users.create', 'users.update', 'organizations.manage',
-            'children.view', 'children.directory.view', 'children.create', 'children.update',
-            'campaigns.view', 'sectors.view', 'delivery_points.view',
-            'campaign_registrations.view', 'campaign_registrations.create', 'inventory.manage',
-            'deliveries.register', 'deliveries.evidence.upload',
-        ]])->assertCreated();
+        $this->getJson('/api/roles')->assertOk()->assertJsonFragment(['name' => RoleNames::SUPERVISOR, 'system' => false]);
+
         $supervisor = User::factory()->create();
-        $supervisor->assignRole('Supervisor');
+        $supervisor->assignRole(RoleNames::SUPERVISOR);
 
         $this->actingAs($supervisor);
         $this->getJson('/api/role-options')->assertOk()

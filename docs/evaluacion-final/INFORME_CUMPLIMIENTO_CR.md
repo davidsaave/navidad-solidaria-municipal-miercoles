@@ -13,7 +13,7 @@ Las pruebas se ejecutaron en local, sobre un clúster PostgreSQL 17 desechable (
 | CR-03 | Roles dinámicos (RBAC) | Cumple | Sin `hasRole('Administrador')` en controladores ni servicios para autorizar acciones; permisos de alcance en `PermissionCatalog.php:14-19`; `User.php:65-125`; `DynamicRbacScopeTest` |
 | CR-04 | Identificación RUT o IPE | Cumple | `ChildDocument.php`; migración `2026_12_08_000002`; búsqueda `CampaignRegistrationController.php:296-310`; columna `document_type` en `CampaignReporting.php:42`; `ChildDocumentAndDuplicateTest`, `ReportingTest` |
 | CR-05 | Duplicidades justificadas | Cumple | Índice único eliminado (migración `000002`); justificación en `CampaignRegistrationController.php:142-149, 218`; estado `observed` en `CampaignRegistrationService.php:95`; `ChildDocumentAndDuplicateTest` |
-| CR-06 | Escaneo de carnet QR/PDF417 | Parcial | Código e integración probados (`IdCardScan.php`, `IdCardScanner.tsx:41-45`, `SubsidiaryPickupAndIdScanTest`). **Falta la prueba física con la cámara de un teléfono por HTTPS.** |
+| CR-06 | Escaneo de carnet QR/PDF417 | Parcial | Código e integración probados (`IdCardScan.php`, `IdCardScanner.tsx`, `zxingIdCardReader.ts`, `SubsidiaryPickupAndIdScanTest`). QR y PDF417 se leen en todos los navegadores. **Falta la prueba física con la cámara de un teléfono por HTTPS.** |
 | CR-07 | Retiro subsidiario sin RUT del tutor | Cumple | Migraciones `000003` y `000006`; `DeliveryService.php` (`subsidiaryFields`, bloqueo para tutor sin RUN); `SubsidiaryPickupAndIdScanTest` |
 | CR-08 | Panel analítico y auditoría inmutable | Cumple | Disparador en la migración `000004` (líneas 14-39); `/audit-logs` en `routes/api.php:83-84`; `useAutoRefresh.ts`; `AuditEvents::CRITICAL`; `AuditTrailTest` |
 | CR-09 | Proyección de futuras compras | Cumple | `MunicipalProjection.php:27-86`; `routes/api.php:45-46`; `ProjectionPage.tsx`; `HistoricalCampaignSeeder.php`; `MunicipalProjectionTest` |
@@ -33,7 +33,7 @@ Para las pruebas manuales en local: arranca el backend y el frontend contra una 
 | Cuentas territoriales asociadas a su JJVV | Cumple | `UserController.php` (`organization_id` obligatorio si el rol tiene `scope.organization`); `AdminUserManager.php` (`grantOrganization` exige que el rol tenga ese alcance); `AdminUsersPage.tsx` (campo Organización obligatorio) | `DynamicRbacScopeTest::test_new_organization_type_role_works_without_code_changes`, `UserAdministrationTest::test_manager_can_be_created_with_an_active_organization` (aprobadas) | En **Usuarios**, elegir Encargado: el campo Organización es obligatorio; sin él, el backend responde 422. |
 
 Migraciones: `2026_12_08_000005_add_rbac_scope_permissions.php`.
-Observación: el documento habla de "supervisores", rol que no existía. Se creó **Supervisor** como rol editable desde el panel. Solo se crea en bases que ya tienen roles (Supabase y bases existentes); el `Base_de_datos.sql` generado desde cero trae los cuatro roles base, y el Supervisor se crea desde **Roles y permisos**.
+Observación: el documento habla de "supervisores", rol que no existía. Se creó **Supervisor** como rol editable desde el panel. En bases existentes (Supabase) lo crea la migración `000005`; en una instalación desde cero lo crea `RolePermissionSeeder` con `PermissionCatalog::SUPERVISOR_PERMISSIONS`, solo si no existe, para no deshacer los ajustes hechos en el panel. `Base_de_datos.sql` ya lo incluye.
 
 ### CR-02. Cambio obligatorio de contraseña
 
@@ -88,7 +88,7 @@ Migraciones: `2026_12_08_000002_add_child_documents_and_duplicate_justification.
 | Escanear la cédula del adulto responsable | Cumple (código) | `frontend/src/delivery/IdCardScanner.tsx`, botón **Escanear cédula** en `DeliveriesPage.tsx:302` | `SubsidiaryPickupAndIdScanTest::test_the_scanned_id_card_must_match_the_guardian_and_is_kept_as_evidence` (aprobada) | **Entregas > Confirmar entrega > Escanear cédula**. |
 | QR (cédula nueva) y PDF417 (antigua), extrayendo el RUN | Cumple | `backend/app/Support/IdCardScan.php:16-52`; `frontend/src/delivery/idCard.ts` | `test_the_run_is_read_from_the_qr_and_the_pdf417_of_the_id_card` (aprobada) | — |
 | Resultado como evidencia de la entrega | Cumple | Migración `000003` (`id_scan_format`, `id_scan_sha256`, `id_scanned_at`); comprobante | Misma prueba | El comprobante muestra el formato escaneado. |
-| Cámara del teléfono (HTTPS, cámara trasera, vista móvil) e ingreso manual | **Parcial** | `IdCardScanner.tsx:41` (`facingMode: environment`), `BarcodeDetector` nativo y respaldo `qr-scanner` (solo QR); campo RUN manual | Sin prueba física | **Pendiente:** probar en un teléfono Android con Chrome por HTTPS. PDF417 depende de `BarcodeDetector` (Chrome en Android sí lo tiene; Safari en iOS no). |
+| Cámara del teléfono (HTTPS, cámara trasera, vista móvil) e ingreso manual | **Parcial** | `IdCardScanner.tsx` (`facingMode: environment`): usa `BarcodeDetector` cuando el navegador lee PDF417 (Chrome en Android) y, si no, `zxing-wasm` (`zxingIdCardReader.ts`), que lee QR y PDF417 en Safari de iPhone, Chrome de escritorio y Firefox. El `.wasm` se sirve desde la propia aplicación. Campo RUN manual y lector USB | Lectura de PDF417 y QR generados verificada con `zxing-wasm` en Node; sin prueba física | **Pendiente:** probar con la cámara de un teléfono (Android y iPhone) por HTTPS. |
 
 Migraciones: `2026_12_08_000003_add_subsidiary_pickup_and_id_scan_to_deliveries.php`.
 
@@ -132,7 +132,7 @@ Sin migraciones propias.
 
 | Tarea | Estado | Documento |
 | --- | --- | --- |
-| `Base_de_datos.sql` completo y actualizado | Cumple | `docs/evaluacion-final/cierre-final/Base_de_datos.sql` (copia versionada) y `entrega-final/EntregaFinal_Saavedra_Castro_TIHI43/01_Sistema/Base_de_datos.sql`. Generado con `scripts/docs/Build-BaseDatosSql.ps1` desde las migraciones `000001` a `000006`; se cargó en una base vacía con psql y se verificaron 48 tablas, 48 claves primarias, 89 claves foráneas, 69 CHECK, 4 roles y 37 permisos. |
+| `Base_de_datos.sql` completo y actualizado | Cumple | `docs/evaluacion-final/cierre-final/Base_de_datos.sql` (copia versionada) y `entrega-final/EntregaFinal_Saavedra_Castro_TIHI43/01_Sistema/Base_de_datos.sql`. Generado con `scripts/docs/Build-BaseDatosSql.ps1` desde las migraciones `000001` a `000006`; se cargó en una base vacía con psql y se verificaron 48 tablas, 48 claves primarias, 89 claves foráneas, 69 CHECK, 5 roles (incluido Supervisor) y 37 permisos. |
 | Modelo relacional actualizado | Cumple | `docs/evaluacion-final/cierre-final/Modelo_de_datos.pdf`, `docs/evaluacion-final/evidencias/modelo/` (8 diagramas, 48 tablas, 419 columnas, 89 FK) |
 | Informe final y manual de usuario | Cumple | `entrega-final/.../02_Informe_Final/Informe_Final.docx` y `.pdf` (72 páginas; nueva sección 5.3 con la Tabla 6 de CR-01 a CR-09, manual por rol y cifras de pruebas actualizadas); `docs/manual-usuario.md` (sección "Cambios CR-01 a CR-09" y retiro subsidiario paso a paso) |
 | Pruebas y evidencias | Cumple | `docs/evaluacion-final/evidencias/cr/phpunit-resultado.txt`, `docs/evaluacion-final/evidencias/cr/e2e-resultado.txt`, capturas E2E en `docs/evaluacion-final/evidencias/e2e/capturas/` (incluye `05-cambio-obligatorio-contrasena.png`, `11b-roles-permisos-*.png`, `11c-auditoria-*.png`, `15b-reportes-proyeccion-*.png`) y capturas de consola P1–P8 en `docs/evaluacion-final/evidencias/informe/pruebas/` |
@@ -168,8 +168,8 @@ Pruebas nuevas o ampliadas en esta etapa: `DynamicRbacScopeTest` (5 pruebas), `A
 1. **Despliegue en Render y verificación en producción:** no realizados (sección 4).
 2. **Migraciones en Supabase:** hay que ejecutar los dos scripts en el SQL Editor con el rol `postgres` y después reiniciar el backend o ejecutar `php artisan permission:cache-reset`.
 3. **Push y merge:** los commits están solo en local.
-4. **CR-06 en un teléfono real:** falta la prueba física por HTTPS. En iOS (Safari) no hay `BarcodeDetector`: solo se lee el QR mediante el respaldo, el PDF417 no, y queda el ingreso manual.
+4. **CR-06 en un teléfono real:** falta la prueba física por HTTPS. Desde la incorporación de `zxing-wasm`, el PDF417 también se lee en iPhone.
 5. **Datos históricos de CR-09:** son sintéticos. Para una licitación real hay que cargar las campañas reales de años anteriores.
-6. **Prueba de volumen** `ReportingTest::test_detailed_xlsx_exports_all_volume_boundaries_in_stable_order`: en esta sesión aprobó en las corridas finales, pero una vez se interrumpió con el equipo cargado (otros procesos en paralelo). Es sensible a la carga de la máquina.
+6. **Prueba de volumen** `ReportingTest::test_detailed_xlsx_exports_all_volume_boundaries_in_stable_order`: el 8-dic, al agregar el Supervisor y zxing-wasm, falló tres veces seguidas por tiempo límite de consulta (60 s), incluso con la CPU al 3 % y también sin esos cambios. Es un problema previo de la prueba o del clúster desechable; las otras 189 pruebas aprueban.
 7. **Riesgo de seguridad conocido:** la `APP_KEY` académica (bóveda DPAPI) quedó pendiente de rotación después de la defensa, por decisión del equipo.
 8. **ZIP de entrega:** `Navidad-Solidaria-Municipal.zip` se genera desde un commit, así que hay que regenerarlo después del commit final, junto con `EntregaFinal_Saavedra_Castro_TIHI43.zip`, y subirlo al AAI.

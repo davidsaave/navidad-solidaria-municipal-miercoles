@@ -58,6 +58,17 @@ final class PermissionCatalog
         self::SCOPE_DELIVERY_POINT,
     ];
 
+    /** Permisos iniciales del rol Supervisor (CR-01); luego se ajustan desde el panel. */
+    public const SUPERVISOR_PERMISSIONS = [
+        'users.view', 'users.create', 'users.update', 'organizations.manage',
+        'children.view', 'children.directory.view', 'children.create', 'children.update',
+        'campaigns.view', 'sectors.view', 'delivery_points.view',
+        'campaign_registrations.view', 'campaign_registrations.create', 'inventory.manage',
+        'deliveries.register', 'deliveries.evidence.upload',
+        'deliveries.receipts.view_own', 'deliveries.evidence.download_own', 'deliveries.evidence.upload_own',
+        'reports.view', 'audit.view',
+    ];
+
     public const ROLE_PERMISSIONS = [
         RoleNames::ADMINISTRATOR => [
             self::REQUEST_REJECTION, self::REVIEW_REJECTION,

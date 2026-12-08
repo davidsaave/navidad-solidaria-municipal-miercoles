@@ -25,7 +25,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict JfWbg1RKXkb7NVb7MjAdhdsX70UAywTMSqznN1UT6tgXlPwr338loMKuvaYkFo7
+\restrict OJqdb99K1MKkHULybXrjfZjOIv1oKK7jVyZ6yNZZG4hcjbzd7Lh3dWQCEXLZ0Rh
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
@@ -4088,7 +4088,7 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump complete
 --
 
-\unrestrict JfWbg1RKXkb7NVb7MjAdhdsX70UAywTMSqznN1UT6tgXlPwr338loMKuvaYkFo7
+\unrestrict OJqdb99K1MKkHULybXrjfZjOIv1oKK7jVyZ6yNZZG4hcjbzd7Lh3dWQCEXLZ0Rh
 
 
 -- ============================================================================
@@ -4098,7 +4098,7 @@ ALTER TABLE ONLY public.users
 -- PostgreSQL database dump
 --
 
-\restrict 1rcd8noQVYN4sQYMcXk2GYdKzA7TPgPJfHY6953lEviLibRKOmwNK6gJUkiJnyd
+\restrict jsegE9LWT3Eeb4eV3bSpUPofPrpIoeqEJ0IswxkPnXC0IZEXSXeWI2gQwyi5Mzf
 
 -- Dumped from database version 17.12
 -- Dumped by pg_dump version 17.12
@@ -4166,53 +4166,54 @@ INSERT INTO public.migrations (id, migration, batch) VALUES (41, '2026_12_08_000
 -- Data for Name: permissions; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (1, 'campaign_registrations.rejection.request', 'web', '2026-12-08 10:43:34', '2026-12-08 10:43:34');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (2, 'campaign_registrations.rejection.review', 'web', '2026-12-08 10:43:34', '2026-12-08 10:43:34');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (3, 'reports.municipal', 'web', '2026-12-08 10:43:34', '2026-12-08 10:43:34');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (4, 'toys.catalog.manage', 'web', '2026-12-08 10:43:34', '2026-12-08 10:43:34');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (5, 'organizations.manage', 'web', '2026-12-08 10:43:34', '2026-12-08 10:43:34');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (6, 'campaign_registrations.review', 'web', '2026-12-08 10:43:34', '2026-12-08 10:43:34');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (7, 'scope.organization', 'web', '2026-12-08 10:43:34', '2026-12-08 10:43:34');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (8, 'scope.delivery_point', 'web', '2026-12-08 10:43:34', '2026-12-08 10:43:34');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (9, 'users.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (10, 'users.create', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (11, 'users.update', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (12, 'users.deactivate', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (13, 'users.assign_roles', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (14, 'permissions.manage', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (15, 'children.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (16, 'children.directory.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (17, 'children.create', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (18, 'children.update', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (19, 'campaigns.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (20, 'campaigns.manage', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (21, 'sectors.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (22, 'sectors.manage', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (23, 'delivery_points.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (24, 'delivery_points.manage', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (25, 'campaign_registrations.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (26, 'campaign_registrations.create', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (27, 'inventory.manage', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (28, 'purchases.manage', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (29, 'deliveries.register', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (30, 'deliveries.receipts.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (31, 'deliveries.evidence.download', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (32, 'deliveries.evidence.upload', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (33, 'deliveries.receipts.view_own', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (34, 'deliveries.evidence.download_own', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (35, 'deliveries.evidence.upload_own', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (36, 'reports.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (37, 'audit.view', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (1, 'campaign_registrations.rejection.request', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (2, 'campaign_registrations.rejection.review', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (3, 'reports.municipal', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (4, 'toys.catalog.manage', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (5, 'organizations.manage', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (6, 'campaign_registrations.review', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (7, 'scope.organization', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (8, 'scope.delivery_point', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (9, 'users.view', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (10, 'users.create', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (11, 'users.update', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (12, 'users.deactivate', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (13, 'users.assign_roles', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (14, 'permissions.manage', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (15, 'children.view', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (16, 'children.directory.view', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (17, 'children.create', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (18, 'children.update', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (19, 'campaigns.view', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (20, 'campaigns.manage', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (21, 'sectors.view', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (22, 'sectors.manage', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (23, 'delivery_points.view', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (24, 'delivery_points.manage', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (25, 'campaign_registrations.view', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (26, 'campaign_registrations.create', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (27, 'inventory.manage', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (28, 'purchases.manage', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (29, 'deliveries.register', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (30, 'deliveries.receipts.view', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (31, 'deliveries.evidence.download', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (32, 'deliveries.evidence.upload', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (33, 'deliveries.receipts.view_own', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (34, 'deliveries.evidence.download_own', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (35, 'deliveries.evidence.upload_own', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (36, 'reports.view', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.permissions (id, name, guard_name, created_at, updated_at) VALUES (37, 'audit.view', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
 
 
 --
 -- Data for Name: roles; Type: TABLE DATA; Schema: public; Owner: -
 --
 
-INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (1, 'Administrador', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (2, 'Coordinador', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (3, 'Encargado', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
-INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (4, 'Entregador', 'web', '2026-12-08 10:43:35', '2026-12-08 10:43:35');
+INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (1, 'Administrador', 'web', '2026-12-08 11:22:20', '2026-12-08 11:22:20');
+INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (2, 'Coordinador', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (3, 'Encargado', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (4, 'Entregador', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
+INSERT INTO public.roles (id, name, guard_name, created_at, updated_at) VALUES (5, 'Supervisor', 'web', '2026-12-08 11:22:21', '2026-12-08 11:22:21');
 
 
 --
@@ -4293,6 +4294,27 @@ INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (33, 4);
 INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (34, 4);
 INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (35, 4);
 INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (8, 4);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (9, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (10, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (11, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (15, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (16, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (17, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (18, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (19, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (21, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (23, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (25, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (26, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (27, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (29, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (32, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (33, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (34, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (35, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (36, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (37, 5);
+INSERT INTO public.role_has_permissions (permission_id, role_id) VALUES (5, 5);
 
 
 --
@@ -4313,14 +4335,14 @@ SELECT pg_catalog.setval('public.permissions_id_seq', 37, true);
 -- Name: roles_id_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.roles_id_seq', 4, true);
+SELECT pg_catalog.setval('public.roles_id_seq', 5, true);
 
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict 1rcd8noQVYN4sQYMcXk2GYdKzA7TPgPJfHY6953lEviLibRKOmwNK6gJUkiJnyd
+\unrestrict jsegE9LWT3Eeb4eV3bSpUPofPrpIoeqEJ0IswxkPnXC0IZEXSXeWI2gQwyi5Mzf
 
 
 -- ============================================================================

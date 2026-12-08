@@ -33,6 +33,12 @@ class RolePermissionSeeder extends Seeder
             foreach (RoleNames::ALL as $roleName) {
                 Role::findOrCreate($roleName, 'web');
             }
+
+            // El Supervisor recibe sus permisos solo al crearse, para no deshacer los ajustes hechos en el panel.
+            if (! Role::query()->where(['name' => RoleNames::SUPERVISOR, 'guard_name' => 'web'])->exists()) {
+                Role::create(['name' => RoleNames::SUPERVISOR, 'guard_name' => 'web'])
+                    ->syncPermissions($permissions->only(PermissionCatalog::SUPERVISOR_PERMISSIONS)->values());
+            }
         });
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
