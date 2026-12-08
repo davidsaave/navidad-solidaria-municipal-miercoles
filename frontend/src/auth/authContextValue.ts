@@ -7,6 +7,7 @@ export type AuthUser = {
   is_active: boolean
   roles: string[]
   permissions: string[]
+  must_change_password?: boolean
   registration_general_view?: boolean
   registration_general_create?: boolean
 }
@@ -16,6 +17,7 @@ export type AuthContextValue = {
   loading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
+  replaceUser: (user: AuthUser) => void
   hasPermission: (permission: string) => boolean
 }
 

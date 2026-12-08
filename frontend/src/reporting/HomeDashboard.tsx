@@ -5,6 +5,7 @@ import { api, responseMessage } from '../lib/api'
 import { LoadState } from '../lib/LoadState'
 import { useInventoryOptions } from '../inventory/inventoryApi'
 import { useAuth } from '../auth/useAuth'
+import { updatedAt, useAutoRefresh } from '../lib/useAutoRefresh'
 
 type Summary = {
   campaign: { id: number; name: string; year: number; status: string }
@@ -25,17 +26,19 @@ export function HomeDashboard() {
   const { user, hasPermission } = useAuth()
   const campaigns = useInventoryOptions('/api/campaigns')
   const [campaign, setCampaign] = useState('')
-  const [result, setResult] = useState<{ key: string; data?: Summary | null; error?: string }>()
+  const [result, setResult] = useState<{ key: string; data?: Summary | null; error?: string; at?: Date }>()
   const [retry, setRetry] = useState(0)
   const key = campaign + '|' + retry
+  // CR-08: los indicadores se recargan solos sin ocultar los valores actuales mientras llega la respuesta.
+  const tick = useAutoRefresh()
 
   useEffect(() => {
     const controller = new AbortController()
     api.get<{ data: Summary | null }>('/api/dashboard/summary', { params: campaign ? { campaign_id: campaign } : {}, signal: controller.signal })
-      .then(({ data }) => { if (!controller.signal.aborted) setResult({ key, data: data.data }) })
-      .catch((error: unknown) => { if (!controller.signal.aborted) setResult({ key, error: responseMessage(error) }) })
+      .then(({ data }) => { if (!controller.signal.aborted) setResult({ key, data: data.data, at: new Date() }) })
+      .catch((error: unknown) => { if (!controller.signal.aborted) setResult((previous) => previous?.key === key && previous.data ? previous : { key, error: responseMessage(error) }) })
     return () => controller.abort()
-  }, [campaign, key])
+  }, [campaign, key, tick])
 
   const current = result?.key === key ? result : undefined
   const summary = current?.data
@@ -58,6 +61,7 @@ export function HomeDashboard() {
       emptyText="Todavía no hay campañas registradas. Crea una campaña para comenzar." retry={() => setRetry((value) => value + 1)}>
       {summary && <>
         <p className="text-secondary small">Indicadores de {summary.campaign.name}{summary.campaign.name.includes(String(summary.campaign.year)) ? '' : ' · ' + summary.campaign.year}. Los regalos disponibles corresponden al inventario actual sin reservas.</p>
+        {current?.at && <p className="text-secondary small" role="status">{updatedAt(current.at)}</p>}
         <dl className="row g-3">
           {cards.map(([field, label, Icon]) => <div className="col-6 col-lg-4" key={field}>
             <div className="card metric-card border-0 shadow-sm h-100"><div className="card-body">

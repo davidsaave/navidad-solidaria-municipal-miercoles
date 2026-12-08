@@ -15,6 +15,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
@@ -70,7 +71,7 @@ class UserController extends Controller
             ],
             'password_confirmation' => ['required', 'string'],
             'roles' => ['required', 'array', 'size:1'],
-            'roles.*' => ['required', 'string', Rule::in(RoleNames::OPERATIONAL)],
+            'roles.*' => ['required', 'string', $this->assignableRole()],
             'delivery_point_id' => [
                 Rule::requiredIf(fn () => $request->input('roles.0') === RoleNames::DELIVERER),
                 Rule::prohibitedIf(fn () => $request->input('roles.0') !== RoleNames::DELIVERER),
@@ -101,6 +102,7 @@ class UserController extends Controller
                 array_intersect_key($attributes, array_flip(['name', 'email', 'password', 'delivery_point_id'])),
                 $attributes['roles'],
                 organizationId: isset($attributes['organization_id']) ? (int) $attributes['organization_id'] : null,
+                mustChangePassword: true,
             );
         } catch (UniqueConstraintViolationException $exception) {
             if (! User::query()->where('email', $attributes['email'])->exists()) {
@@ -154,7 +156,7 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email:rfc', 'max:255'],
             'roles' => ['present', 'array'],
-            'roles.*' => ['required', 'distinct', Rule::in(RoleNames::ALL)],
+            'roles.*' => ['required', 'distinct', Rule::exists('roles', 'name')->where('guard_name', 'web')],
             'reference' => ['sometimes', 'nullable', 'string', 'regex:/\A[A-Za-z0-9][A-Za-z0-9._-]{0,99}\z/'],
             'expires_at' => ['required', 'date', 'after:now'],
         ]);
@@ -207,9 +209,15 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'roles' => ['present', 'array'],
-            'roles.*' => ['required', 'string', Rule::in(RoleNames::ALL)],
+            'roles.*' => ['required', 'string', Rule::exists('roles', 'name')->where('guard_name', 'web')],
         ]);
 
         return new UserResource($userManager->syncRoles($request->user(), $user, $data['roles']));
+    }
+
+    /** Cualquier rol existente es asignable, salvo el histórico Coordinador. */
+    private function assignableRole(): Exists
+    {
+        return Rule::exists('roles', 'name')->where('guard_name', 'web')->whereNot('name', RoleNames::COORDINATOR);
     }
 }

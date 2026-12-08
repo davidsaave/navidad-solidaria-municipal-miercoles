@@ -20,9 +20,9 @@ class AdminUserManager
 {
     public function __construct(private readonly ActivityLogger $activityLogger) {}
 
-    public function create(User $actor, #[\SensitiveParameter] array $attributes, array $roleNames, array $permissionNames = [], ?int $organizationId = null): User
+    public function create(User $actor, #[\SensitiveParameter] array $attributes, array $roleNames, array $permissionNames = [], ?int $organizationId = null, bool $mustChangePassword = false): User
     {
-        return DB::transaction(function () use ($actor, $attributes, $roleNames, $permissionNames, $organizationId): User {
+        return DB::transaction(function () use ($actor, $attributes, $roleNames, $permissionNames, $organizationId, $mustChangePassword): User {
             $administratorRole = $this->lockAdministratorRole();
             $actor = $this->authorizedActor($actor, 'users.create');
             if ($roleNames === [] && (! $actor->hasRole(RoleNames::ADMINISTRATOR, 'web') || ! in_array('permissions.manage', $this->currentPermissions($actor), true))) {
@@ -38,7 +38,7 @@ class AdminUserManager
                 'is_active' => true,
                 'delivery_point_id' => $attributes['delivery_point_id'] ?? null,
             ]);
-            $user->forceFill(['activation_review_required' => false])->save();
+            $user->forceFill(['activation_review_required' => false, 'must_change_password' => $mustChangePassword])->save();
             $user->syncRoles($roles);
 
             $this->activityLogger->record('user.created', $actor, $user, [
@@ -335,6 +335,88 @@ class AdminUserManager
         });
     }
 
+    public function createRole(User $actor, string $name, array $permissionNames): Role
+    {
+        return DB::transaction(function () use ($actor, $name, $permissionNames): Role {
+            $this->lockAdministratorRole();
+            $actor = $this->authorizedActor($actor, 'permissions.manage');
+            $permissions = $this->existingPermissions($permissionNames);
+            $this->assertActorCanGrantPermissions($actor, $permissions);
+
+            $role = Role::create(['name' => $name, 'guard_name' => 'web']);
+            $role->syncPermissions($permissions);
+            $this->activityLogger->record('role.created', $actor, $role, [
+                'name' => $name,
+                'permissions' => $permissions->pluck('name')->all(),
+            ]);
+
+            return $role->load('permissions');
+        });
+    }
+
+    public function renameRole(User $actor, Role $role, string $name): Role
+    {
+        return DB::transaction(function () use ($actor, $role, $name): Role {
+            $this->lockAdministratorRole();
+            $role = Role::query()->where('guard_name', 'web')->lockForUpdate()->findOrFail($role->id);
+            $actor = $this->authorizedActor($actor, 'permissions.manage');
+            $this->assertCustomRole($role);
+
+            $previous = $role->name;
+            if ($previous !== $name) {
+                // El nombre forma parte de la huella de aprobación; cambiarlo invalida revisiones pendientes.
+                $role->update(['name' => $name]);
+                $this->activityLogger->record('role.renamed', $actor, $role, ['from' => $previous, 'name' => $name]);
+            }
+
+            return $role->load('permissions');
+        });
+    }
+
+    public function deleteRole(User $actor, Role $role): void
+    {
+        DB::transaction(function () use ($actor, $role): void {
+            $this->lockAdministratorRole();
+            $role = Role::query()->where('guard_name', 'web')->lockForUpdate()->findOrFail($role->id);
+            $actor = $this->authorizedActor($actor, 'permissions.manage');
+            $this->assertCustomRole($role);
+
+            // Cuenta también las cuentas retiradas: conservan su historial con el rol.
+            $assigned = DB::table(config('permission.table_names.model_has_roles'))
+                ->where('role_id', $role->id)->where('model_type', (new User)->getMorphClass())->exists();
+            if ($assigned) {
+                throw ValidationException::withMessages([
+                    'role' => 'El rol tiene cuentas asignadas. Reasígnalas antes de eliminarlo.',
+                ]);
+            }
+
+            $this->activityLogger->record('role.deleted', $actor, $role, ['name' => $role->name]);
+            $role->delete();
+        });
+    }
+
+    private function assertCustomRole(Role $role): void
+    {
+        if (in_array($role->name, RoleNames::ALL, true)) {
+            throw ValidationException::withMessages([
+                'role' => 'Los roles base del sistema no se pueden renombrar ni eliminar; solo ajustar sus permisos.',
+            ]);
+        }
+    }
+
+    private function existingPermissions(array $permissionNames): EloquentCollection
+    {
+        $permissions = Permission::query()->where('guard_name', 'web')->whereIn('name', $permissionNames)->get();
+
+        if ($permissions->count() !== count(array_unique($permissionNames))) {
+            throw ValidationException::withMessages([
+                'permissions' => 'La selección contiene permisos no disponibles.',
+            ]);
+        }
+
+        return $permissions;
+    }
+
     private function assertActorCanGrantPermissions(User $actor, EloquentCollection $permissions): void
     {
         if ($permissions->pluck('name')->diff($this->currentPermissions($actor))->isNotEmpty()) {
@@ -347,12 +429,6 @@ class AdminUserManager
     private function rolesForGrant(User $actor, array $roleNames, Role $administratorRole): EloquentCollection
     {
         $roleNames = array_values(array_unique($roleNames));
-
-        if (array_diff($roleNames, RoleNames::ALL)) {
-            throw ValidationException::withMessages([
-                'roles' => 'La selección contiene roles no disponibles.',
-            ]);
-        }
 
         $roles = Role::query()
             ->with('permissions')

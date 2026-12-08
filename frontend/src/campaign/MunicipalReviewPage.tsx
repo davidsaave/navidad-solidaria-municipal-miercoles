@@ -11,8 +11,13 @@ type Entry = {
 type Match = {
   id: number; registration_id: number; resolution: string | null; first_name: string; last_name: string; second_last_name: string | null; birth_date: string;
   source_first_name: string; source_last_name: string; source_second_last_name: string | null; source_birth_date: string
+  document_type?: string | null; same_document?: boolean
 }
-type Result = Entry & { matches: Match[]; history: { id: number; actor: string; decision: string; reason: string | null; decided_at: string }[] }
+type Result = Entry & {
+  matches: Match[]; history: { id: number; actor: string; decision: string; reason: string | null; decided_at: string }[]
+  document_type?: string | null; duplicate_justification?: string | null
+}
+const documentNames: Record<string, string> = { rut: 'RUT', ipe: 'IPE' }
 const initialFilter = { status: 'pending', campaign_id: '', sector_id: '', organization_id: '', search: '' }
 const decisionLabels: Record<string, string> = { validated: 'Validado', observed: 'Observado', distinct: 'Personas distintas', duplicate: 'Duplicado confirmado' }
 
@@ -110,7 +115,18 @@ export function MunicipalReviewPage() {
       <h2 className="h5">{entry.child} · {entry.code}</h2>
       <p>{entry.birth_date} · {entry.age} años · {entry.age_group ?? 'Sin rango'} · Sexo {entry.sex ?? 'sin informar'}</p>
       <p>{entry.campaign} · {entry.territory} · {entry.organization ?? 'Sin organización registrada'} · {entry.point}</p>
-      <p>{validationLabel(entry.validation_status)} · Estado operativo {entry.status}</p>
+      <p>{validationLabel(entry.validation_status)} · Estado operativo {entry.status} · Documento {entry.document_type ? documentNames[entry.document_type] ?? entry.document_type : 'no registrado'}</p>
+      {entry.duplicate_justification && <div className="alert alert-warning">
+        <strong>Duplicidad justificada al inscribir:</strong> {entry.duplicate_justification}
+      </div>}
+      {entry.matches.length > 0 && <>
+        <h3 className="h6">Coincidencias detectadas</h3>
+        <ul>{entry.matches.map((item) => <li key={item.id}>
+          {item.first_name} {item.last_name} {item.second_last_name ?? ''} ({item.birth_date})
+          {item.same_document && <span className="badge text-bg-danger ms-2">Mismo {item.document_type ? documentNames[item.document_type] ?? 'documento' : 'documento'}</span>}
+          {item.resolution && <span className="badge text-bg-secondary ms-2">{decisionLabels[item.resolution] ?? item.resolution}</span>}
+        </li>)}</ul>
+      </>}
       <form onSubmit={(event) => void save(event)}>
         <label className="form-label w-100">Decisión<select className="form-select" value={decision} onChange={(event) => setDecision(event.target.value)}>
           {Object.entries(decisionLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}

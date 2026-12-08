@@ -4,6 +4,7 @@ use App\Console\Commands\CreateFirstAdmin;
 use App\Console\Commands\ReconcileInstitutionalAuthorizations;
 use App\Console\Commands\RecoverAdministrator;
 use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\EnsurePasswordChanged;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->trimStrings(except: ['qr']);
         $middleware->alias([
             'active' => EnsureActiveUser::class,
+            'password.changed' => EnsurePasswordChanged::class,
         ]);
     })
     ->withCommands([CreateFirstAdmin::class, RecoverAdministrator::class, ReconcileInstitutionalAuthorizations::class])

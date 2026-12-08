@@ -30,6 +30,47 @@ class RutProtectionService
         return hash_hmac('sha256', 'rut:'.$canonical, $this->hmacKey());
     }
 
+    /** Protege el documento de un niño: RUT (con dígito verificador) o IPE (alfanumérico). */
+    public function protectDocument(string $type, string $value): array
+    {
+        $canonical = $this->canonicalDocument($type, $value);
+
+        return [
+            'type' => $type,
+            'ciphertext' => Crypt::encryptString($canonical),
+            'hmac' => hash_hmac('sha256', $type.':'.$canonical, $this->hmacKey()),
+        ];
+    }
+
+    public function documentLookupHash(string $type, string $value): string
+    {
+        return hash_hmac('sha256', $type.':'.$this->canonicalDocument($type, $value), $this->hmacKey());
+    }
+
+    /**
+     * El IPE (Identificador Provisorio Escolar) no tiene dígito verificador público:
+     * se exige un código alfanumérico de 5 a 20 caracteres con al menos un número.
+     */
+    public function canonicalizeIpe(string $ipe): string
+    {
+        $canonical = mb_strtoupper((string) preg_replace('/[.\-\s]/u', '', trim($ipe)));
+
+        if (! preg_match('/\A(?=.*\d)[A-Z0-9]{5,20}\z/', $canonical)) {
+            throw ValidationException::withMessages(['ipe' => 'El IPE debe tener entre 5 y 20 letras o números, con al menos un número.']);
+        }
+
+        return $canonical;
+    }
+
+    private function canonicalDocument(string $type, string $value): string
+    {
+        return match ($type) {
+            'rut' => $this->canonicalizeAndValidate($value),
+            'ipe' => $this->canonicalizeIpe($value),
+            default => throw ValidationException::withMessages(['document_type' => 'Selecciona RUT o IPE.']),
+        };
+    }
+
     public function canonicalizeAndValidate(string $rut): string
     {
         $canonical = mb_strtoupper((string) preg_replace('/[.\-\s]/u', '', trim($rut)));

@@ -17,6 +17,7 @@ class UserResource extends JsonResource
             'activation_review_required' => $this->activation_review_required,
             'delivery_point_id' => $this->delivery_point_id,
             'can_sign_in' => $this->canSignIn(),
+            'must_change_password' => (bool) $this->must_change_password,
             'roles' => $this->whenLoaded('roles', fn () => $this->roles->pluck('name')->values()),
             'direct_permissions' => $this->whenLoaded('permissions', fn () => $this->permissions->pluck('name')->values()),
             'created_at' => $this->created_at?->toISOString(),

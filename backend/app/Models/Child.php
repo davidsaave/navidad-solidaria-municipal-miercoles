@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 class Child extends Model
 {
     protected $fillable = [
-        'first_name', 'last_name', 'second_last_name', 'birth_date', 'sex', 'address', 'sector_id', 'observations', 'rut_ciphertext', 'rut_hmac', 'status',
+        'first_name', 'last_name', 'second_last_name', 'birth_date', 'sex', 'address', 'sector_id', 'observations', 'rut_ciphertext', 'rut_hmac', 'document_type', 'status',
         'duplicate_review_status', 'duplicate_reviewed_by', 'possible_duplicate_of', 'duplicate_reviewed_at', 'created_by',
     ];
 

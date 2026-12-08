@@ -114,12 +114,18 @@ class MunicipalOrganizationTest extends TestCase
         $payload['organization_id'] = $second;
         $payload['delivery_point_id'] = $otherPoint->id;
         $payload['child']['sector_id'] = $this->otherTerritory->id;
+        // CR-05: el menor ya inscrito por otra organización genera una advertencia, sin revelar sus datos.
         $this->postJson('/api/portal/registrations', $payload)->assertConflict()
-            ->assertExactJson(['message' => 'La postulación requiere revisión por un funcionario autorizado.']);
+            ->assertJsonPath('code', 'DUPLICATE_JUSTIFICATION_REQUIRED')->assertJsonMissingPath('data');
 
         unset($payload['child']['rut']);
-        $this->postJson('/api/portal/registrations', $payload)->assertCreated()
-            ->assertJsonPath('data.validation_status', 'pending')->assertJsonPath('data.possible_duplicate', true)
+        $this->postJson('/api/portal/registrations', $payload)->assertConflict()
+            ->assertJsonPath('code', 'DUPLICATE_JUSTIFICATION_REQUIRED');
+        $this->postJson('/api/portal/registrations', $payload + ['duplicate_resolution' => 'justified', 'duplicate_justification' => 'Corta'])
+            ->assertUnprocessable()->assertJsonValidationErrors('duplicate_justification');
+        $this->postJson('/api/portal/registrations', $payload + ['duplicate_resolution' => 'justified', 'duplicate_justification' => 'El niño vive ahora con su abuela en otro territorio.'])
+            ->assertCreated()
+            ->assertJsonPath('data.validation_status', 'observed')->assertJsonPath('data.possible_duplicate', true)
             ->assertJsonMissingPath('data.matches')->assertJsonMissingPath('data.candidate_child_id');
     }
 

@@ -181,7 +181,26 @@ async function login(account) {
     waitFor('Boolean(document.querySelector(".alert-danger"))', 30000).then(() => 'rejected'),
   ])
   if (outcome === 'ok') await waitFor(settled, 45000)
-  return { outcome, ms: Date.now() - started }
+  const ms = Date.now() - started
+  const passwordChanged = outcome === 'ok' ? await completePasswordChange(account) : false
+  return { outcome, ms, passwordChanged }
+}
+
+// CR-02: las cuentas nuevas deben reemplazar la contraseña inicial antes de usar el sistema.
+async function completePasswordChange(account) {
+  if (!await evaluate('Boolean(document.querySelector("#current-password"))')) return false
+  const blocked = (await api('GET', '/api/campaigns')).status === 403
+  const next = account.password + '-Nv!'
+  await fill('#current-password', account.password)
+  await fill('#new-password', next)
+  await fill('#confirm-password', next)
+  await shot('05-cambio-obligatorio-contrasena')
+  await click('form button[type="submit"]')
+  await waitFor('!document.querySelector("#current-password")', 30000)
+  await waitFor(settled, 30000)
+  account.password = next
+  check('Cuenta nueva bloqueada hasta cambiar la contraseña (' + account.email + ')', blocked)
+  return true
 }
 
 async function logout() {
@@ -266,15 +285,16 @@ try {
   const menu = await evaluate(`[...document.querySelectorAll('.nav-group')].map((group) => ({ group: group.querySelector('.nav-group-title').textContent, links: [...group.querySelectorAll('.nav-label')].map((item) => item.textContent) }))`)
   results.menu = menu
   const expected = { Resumen: ['Inicio'], 'Gestión de campaña': ['Campañas', 'Territorios y puntos', 'Organizaciones', 'Inscripciones', 'Validación municipal', 'Solicitudes'],
-    Inventario: ['Abastecimiento'], Distribución: ['Asignaciones', 'Entregas'], Administración: ['Usuarios'], Informes: ['Reportes'] }
+    Inventario: ['Abastecimiento'], Distribución: ['Asignaciones', 'Entregas'], Administración: ['Usuarios', 'Roles y permisos', 'Auditoría'], Informes: ['Reportes'] }
   check('Menú del Administrador agrupado según lo solicitado', JSON.stringify(Object.fromEntries(menu.map((item) => [item.group, item.links]))) === JSON.stringify(expected), JSON.stringify(menu))
 
   const pages = [
     ['/', '01-inicio-dashboard', 'Inicio'], ['/campaigns', '02-campanas', 'Campañas'], ['/locations', '03-territorios-puntos', 'Territorios y puntos'],
     ['/organizations', '04-organizaciones', 'Organizaciones'], ['/registrations', '05-inscripciones', 'Inscripciones'], ['/admin/validacion', '06-validacion', 'Validación municipal'],
     ['/admin/solicitudes-rechazo', '07-solicitudes', 'Solicitudes'], ['/toys', '08-abastecimiento', 'Abastecimiento'], ['/toy-assignments', '09-asignaciones', 'Asignaciones'],
-    ['/deliveries', '10-entregas', 'Entregas'], ['/admin/users', '11-usuarios', 'Usuarios'], ['/reports?vista=estadisticas', '12-reportes-estadisticas', 'Reportes · Estadísticas'],
+    ['/deliveries', '10-entregas', 'Entregas'], ['/admin/users', '11-usuarios', 'Usuarios'], ['/admin/roles', '11b-roles-permisos', 'Roles y permisos'], ['/admin/audit', '11c-auditoria', 'Auditoría'],['/reports?vista=estadisticas', '12-reportes-estadisticas', 'Reportes · Estadísticas'],
     ['/reports?vista=planificacion', '13-reportes-planificacion', 'Reportes · Planificación'], ['/reports?vista=rendicion', '14-reportes-rendicion', 'Reportes · Rendición'],
+    ['/reports?vista=proyeccion', '15b-reportes-proyeccion', 'Reportes · Proyección de compras'],
     ['/reports?vista=exportacion', '15-reportes-exportacion', 'Reportes · Exportación'],
   ]
   for (const [path, name, label] of pages) {
@@ -308,7 +328,7 @@ try {
   results.dashboard = kpis
   check('Inicio muestra los seis indicadores', kpis.length === 6, kpis.join(' | '))
 
-  for (const [path, label] of [['/dashboard', '/'], ['/statistics', '/reports'], ['/planning', '/reports'], ['/accountability', '/reports'], ['/admin/roles', '/admin/users'], ['/admin/audit', '/']]) {
+  for (const [path, label] of [['/dashboard', '/'], ['/statistics', '/reports'], ['/planning', '/reports'], ['/accountability', '/reports']]) {
     await open(path)
     check('Ruta retirada redirige: ' + path, await evaluate('location.pathname') === label)
   }
@@ -340,6 +360,7 @@ try {
 
   const managerLogin = await login(accounts.manager)
   check('Encargado nuevo inicia sesión sin aprobación adicional', managerLogin.outcome === 'ok', managerLogin.ms + ' ms')
+  check('Encargado nuevo cambia la contraseña inicial antes de continuar', managerLogin.passwordChanged === true)
   await shot('20-encargado-inicio-escritorio')
   await viewport(phone)
   await open('/')

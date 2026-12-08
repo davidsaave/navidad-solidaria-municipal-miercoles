@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\DeliveryWorkflowController;
 use App\Http\Controllers\Api\InventoryController;
 use App\Http\Controllers\Api\MunicipalAccountabilityController;
 use App\Http\Controllers\Api\MunicipalPlanningController;
+use App\Http\Controllers\Api\MunicipalProjectionController;
 use App\Http\Controllers\Api\MunicipalReviewController;
 use App\Http\Controllers\Api\OrganizationController;
 use App\Http\Controllers\Api\PermissionController;
@@ -29,9 +30,10 @@ Route::middleware('throttle:login')->post('/login', [AuthController::class, 'log
 Route::middleware('throttle:password-reset-request')->post('/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::middleware('throttle:password-reset-submit')->post('/reset-password', [AuthController::class, 'resetPassword']);
 
-Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
+Route::middleware(['auth:sanctum', 'active', 'password.changed'])->group(function (): void {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', [AuthController::class, 'me']);
+    Route::middleware('throttle:password-change')->put('/password', [AuthController::class, 'changePassword']);
 
     Route::middleware('can:reports.view')->group(function (): void {
         Route::get('/dashboard', [ReportingController::class, 'dashboard']);
@@ -40,6 +42,8 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
         Route::post('/municipal-accountability/export', [MunicipalAccountabilityController::class, 'export'])->middleware('throttle:10,1');
         Route::get('/municipal-planning', [MunicipalPlanningController::class, 'index']);
         Route::post('/municipal-planning/export', [MunicipalPlanningController::class, 'export'])->middleware('throttle:10,1');
+        Route::get('/municipal-projection', [MunicipalProjectionController::class, 'index'])->middleware('throttle:30,1');
+        Route::post('/municipal-projection/export', [MunicipalProjectionController::class, 'export'])->middleware('throttle:10,1');
         Route::get('/reports', [ReportingController::class, 'catalog']);
         Route::get('/reports/{report}', [ReportingController::class, 'index']);
         Route::post('/reports/{report}/export', [ReportingController::class, 'export'])->middleware('throttle:10,1');
@@ -66,11 +70,15 @@ Route::middleware(['auth:sanctum', 'active'])->group(function (): void {
 
     Route::middleware('can:permissions.manage')->group(function (): void {
         Route::get('/roles', [RoleController::class, 'index']);
+        Route::post('/roles', [RoleController::class, 'store']);
+        Route::patch('/roles/{role}', [RoleController::class, 'update']);
+        Route::delete('/roles/{role}', [RoleController::class, 'destroy']);
         Route::put('/roles/{role}/permissions', [RoleController::class, 'syncPermissions']);
         Route::get('/permissions', [PermissionController::class, 'index']);
     });
 
     Route::middleware('can:audit.view')->get('/audit-logs', [ActivityLogController::class, 'index']);
+    Route::middleware('can:audit.view')->get('/audit-logs/events', [ActivityLogController::class, 'events']);
 
     Route::middleware('can:campaigns.view')->group(function (): void {
         Route::get('/campaigns', [CampaignController::class, 'index']);

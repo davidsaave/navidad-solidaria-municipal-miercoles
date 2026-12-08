@@ -1,15 +1,15 @@
 {
-  "started_at": "2026-12-07T05:53:59.934Z",
+  "started_at": "2026-12-08T06:53:23.658Z",
   "checks": [
     {
       "name": "Administrador inicia sesión",
       "ok": true,
-      "detail": "1101 ms"
+      "detail": "1320 ms"
     },
     {
       "name": "Menú del Administrador agrupado según lo solicitado",
       "ok": true,
-      "detail": "[{\"group\":\"Resumen\",\"links\":[\"Inicio\"]},{\"group\":\"Gestión de campaña\",\"links\":[\"Campañas\",\"Territorios y puntos\",\"Organizaciones\",\"Inscripciones\",\"Validación municipal\",\"Solicitudes\"]},{\"group\":\"Inventario\",\"links\":[\"Abastecimiento\"]},{\"group\":\"Distribución\",\"links\":[\"Asignaciones\",\"Entregas\"]},{\"group\":\"Administración\",\"links\":[\"Usuarios\"]},{\"group\":\"Informes\",\"links\":[\"Reportes\"]}]"
+      "detail": "[{\"group\":\"Resumen\",\"links\":[\"Inicio\"]},{\"group\":\"Gestión de campaña\",\"links\":[\"Campañas\",\"Territorios y puntos\",\"Organizaciones\",\"Inscripciones\",\"Validación municipal\",\"Solicitudes\"]},{\"group\":\"Inventario\",\"links\":[\"Abastecimiento\"]},{\"group\":\"Distribución\",\"links\":[\"Asignaciones\",\"Entregas\"]},{\"group\":\"Administración\",\"links\":[\"Usuarios\",\"Roles y permisos\",\"Auditoría\"]},{\"group\":\"Informes\",\"links\":[\"Reportes\"]}]"
     },
     {
       "name": "Sin estado vacío durante la carga: Inicio",
@@ -122,6 +122,26 @@
       "detail": ""
     },
     {
+      "name": "Sin estado vacío durante la carga: Roles y permisos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Roles y permisos",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Auditoría",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Auditoría",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "Sin estado vacío durante la carga: Reportes · Estadísticas",
       "ok": true,
       "detail": ""
@@ -148,6 +168,16 @@
     },
     {
       "name": "Sin desplazamiento horizontal en móvil: Reportes · Rendición",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin estado vacío durante la carga: Reportes · Proyección de compras",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Sin desplazamiento horizontal en móvil: Reportes · Proyección de compras",
       "ok": true,
       "detail": ""
     },
@@ -187,29 +217,19 @@
       "detail": ""
     },
     {
-      "name": "Ruta retirada redirige: /admin/roles",
-      "ok": true,
-      "detail": ""
-    },
-    {
-      "name": "Ruta retirada redirige: /admin/audit",
-      "ok": true,
-      "detail": ""
-    },
-    {
       "name": "Administrador crea Encargado con organización",
       "ok": true,
-      "detail": "Usuario Encargada Demostración creado y habilitado. Ya puede iniciar sesión con el correo encargada.mxcuvcmg@example.test."
+      "detail": "Usuario Encargada Demostración creado y habilitado. Al iniciar sesión con el correo encargada.mxecfpem@example.test deberá cambiar la contraseña inicial."
     },
     {
       "name": "Administrador crea Entregador con punto",
       "ok": true,
-      "detail": "Usuario Entregador Demostración creado y habilitado. Ya puede iniciar sesión con el correo entregador.mxcuvcmg@example.test."
+      "detail": "Usuario Entregador Demostración creado y habilitado. Al iniciar sesión con el correo entregador.mxecfpem@example.test deberá cambiar la contraseña inicial."
     },
     {
       "name": "Administrador crea otro Administrador",
       "ok": true,
-      "detail": "Usuario Administradora Demostración creado y habilitado. Ya puede iniciar sesión con el correo administradora.mxcuvcmg@example.test."
+      "detail": "Usuario Administradora Demostración creado y habilitado. Al iniciar sesión con el correo administradora.mxecfpem@example.test deberá cambiar la contraseña inicial."
     },
     {
       "name": "Usuarios creados persisten y aparecen activos",
@@ -232,9 +252,19 @@
       "detail": ""
     },
     {
+      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (encargada.mxecfpem@example.test)",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "Encargado nuevo inicia sesión sin aprobación adicional",
       "ok": true,
-      "detail": "545 ms"
+      "detail": "435 ms"
+    },
+    {
+      "name": "Encargado nuevo cambia la contraseña inicial antes de continuar",
+      "ok": true,
+      "detail": ""
     },
     {
       "name": "Encargado no administra usuarios",
@@ -252,9 +282,14 @@
       "detail": ""
     },
     {
+      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (entregador.mxecfpem@example.test)",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "Entregador nuevo inicia sesión",
       "ok": true,
-      "detail": "435 ms"
+      "detail": "545 ms"
     },
     {
       "name": "Entregador no administra usuarios",
@@ -292,6 +327,11 @@
       "detail": ""
     },
     {
+      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (administradora.mxecfpem@example.test)",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "Segundo Administrador inicia sesión y ve Usuarios",
       "ok": true,
       "detail": ""
@@ -306,37 +346,37 @@
     {
       "page": "Inicio de sesión del Administrador",
       "path": "/login",
-      "ms": 1101
+      "ms": 1320
     },
     {
       "page": "Inicio",
       "path": "/",
-      "ms": 828
+      "ms": 833
     },
     {
       "page": "Campañas",
       "path": "/campaigns",
-      "ms": 601
+      "ms": 615
     },
     {
       "page": "Territorios y puntos",
       "path": "/locations",
-      "ms": 835
+      "ms": 720
     },
     {
       "page": "Organizaciones",
       "path": "/organizations",
-      "ms": 714
+      "ms": 721
     },
     {
       "page": "Inscripciones",
       "path": "/registrations",
-      "ms": 710
+      "ms": 835
     },
     {
       "page": "Validación municipal",
       "path": "/admin/validacion",
-      "ms": 948
+      "ms": 1051
     },
     {
       "page": "Solicitudes",
@@ -351,37 +391,52 @@
     {
       "page": "Asignaciones",
       "path": "/toy-assignments",
-      "ms": 607
+      "ms": 827
     },
     {
       "page": "Entregas",
       "path": "/deliveries",
-      "ms": 732
+      "ms": 719
     },
     {
       "page": "Usuarios",
       "path": "/admin/users",
-      "ms": 605
+      "ms": 614
+    },
+    {
+      "page": "Roles y permisos",
+      "path": "/admin/roles",
+      "ms": 696
+    },
+    {
+      "page": "Auditoría",
+      "path": "/admin/audit",
+      "ms": 823
     },
     {
       "page": "Reportes · Estadísticas",
       "path": "/reports?vista=estadisticas",
-      "ms": 504
+      "ms": 497
     },
     {
       "page": "Reportes · Planificación",
       "path": "/reports?vista=planificacion",
-      "ms": 822
+      "ms": 1162
     },
     {
       "page": "Reportes · Rendición",
       "path": "/reports?vista=rendicion",
-      "ms": 717
+      "ms": 827
+    },
+    {
+      "page": "Reportes · Proyección de compras",
+      "path": "/reports?vista=proyeccion",
+      "ms": 936
     },
     {
       "page": "Reportes · Exportación",
       "path": "/reports?vista=exportacion",
-      "ms": 1378
+      "ms": 1060
     }
   ],
   "screenshots": [
@@ -409,23 +464,32 @@
     "10-entregas-movil.png",
     "11-usuarios-escritorio.png",
     "11-usuarios-movil.png",
+    "11b-roles-permisos-escritorio.png",
+    "11b-roles-permisos-movil.png",
+    "11c-auditoria-escritorio.png",
+    "11c-auditoria-movil.png",
     "12-reportes-estadisticas-escritorio.png",
     "12-reportes-estadisticas-movil.png",
     "13-reportes-planificacion-escritorio.png",
     "13-reportes-planificacion-movil.png",
     "14-reportes-rendicion-escritorio.png",
     "14-reportes-rendicion-movil.png",
+    "15b-reportes-proyeccion-escritorio.png",
+    "15b-reportes-proyeccion-movil.png",
     "15-reportes-exportacion-escritorio.png",
     "15-reportes-exportacion-movil.png",
     "16-usuario-creado-escritorio.png",
+    "05-cambio-obligatorio-contrasena.png",
     "20-encargado-inicio-escritorio.png",
     "20-encargado-inicio-movil.png",
     "21-encargado-nueva-postulacion-escritorio.png",
     "22-encargado-consulta-escritorio.png",
+    "05-cambio-obligatorio-contrasena.png",
     "30-entregador-inicio-escritorio.png",
     "30-entregador-inicio-movil.png",
     "17-usuario-desactivado-escritorio.png",
-    "31-entregador-desactivado-escritorio.png"
+    "31-entregador-desactivado-escritorio.png",
+    "05-cambio-obligatorio-contrasena.png"
   ],
   "seed": [
     {
@@ -503,7 +567,9 @@
     {
       "group": "Administración",
       "links": [
-        "Usuarios"
+        "Usuarios",
+        "Roles y permisos",
+        "Auditoría"
       ]
     },
     {
@@ -521,7 +587,7 @@
     "Regalos entregados 0",
     "Entregas pendientes 0"
   ],
-  "finished_at": "2026-12-07T05:54:50.276Z",
-  "passed": 60,
+  "finished_at": "2026-12-08T06:54:22.949Z",
+  "passed": 68,
   "failed": 0
 }

@@ -137,6 +137,8 @@ class PostgresConcurrencyTest extends TestCase
             DB::table('guardians')->whereIn('id', $guardianIds)->delete();
             DB::table('toys')->where('id', $this->toy->id)->delete();
             DB::table('toy_categories')->where('id', $this->category->id)->delete();
+            // Estas pruebas confirman datos reales; la limpieza de auditoría usa el modo de mantenimiento explícito.
+            DB::statement("select set_config('nsm.audit_maintenance', 'on', false)");
             if ($this->deliveryOperators !== []) {
                 DB::table('activity_logs')->whereIn('actor_user_id', $this->deliveryOperators)->delete();
                 User::query()->whereKey($this->deliveryOperators)->update(['delivery_point_id' => null]);
@@ -146,6 +148,7 @@ class PostgresConcurrencyTest extends TestCase
             DB::table('sectors')->where('id', $this->sector->id)->delete();
             DB::table('campaigns')->where('id', $this->campaign->id)->delete();
             DB::table('activity_logs')->where('actor_user_id', $this->actor->id)->delete();
+            DB::statement("select set_config('nsm.audit_maintenance', '', false)");
             $this->actor->delete();
         }
 

@@ -4,6 +4,8 @@ import { useAuth } from '../auth/useAuth'
 import { CircleCheck, Gift, RefreshCw } from 'lucide-react'
 import { PickupDetails } from '../campaign/PickupDetails'
 import { PickupQrScanner } from './PickupQrScanner'
+import { IdCardScanner } from './IdCardScanner'
+import { runFromIdScan, type IdScan } from './idCard'
 import { pickupStatus, type Pickup, type Schedule } from '../campaign/pickup'
 import { api, responseMessage } from '../lib/api'
 import { Feedback, OptionSelect, Pagination, ResultsState } from '../inventory/InventoryControls'
@@ -15,6 +17,7 @@ type Lookup = {
   id: number; code: string; delivery_point: Person; guardians: Person[]
   child_name: string; toys: string[]
   status: string; ready?: boolean; pickup?: Pickup; validation_block?: string | null
+  subsidiary_organizations?: Person[]
 }
 type History = {
   id: number; status: 'entregada' | 'anulada'; delivered_by: number; delivered_at: string; voided_at: string | null
@@ -26,7 +29,9 @@ type Receipt = {
   receipt_uuid: string; registration_code_snapshot: string; child_name_snapshot: string; recipient_name_snapshot: string
   staff_name_snapshot: string; delivered_at: string; signature_mime_type: string | null; delivery_point: Person
   campaign?: string; sector?: string; organization?: string | null
-  delivery_status: 'entregada' | 'anulada'
+  delivery_status: 'entregada' | 'anulada'; recipient_type?: string
+  id_scan?: { format: 'qr' | 'pdf417'; scanned_at: string } | null
+  subsidiary?: { justification: string; representative_name: string; organization: string | null; signed_at: string } | null
   items_snapshot: { name: string; sku: string; quantity: number }[]
 }
 
@@ -100,11 +105,22 @@ export function DeliveriesPage() {
     if (!drawing?.getContext('2d')?.getImageData(0, 0, drawing.width, drawing.height).data.some((value, index) => index % 4 === 3 && value > 0)) return
     if (!entry || confirming.current || !window.confirm('¿Confirmas la entrega y el descuento de las unidades reservadas?')) return
     const form = new FormData(event.currentTarget)
-    const [type, id] = String(form.get('recipient')).split(':')
     const payload = new FormData()
-    payload.set('recipient_type', type)
-    payload.set('recipient_id', id)
-    payload.set('recipient_rut', String(form.get('recipient_rut')))
+    if (form.get('mode') === 'retiro_subsidiario') {
+      payload.set('recipient_type', 'retiro_subsidiario')
+      for (const field of ['subsidiary_justification', 'representative_name', 'representative_rut', 'representative_organization_id']) {
+        payload.set(field, String(form.get(field) ?? '').trim())
+      }
+    } else {
+      const [type, id] = String(form.get('recipient')).split(':')
+      payload.set('recipient_type', type)
+      payload.set('recipient_id', id)
+      payload.set('recipient_rut', String(form.get('recipient_rut')))
+    }
+    if (form.get('id_scan_format')) {
+      payload.set('id_scan_format', String(form.get('id_scan_format')))
+      payload.set('id_scan_payload', String(form.get('id_scan_payload')))
+    }
     const photo = form.get('photo')
     if (photo instanceof File && photo.size) payload.set('photo', photo)
     confirming.current = true
@@ -195,8 +211,21 @@ function PendingDeliveries({ scoped, revision, refresh, busy, select }: { scoped
 
 function DeliveryForm({ entry, busy, defaultRut, canvas, submit }: { entry: Lookup; busy: boolean; defaultRut: string; canvas: { current: HTMLCanvasElement | null }; submit: (event: FormEvent<HTMLFormElement>) => void }) {
   const [recipient, setRecipient] = useState('')
+  const [mode, setMode] = useState<'apoderado' | 'retiro_subsidiario'>('apoderado')
+  const [recipientRut, setRecipientRut] = useState(defaultRut)
+  const [representativeRut, setRepresentativeRut] = useState('')
+  const [justification, setJustification] = useState('')
+  const [scanning, setScanning] = useState(false)
+  const [idScan, setIdScan] = useState<IdScan>()
   const pointer = useRef<number | null>(null)
   const [signed, setSigned] = useState(false)
+  const subsidiary = mode === 'retiro_subsidiario'
+  const organizations = entry.subsidiary_organizations ?? []
+
+  function changeMode(value: typeof mode) {
+    setMode(value)
+    setIdScan(undefined)
+  }
 
   function draw(event: PointerEvent<HTMLCanvasElement>, start: boolean) {
     if (start ? !event.isPrimary || event.button !== 0 || pointer.current !== null : pointer.current !== event.pointerId) return
@@ -225,15 +254,59 @@ function DeliveryForm({ entry, busy, defaultRut, canvas, submit }: { entry: Look
     <p>{entry.code} · {entry.child_name} · {entry.delivery_point.name}</p>
     <p>{entry.toys.join(', ')}</p>
     <fieldset className="row g-3" disabled={busy}>
-      <div className="col-12 col-md-6"><label htmlFor="delivery-recipient" className="form-label">Receptor</label>
-        <select id="delivery-recipient" name="recipient" className="form-select" required value={recipient} onChange={(event) => setRecipient(event.target.value)}>
-          <option value="">Selecciona al receptor</option>
-          {entry.guardians.map((item) => <option key={'guardian-' + item.id} value={'apoderado:' + item.id}>{item.name} · Apoderado</option>)}
-        </select></div>
-      <div className="col-12 col-md-6"><label htmlFor="delivery-recipient-rut" className="form-label">RUT del receptor verificado</label>
-        <input id="delivery-recipient-rut" name="recipient_rut" className="form-control" maxLength={20} required autoComplete="off" defaultValue={defaultRut} /></div>
+      <input type="hidden" name="mode" value={mode} />
+      {idScan && <><input type="hidden" name="id_scan_format" value={idScan.format} /><input type="hidden" name="id_scan_payload" value={idScan.payload} /></>}
+      {organizations.length > 0 && <div className="col-12">
+        <span className="form-label d-block">Tipo de retiro</span>
+        <div className="btn-group" role="group" aria-label="Tipo de retiro">
+          <input type="radio" className="btn-check" id="mode-guardian" checked={!subsidiary} onChange={() => changeMode('apoderado')} />
+          <label className="btn btn-outline-success" htmlFor="mode-guardian">Apoderado</label>
+          <input type="radio" className="btn-check" id="mode-subsidiary" checked={subsidiary} onChange={() => changeMode('retiro_subsidiario')} />
+          <label className="btn btn-outline-success" htmlFor="mode-subsidiary">Retiro subsidiario (junta de vecinos)</label>
+        </div>
+      </div>}
+      {subsidiary ? <>
+        <p className="col-12 small text-secondary mb-0">Úsalo cuando el apoderado no tiene RUN. Retira y firma el representante de la junta de vecinos; se registran su identidad, la fecha y la hora.</p>
+        <div className="col-12"><label htmlFor="subsidiary-justification" className="form-label">Justificación</label>
+          <textarea id="subsidiary-justification" name="subsidiary_justification" className="form-control" required minLength={15} maxLength={1000}
+            value={justification} onChange={(event) => setJustification(event.target.value)} />
+          <div className="form-text">Mínimo 15 caracteres. No incluyas datos de otras personas.</div></div>
+        <div className="col-12 col-md-4"><label htmlFor="representative-organization" className="form-label">Junta de vecinos</label>
+          <select id="representative-organization" name="representative_organization_id" className="form-select" required defaultValue={organizations.length === 1 ? organizations[0].id : ''}>
+            <option value="">Selecciona la junta</option>
+            {organizations.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select></div>
+        <div className="col-12 col-md-4"><label htmlFor="representative-name" className="form-label">Nombre del representante</label>
+          <input id="representative-name" name="representative_name" className="form-control" required maxLength={200} autoComplete="off" /></div>
+        <div className="col-12 col-md-4"><label htmlFor="representative-rut" className="form-label">RUT del representante</label>
+          <input id="representative-rut" name="representative_rut" className="form-control" required maxLength={20} autoComplete="off"
+            value={representativeRut} onChange={(event) => { setRepresentativeRut(event.target.value); setIdScan(undefined) }} /></div>
+      </> : <>
+        <div className="col-12 col-md-6"><label htmlFor="delivery-recipient" className="form-label">Receptor</label>
+          <select id="delivery-recipient" name="recipient" className="form-select" required value={recipient} onChange={(event) => setRecipient(event.target.value)}>
+            <option value="">Selecciona al receptor</option>
+            {entry.guardians.map((item) => <option key={'guardian-' + item.id} value={'apoderado:' + item.id}>{item.name} · Apoderado</option>)}
+          </select></div>
+        <div className="col-12 col-md-6"><label htmlFor="delivery-recipient-rut" className="form-label">RUT del receptor verificado</label>
+          <input id="delivery-recipient-rut" name="recipient_rut" className="form-control" maxLength={20} required autoComplete="off"
+            value={recipientRut} onChange={(event) => { setRecipientRut(event.target.value); setIdScan(undefined) }} /></div>
+      </>}
       <div className="col-12">
-        <p id="delivery-signature-label" className="form-label">Firma electrónica simple</p>
+        {scanning ? <IdCardScanner cancel={() => setScanning(false)} scanned={(scan) => {
+          setScanning(false)
+          setIdScan(scan)
+          const run = runFromIdScan(scan) ?? ''
+          if (subsidiary) setRepresentativeRut(run)
+          else setRecipientRut(run)
+        }} /> : <div className="d-flex flex-wrap align-items-center gap-2">
+          <button type="button" className="btn btn-outline-success" onClick={() => setScanning(true)}>Escanear cédula</button>
+          {idScan
+            ? <span className="badge text-bg-success">Cédula escaneada ({idScan.format === 'qr' ? 'QR' : 'PDF417'})</span>
+            : <span className="small text-secondary">Opcional: queda registrado como evidencia de la entrega.</span>}
+        </div>}
+      </div>
+      <div className="col-12">
+        <p id="delivery-signature-label" className="form-label">{subsidiary ? 'Firma electrónica del representante de la junta de vecinos' : 'Firma electrónica simple'}</p>
         <canvas ref={canvas} width={640} height={180} aria-labelledby="delivery-signature-label"
           className="d-block rounded bg-white mw-100" style={{ touchAction: 'none', outline: '1px solid var(--line)', height: 'auto' }}
           onPointerDown={(event) => draw(event, true)} onPointerMove={(event) => draw(event, false)}
@@ -248,7 +321,7 @@ function DeliveryForm({ entry, busy, defaultRut, canvas, submit }: { entry: Look
       </div>
       <div className="col-12 col-md-6"><label htmlFor="delivery-photo" className="form-label">Fotografía opcional</label>
         <input id="delivery-photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" className="form-control" /></div>
-      <div className="col-12"><button className="btn btn-success" type="submit" disabled={!recipient || !signed}>Confirmar entrega</button></div>
+      <div className="col-12"><button className="btn btn-success" type="submit" disabled={(subsidiary ? justification.trim().length < 15 : !recipient) || !signed || scanning}>Confirmar entrega</button></div>
     </fieldset>
   </div></form>
 }
@@ -412,6 +485,15 @@ export function DeliveryReceiptPage() {
         {receipt.organization && <><dt className="col-sm-4">Organización</dt><dd className="col-sm-8">{receipt.organization}</dd></>}
         <dt className="col-sm-4">Punto</dt><dd className="col-sm-8">{receipt.delivery_point.name}</dd>
         <dt className="col-sm-4">Fecha de entrega</dt><dd className="col-sm-8">{localDate(receipt.delivered_at)}</dd>
+        <dt className="col-sm-4">Verificación de identidad</dt><dd className="col-sm-8">{receipt.id_scan
+          ? 'Cédula escaneada (' + (receipt.id_scan.format === 'qr' ? 'QR' : 'PDF417') + ') el ' + localDate(receipt.id_scan.scanned_at)
+          : 'RUT digitado por el responsable'}</dd>
+        {receipt.subsidiary && <>
+          <dt className="col-sm-4">Tipo de retiro</dt><dd className="col-sm-8">Retiro subsidiario por la junta de vecinos</dd>
+          <dt className="col-sm-4">Representante</dt><dd className="col-sm-8">{receipt.subsidiary.representative_name}{receipt.subsidiary.organization && ' · ' + receipt.subsidiary.organization}</dd>
+          <dt className="col-sm-4">Firmado</dt><dd className="col-sm-8">{localDate(receipt.subsidiary.signed_at)}</dd>
+          <dt className="col-sm-4">Justificación</dt><dd className="col-sm-8 text-break">{receipt.subsidiary.justification}</dd>
+        </>}
       </dl>
       <ul>{receipt.items_snapshot.map((item) => <li key={item.sku}>{item.name} · {item.sku} × {item.quantity}</li>)}</ul>
       {canDownload && <>

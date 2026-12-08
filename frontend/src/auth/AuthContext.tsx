@@ -20,9 +20,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
   }, [])
 
   useEffect(() => {
-    const interceptor = api.interceptors.response.use(undefined, (error: { response?: { status?: number }; config?: { url?: string } }) => {
+    const interceptor = api.interceptors.response.use(undefined, (error: { response?: { status?: number; data?: { code?: string } }; config?: { url?: string } }) => {
       const url = error.config?.url ?? ''
       if (error.response?.status === 401 && !url.endsWith('/api/login') && !url.endsWith('/api/me')) setUser(null)
+      // El backend bloquea todo hasta que la cuenta cambie su contraseña inicial.
+      if (error.response?.status === 403 && error.response.data?.code === 'password_change_required') {
+        setUser((current) => current ? { ...current, must_change_password: true } : current)
+      }
       return Promise.reject(error)
     })
     return () => api.interceptors.response.eject(interceptor)
@@ -74,6 +78,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     loading,
     login,
     logout,
+    replaceUser: setUser,
     hasPermission: (permission) => user?.permissions.includes(permission) ?? false,
   }), [user, loading, login, logout])
 

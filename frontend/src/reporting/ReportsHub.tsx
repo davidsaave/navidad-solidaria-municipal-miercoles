@@ -4,11 +4,13 @@ import { useAuth } from '../auth/useAuth'
 import { ReportsPage } from './ReportingPages'
 
 const MunicipalPlanningPage = lazy(async () => ({ default: (await import('./MunicipalPlanningPage')).MunicipalPlanningPage }))
+const ProjectionPage = lazy(async () => ({ default: (await import('./ProjectionPage')).ProjectionPage }))
 
 const views = [
   { key: 'estadisticas', label: 'Estadísticas', admin: true },
   { key: 'planificacion', label: 'Planificación de regalos', admin: true },
   { key: 'rendicion', label: 'Rendición municipal', admin: true },
+  { key: 'proyeccion', label: 'Proyección de compras', admin: true },
   { key: 'exportacion', label: 'Reportes y exportación', admin: false },
 ] as const
 
@@ -32,6 +34,7 @@ export function ReportsHub() {
       {active.key === 'estadisticas' && <MunicipalPlanningPage key="statistics" mode="statistics" embedded />}
       {active.key === 'planificacion' && <MunicipalPlanningPage key="planning" mode="planning" embedded />}
       {active.key === 'rendicion' && <MunicipalPlanningPage key="accountability" mode="accountability" embedded />}
+      {active.key === 'proyeccion' && <ProjectionPage />}
       {active.key === 'exportacion' && <ReportsPage embedded />}
     </Suspense>
   </section>

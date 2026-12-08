@@ -11,6 +11,7 @@ import { Feedback } from '../inventory/InventoryControls'
 
 type UserRecord = Omit<AuthUser, 'permissions'> & { delivery_point_id?: number | null; can_sign_in: boolean; created_at: string; updated_at: string }
 type Paginated<T> = { data: T[]; meta: { current_page: number; last_page: number; total: number } }
+type RoleSummary = { name: string; permissions: string[]; system: boolean; assignable: boolean }
 
 const ROLES = [
   { name: 'Administrador', description: 'Administra la campaña, el abastecimiento, las entregas y los usuarios.' },
@@ -45,6 +46,9 @@ export function AdminUsersPage() {
   const offersOrganization = !selected && role === 'Encargado' && isAdmin
   const deliveryPoints = useInventoryOptions(needsPoint ? '/api/delivery-points' : null)
   const organizations = useInventoryOptions(offersOrganization ? '/api/organizations?is_active=1' : null)
+  const [customRoles, setCustomRoles] = useState<{ name: string; description: string }[]>([])
+  const canListRoles = hasPermission('permissions.manage')
+  const roleOptions = [...ROLES, ...customRoles]
   const passwordValid = [...password].length >= 12 && /\p{L}/u.test(password) &&
     /\p{N}/u.test(password) && new TextEncoder().encode(password).length <= 72
   const listKey = `${debouncedSearch}|${page}|${revision}`
@@ -56,6 +60,22 @@ export function AdminUsersPage() {
       .catch((reason: unknown) => { if (!controller.signal.aborted) setUsers({ key: listKey, error: operationError(reason, 'No se pudo cargar el listado de usuarios.') }) })
     return () => controller.abort()
   }, [debouncedSearch, page, revision, listKey])
+
+  // Los roles creados desde el panel se suman a los roles base del sistema.
+  useEffect(() => {
+    if (!canListRoles) return
+    const controller = new AbortController()
+    api.get<{ data: RoleSummary[] }>('/api/roles', { signal: controller.signal })
+      .then(({ data }) => {
+        if (controller.signal.aborted) return
+        setCustomRoles(data.data.filter((item) => !item.system && item.assignable).map((item) => ({
+          name: item.name,
+          description: `Rol personalizado con ${item.permissions.length} ${item.permissions.length === 1 ? 'permiso' : 'permisos'}.`,
+        })))
+      })
+      .catch(() => { if (!controller.signal.aborted) setCustomRoles([]) })
+    return () => controller.abort()
+  }, [canListRoles])
 
   useEffect(() => {
     const dialog = confirmationDialog.current
@@ -116,7 +136,7 @@ export function AdminUsersPage() {
           ...(needsPoint ? { delivery_point_id: Number(deliveryPoint) } : {}),
           ...(offersOrganization && organization ? { organization_id: Number(organization) } : {}),
         })
-        setNotice(`Usuario ${data.data.name} creado y habilitado. Ya puede iniciar sesión con el correo ${data.data.email}.`)
+        setNotice(`Usuario ${data.data.name} creado y habilitado. Al iniciar sesión con el correo ${data.data.email} deberá cambiar la contraseña inicial.`)
         resetForm()
         setPage(1)
       }
@@ -239,7 +259,7 @@ export function AdminUsersPage() {
         {canManage && <div className="col-12 col-xl-4">
           <div className="card border-0 shadow-sm"><div className="card-body">
             <h2 className="h5">{selected ? 'Editar usuario' : 'Crear usuario'}</h2>
-            <p className="small text-secondary">{selected ? (selected.can_sign_in ? 'La cuenta está habilitada para iniciar sesión.' : 'La cuenta está deshabilitada. Usa Activar en el listado para habilitarla.') : 'La cuenta queda habilitada al guardar y puede iniciar sesión de inmediato.'}</p>
+            <p className="small text-secondary">{selected ? (selected.can_sign_in ? 'La cuenta está habilitada para iniciar sesión.' : 'La cuenta está deshabilitada. Usa Activar en el listado para habilitarla.') : 'La cuenta queda habilitada al guardar. En su primer inicio de sesión deberá reemplazar la contraseña inicial.'}</p>
             <form onSubmit={saveUser}>
               <label className="form-label" htmlFor="user-name">Nombre completo <span aria-hidden="true">*</span></label>
               <input className="form-control mb-3" id="user-name" maxLength={255} onChange={(event) => setName(event.target.value)} required value={name} />
@@ -268,7 +288,7 @@ export function AdminUsersPage() {
               </fieldset>}
               {(hasPermission('users.assign_roles') || !selected) && <fieldset className="mb-3">
                 <legend className="form-label fs-6">Rol <span aria-hidden="true">*</span></legend>
-                {ROLES.map((item) => (
+                {roleOptions.map((item) => (
                   <div className="form-check" key={item.name}>
                     <input checked={role === item.name} className="form-check-input" id={`role-${item.name}`} name="user-role" type="radio" required
                       disabled={selected?.id === currentUser?.id} onChange={() => setRole(item.name)} />

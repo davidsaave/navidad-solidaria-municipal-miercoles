@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Child;
 use App\Models\Sector;
 use App\Models\User;
+use App\Support\ChildDocument;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -17,7 +18,11 @@ class ChildRegistrationService
         private readonly ActivityLogger $activityLogger,
     ) {}
 
-    public function create(User $actor, array $input, bool $portal = false, bool $municipalReview = false): Child
+    /**
+     * @param  bool  $allowDuplicateDocument  CR-05: permite un segundo registro con el mismo documento
+     *                                        cuando la inscripción lleva una justificación para revisión municipal.
+     */
+    public function create(User $actor, array $input, bool $portal = false, bool $municipalReview = false, bool $allowDuplicateDocument = false): Child
     {
         $this->assertPermission($actor, $portal ? 'campaign_registrations.create' : 'children.create');
 
@@ -30,20 +35,19 @@ class ChildRegistrationService
             'address' => ['nullable', 'string', 'max:255'],
             'sector_id' => ['nullable', 'integer', 'exists:sectors,id'],
             'observations' => ['nullable', 'string', 'max:2000'],
-            'rut' => ['nullable', 'string', 'max:20'],
+            ...ChildDocument::rules(),
         ])->validate();
 
-        return DB::transaction(function () use ($actor, $data, $portal, $municipalReview): Child {
-            $protectedRut = isset($data['rut']) && trim($data['rut']) !== ''
-                ? $this->rutProtection->protect($data['rut'])
-                : null;
+        return DB::transaction(function () use ($actor, $data, $portal, $municipalReview, $allowDuplicateDocument): Child {
+            $document = ChildDocument::fromInput($data);
+            $protectedRut = $document ? $this->rutProtection->protectDocument($document['type'], $document['number']) : null;
 
             if (! empty($data['sector_id']) && ! Sector::query()->whereKey($data['sector_id'])->where('is_active', true)->exists()) {
                 throw ValidationException::withMessages(['sector_id' => 'El sector seleccionado no está activo.']);
             }
 
-            if ($protectedRut && Child::query()->where('rut_hmac', $protectedRut['hmac'])->exists()) {
-                throw ValidationException::withMessages(['rut' => 'Ya existe un niño con ese RUT.']);
+            if ($protectedRut && ! $allowDuplicateDocument && Child::query()->where('rut_hmac', $protectedRut['hmac'])->exists()) {
+                throw ValidationException::withMessages(['document_number' => 'Ya existe un niño con ese '.ChildDocument::LABELS[$protectedRut['type']].'.']);
             }
 
             $possibleDuplicates = $protectedRut === null && ! $municipalReview
@@ -75,6 +79,7 @@ class ChildRegistrationService
                 'observations' => isset($data['observations']) ? trim($data['observations']) : null,
                 'rut_ciphertext' => $protectedRut['ciphertext'] ?? null,
                 'rut_hmac' => $protectedRut['hmac'] ?? null,
+                'document_type' => $protectedRut['type'] ?? null,
                 'duplicate_review_status' => $possibleDuplicates->isNotEmpty() ? 'pendiente' : 'no_aplica',
                 'created_by' => $actor->getKey(),
             ]);
@@ -103,13 +108,14 @@ class ChildRegistrationService
             'last_name' => ['required', 'string', 'max:100'],
             'second_last_name' => ['nullable', 'string', 'max:100'],
             'birth_date' => ['required', 'date', 'before_or_equal:today'],
-            'rut' => ['nullable', 'string', 'max:20'],
+            ...ChildDocument::rules(),
         ])->validate();
 
-        if (isset($data['rut']) && trim($data['rut']) !== '') {
-            $hmac = $this->rutProtection->lookupHash($data['rut']);
+        if ($document = ChildDocument::fromInput($data)) {
+            $hmac = $this->rutProtection->documentLookupHash($document['type'], $document['number']);
 
-            return Child::query()->where('rut_hmac', $hmac)->limit(10)->get();
+            // Primero los registros principales: un duplicado ya vinculado no se ofrece como original.
+            return Child::query()->where('rut_hmac', $hmac)->orderByRaw('municipal_canonical_id is not null')->orderBy('id')->limit(10)->get();
         }
 
         return Child::potentialDuplicates($data['birth_date'])
@@ -127,13 +133,13 @@ class ChildRegistrationService
     public function recordRut(User $actor, Child $child, string $rut): Child
     {
         $this->assertPermission($actor, 'children.create');
-        $protected = $this->rutProtection->protect($rut);
+        $protected = $this->rutProtection->protectDocument('rut', $rut);
 
         if (Child::query()->where('rut_hmac', $protected['hmac'])->whereKeyNot($child->getKey())->exists()) {
             throw ValidationException::withMessages(['rut' => 'Ya existe otro niño con ese RUT.']);
         }
 
-        $child->forceFill(['rut_ciphertext' => $protected['ciphertext'], 'rut_hmac' => $protected['hmac']])->save();
+        $child->forceFill(['rut_ciphertext' => $protected['ciphertext'], 'rut_hmac' => $protected['hmac'], 'document_type' => 'rut'])->save();
         $this->activityLogger->record('child.rut_recorded', $actor, $child);
 
         return $child->refresh();

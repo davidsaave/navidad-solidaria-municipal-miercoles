@@ -39,7 +39,7 @@ final class MunicipalAccountability
             ->leftJoin('organizations as o', 'o.id', '=', 'r.organization_id')
             ->leftJoin('sectors as s', 's.id', '=', DB::raw('coalesce(o.sector_id, child.sector_id)'))
             ->select('r.id', 'r.code', 's.name as territory', 'o.name as organization', 'p.name as point', 'child.sex', 'r.status', 'r.validation_status')
-            ->selectRaw("case when child.rut_hmac is null then 'Sin RUT registrado' else '' end as identity_warning")
+            ->selectRaw("case when child.rut_hmac is null then 'Sin RUT ni IPE registrado' when child.document_type = 'ipe' then 'Identificado con IPE' else '' end as identity_warning")
             ->selectRaw(CampaignReporting::REGISTRATION_AGE.' as age')
             ->selectRaw("(r.registered_at AT TIME ZONE 'America/Santiago')::date as registered");
         $deliveryRows = fn (bool $voided) => $this->rows($this->deliveries($campaign, $filters, $voided), 'd.id', [

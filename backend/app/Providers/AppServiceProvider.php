@@ -58,6 +58,10 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        RateLimiter::for('password-change', function (Request $request) {
+            return Limit::perMinute(5)->by('password-change:'.$request->user()?->getKey().'|'.$request->ip());
+        });
+
         RateLimiter::for('password-reset-request', function (Request $request) {
             $key = mb_strtolower((string) $request->input('email')).'|'.$request->ip();
 

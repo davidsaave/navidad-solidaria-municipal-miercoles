@@ -131,6 +131,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'activation_review_required' => 'boolean',
+            'must_change_password' => 'boolean',
         ];
     }
 }

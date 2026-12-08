@@ -9,6 +9,8 @@ import { useAuth } from '../auth/useAuth'
 import { api, responseMessage } from '../lib/api'
 import { PickupDetails } from './PickupDetails'
 import { validationLabel } from './municipalValidation'
+import { MIN_JUSTIFICATION, documentLabels, documentPayload, duplicateConflict, type DocumentType } from './childDocument'
+import { DocumentField, DuplicateJustification } from './ChildDocumentFields'
 import { ageForCampaign } from './campaignAge'
 import { PointAvailability } from './pointAvailability'
 import { pointLabel, scheduleForCampaign } from './pointSchedule'
@@ -86,12 +88,17 @@ function formatRut(value: string): string {
   return body + '-' + compact.slice(-1)
 }
 
-function PersonFields({ person, change, guardian }: { person: Person; change: Dispatch<SetStateAction<Person>>; guardian?: boolean }) {
+function PersonFields({ person, change, guardian, document }: {
+  person: Person; change: Dispatch<SetStateAction<Person>>; guardian?: boolean
+  document?: { type: DocumentType; number: string; change: (type: DocumentType, number: string) => void }
+}) {
   return <>
     <Field label="Nombres" required value={person.first_name} change={(first_name) => change((current) => ({ ...current, first_name }))} />
     <Field label="Apellido paterno" required value={person.last_name} change={(last_name) => change((current) => ({ ...current, last_name }))} />
     <Field label="Apellido materno (opcional)" value={person.second_last_name} change={(second_last_name) => change((current) => ({ ...current, second_last_name }))} />
-    <Field label={guardian ? 'RUT' : 'RUT (opcional)'} required={guardian} max={20} value={person.rut} change={(rut) => change((current) => ({ ...current, rut: formatRut(rut) }))} />
+    {document
+      ? <div className="mb-3"><DocumentField idPrefix="portal-child" type={document.type} number={document.number} onChange={document.change} /></div>
+      : <Field label={guardian ? 'RUT' : 'RUT (opcional)'} required={guardian} max={20} value={person.rut} change={(rut) => change((current) => ({ ...current, rut: formatRut(rut) }))} />}
   </>
 }
 
@@ -130,6 +137,11 @@ export function PortalWizard() {
   const [receipt, setReceipt] = useState<Result>()
   const [candidates, setCandidates] = useState<Candidate[]>([])
   const [resolution, setResolution] = useState('')
+  const [docType, setDocType] = useState<DocumentType>('rut')
+  const [docNumber, setDocNumber] = useState('')
+  // CR-05: el backend avisó que el menor ya está registrado y exige una justificación.
+  const [justificationRequired, setJustificationRequired] = useState(false)
+  const [justification, setJustification] = useState('')
   const [busy, setBusy] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
   const pending = useRef(false)
@@ -161,20 +173,25 @@ export function PortalWizard() {
     pending.current = true
     setBusy(true)
     setError('')
-    const review = resolution === 'new' ? { duplicate_resolution: 'new_record', duplicate_candidates_reviewed: candidates.map((item) => item.id) }
-      : resolution ? { duplicate_resolution: 'use_existing', canonical_child_id: Number(resolution) } : {}
+    const justified = resolution === 'justified'
+    const review = justified ? { duplicate_resolution: 'justified', duplicate_justification: justification.trim() }
+      : resolution === 'new' ? { duplicate_resolution: 'new_record', duplicate_candidates_reviewed: candidates.map((item) => item.id) }
+        : resolution ? { duplicate_resolution: 'use_existing', canonical_child_id: Number(resolution) } : {}
     try {
+      const childName = { first_name: child.first_name, last_name: child.last_name, second_last_name: child.second_last_name }
       const { data } = await api.post<{ data: Result }>('/api/portal/registrations', {
         campaign_id: Number(campaign), delivery_point_id: Number(point), organization_id: organization ? Number(organization) : undefined,
-        toy_id: selectedToy?.toy_id,
-        child: { ...child, rut: child.rut || null, sex: sex || null, birth_date: birth, sector_id: Number(sector) },
+        toy_id: justified ? undefined : selectedToy?.toy_id,
+        child: { ...childName, ...documentPayload(docType, docNumber), sex: sex || null, birth_date: birth, sector_id: Number(sector) },
         guardian, relationship, is_primary: primary, authorized_to_collect: authorized, ...review,
       })
       setReceipt(data.data)
     } catch (error) {
-      setCandidates(isAxiosError(error) && error.response?.data?.code === 'DUPLICATE_REVIEW_REQUIRED' ? error.response.data.data : [])
-      setResolution('')
-      setError(responseMessage(error))
+      const conflict = duplicateConflict(error)
+      setCandidates(conflict?.code === 'DUPLICATE_REVIEW_REQUIRED' ? conflict.data as Candidate[] : [])
+      setJustificationRequired(Boolean(conflict))
+      setResolution(conflict?.code === 'DUPLICATE_JUSTIFICATION_REQUIRED' ? 'justified' : '')
+      setError(conflict ? '' : responseMessage(error))
       if (selectedToy && isAxiosError(error) && (error.response?.data?.errors?.toy_id || error.response?.data?.errors?.quantity)) {
         setToyChoice(undefined)
         setToyReload((value) => value + 1)
@@ -217,7 +234,8 @@ export function PortalWizard() {
       <h2 className="h5">Información de retiro</h2>
       <p><strong>{receipt.child_name}</strong> · Código <strong>{receipt.code}</strong></p>
       <p>{pickupStatus(receipt.status)} · {validationLabel(receipt.validation_status)}</p>
-      {receipt.possible_duplicate && <p role="status" className="alert alert-warning">Hay una posible coincidencia en revisión municipal.</p>}
+      {receipt.validation_status === 'observed' && <p role="status" className="alert alert-warning">La postulación quedó observada con tu justificación. La municipalidad revisará la duplicidad antes de autorizar el retiro.</p>}
+      {receipt.possible_duplicate && receipt.validation_status !== 'observed' && <p role="status" className="alert alert-warning">Hay una posible coincidencia en revisión municipal.</p>}
       <PickupDetails pickup={receipt.pickup} />
     </div>
     <div className="d-flex flex-wrap gap-2">
@@ -235,7 +253,7 @@ export function PortalWizard() {
         <div className="progress-bar" style={{ width: (step + 1) * 25 + '%' }} />
       </div>
       <h2 tabIndex={-1} ref={title} className="h4 mb-3">Paso {step + 1} de 4 · {steps[step]}</h2>
-      {step === 0 && <><PersonFields person={child} change={setChild} /><Field label="Fecha de nacimiento" required type="date" value={birth} change={setBirth} />
+      {step === 0 && <><PersonFields person={child} change={setChild} document={{ type: docType, number: docNumber, change: (type, number) => { setDocType(type); setDocNumber(number) } }} /><Field label="Fecha de nacimiento" required type="date" value={birth} change={setBirth} />
         <label className="form-label d-block">Sexo <select className="form-select form-select-lg mt-1" value={sex} onChange={(event) => setSex(event.target.value)}>
           <option value="">Sin informar</option><option value="F">Femenino</option><option value="M">Masculino</option>
         </select></label></>} 
@@ -275,7 +293,7 @@ export function PortalWizard() {
       {step === 3 && <>
         <dl>
           {selectedToy && <><dt>Juguete para reservar</dt><dd>{selectedToy.toy.name}</dd></>}
-          <dt>Niño o niña</dt><dd>{child.first_name} {child.last_name} {child.second_last_name} · {birth}{child.rut && ` · RUT ${child.rut}`}</dd>
+          <dt>Niño o niña</dt><dd>{child.first_name} {child.last_name} {child.second_last_name} · {birth}{docNumber.trim() && ` · ${documentLabels[docType]} ${docNumber.trim()}`}</dd>
           {agePreview && <><dt>Edad a la fecha de campaña</dt><dd>{agePreview.age} años · {agePreview.group ?? 'Fuera de rango'}</dd></>}
           <dt>Sexo</dt><dd>{sex === 'F' ? 'Femenino' : sex === 'M' ? 'Masculino' : 'Sin informar'}</dd>
           <dt>Apoderado</dt><dd>{guardian.first_name} {guardian.last_name} {guardian.second_last_name} · RUT {guardian.rut} · {relationship}{primary && ' · Principal'}{authorized && ' · Autorizado para retirar'}</dd>
@@ -288,13 +306,21 @@ export function PortalWizard() {
             <input className="me-2" type="radio" name="duplicate" checked={resolution === String(item.id)} onChange={() => setResolution(String(item.id))} />
             Usar el registro de {item.first_name} {item.last_name} {item.second_last_name} · {item.birth_date}
           </label>)}
-          <label><input className="me-2" type="radio" name="duplicate" checked={resolution === 'new'} onChange={() => setResolution('new')} />Son personas distintas. Revisé todas las coincidencias.</label>
+          <label className="d-block"><input className="me-2" type="radio" name="duplicate" checked={resolution === 'new'} onChange={() => setResolution('new')} />Son personas distintas. Revisé todas las coincidencias.</label>
+          <label className="d-block mt-2"><input className="me-2" type="radio" name="duplicate" checked={resolution === 'justified'} onChange={() => setResolution('justified')} />Inscribir de todas formas con una justificación.</label>
+          {resolution === 'justified' && <DuplicateJustification id="portal-justification" value={justification} onChange={setJustification} />}
         </fieldset>}
+        {justificationRequired && candidates.length === 0 && <div className="alert alert-warning" role="alert">
+          <h3 className="h6">El niño o niña ya registra una inscripción</h3>
+          <p className="mb-1">Para continuar escribe por qué se inscribe nuevamente. La postulación quedará observada hasta que la municipalidad revise la duplicidad.</p>
+          <DuplicateJustification id="portal-justification" value={justification} onChange={setJustification} />
+        </div>}
       </>}
       <div className="d-flex flex-wrap gap-2">
         {step > 0 && <button type="button" className="btn btn-outline-secondary btn-lg" disabled={busy}
-          onClick={() => { setStep(step - 1); setCandidates([]); setResolution(''); setError('') }}>Volver</button>}
-        <button type="submit" className="btn btn-success btn-lg" disabled={busy || ((step === 2 || step === 3) && !chosen) || (candidates.length > 0 && !resolution)}>
+          onClick={() => { setStep(step - 1); setCandidates([]); setResolution(''); setJustificationRequired(false); setError('') }}>Volver</button>}
+        <button type="submit" className="btn btn-success btn-lg" disabled={busy || ((step === 2 || step === 3) && !chosen) || (candidates.length > 0 && !resolution)
+          || (resolution === 'justified' && justification.trim().length < MIN_JUSTIFICATION)}>
           {busy ? 'Registrando…' : step === 3 ? 'Confirmar postulación' : 'Continuar'}
         </button>
       </div>
@@ -332,7 +358,7 @@ export function PortalLookup() {
       <fieldset disabled={busy}>
         <label className="form-label d-block">Buscar por
           <select className="form-select form-select-lg mt-1" value={type} onChange={(event) => { setType(event.target.value); setResults(null); setValue('') }}>
-            <option value="code">Código de inscripción</option><option value="child_rut">RUT del niño o niña</option>
+            <option value="code">Código de inscripción</option><option value="child_rut">RUT del niño o niña</option><option value="child_ipe">IPE del niño o niña</option>
             <option value="guardian_rut">RUT del apoderado</option><option value="name">Nombre del niño o niña</option>
           </select>
         </label>

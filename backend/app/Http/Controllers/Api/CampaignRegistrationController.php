@@ -19,11 +19,13 @@ use App\Services\GuardianRegistrationService;
 use App\Services\InventoryService;
 use App\Services\MunicipalRegistrationReview;
 use App\Services\RutProtectionService;
+use App\Support\ChildDocument;
 use App\Support\PickupQr;
 use App\Support\RoleNames;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -54,8 +56,12 @@ class CampaignRegistrationController extends Controller
         }
         if (! empty($filters['search'])) {
             $search = mb_strtolower(addcslashes($filters['search'], '%_\\'));
-            $query->where(function (Builder $builder) use ($search): void {
-                $builder->whereRaw('LOWER(code) LIKE ?', ["%{$search}%"])
+            $documentHashes = $this->documentHashes($filters['search']);
+            $query->where(function (Builder $builder) use ($search, $documentHashes): void {
+                if ($documentHashes !== []) {
+                    $builder->orWhereHas('child', fn (Builder $child) => $child->whereIn('rut_hmac', $documentHashes));
+                }
+                $builder->orWhereRaw('LOWER(code) LIKE ?', ["%{$search}%"])
                     ->orWhereHas('child', fn (Builder $child) => $child->whereRaw('LOWER(first_name) LIKE ?', ["%{$search}%"])
                         ->orWhereRaw('LOWER(last_name) LIKE ?', ["%{$search}%"])
                         ->orWhereRaw('LOWER(second_last_name) LIKE ?', ["%{$search}%"]));
@@ -118,7 +124,7 @@ class CampaignRegistrationController extends Controller
             'child.last_name' => ['required', 'string', 'max:100'],
             'child.second_last_name' => ['nullable', 'string', 'max:100'],
             'child.birth_date' => ['required', 'date', 'before_or_equal:today'],
-            'child.rut' => ['nullable', 'string', 'max:20'],
+            ...ChildDocument::rules('child.'),
             'child.sex' => ['nullable', Rule::in(['F', 'M'])],
             'child.address' => ['nullable', 'string', 'max:255'],
             'child.sector_id' => ['required', 'integer', Rule::exists('sectors', 'id')->where('is_active', true)],
@@ -132,10 +138,14 @@ class CampaignRegistrationController extends Controller
             'relationship' => ['required', 'string', 'max:40'],
             'is_primary' => ['sometimes', 'boolean'],
             'authorized_to_collect' => ['sometimes', 'boolean'],
-            'duplicate_resolution' => ['sometimes', Rule::in(['new_record', 'use_existing'])],
+            'duplicate_resolution' => ['sometimes', Rule::in(['new_record', 'use_existing', 'justified'])],
+            'duplicate_justification' => ['required_if:duplicate_resolution,justified', 'nullable', 'string', 'min:15', 'max:1000'],
             'canonical_child_id' => ['required_if:duplicate_resolution,use_existing', 'nullable', 'integer'],
             'duplicate_candidates_reviewed' => ['required_if:duplicate_resolution,new_record', 'nullable', 'array', 'max:10'],
             'duplicate_candidates_reviewed.*' => ['integer', 'distinct'],
+        ], [
+            'duplicate_justification.required_if' => 'Escribe la justificación para inscribir a un menor que ya está registrado.',
+            'duplicate_justification.min' => 'La justificación debe tener al menos 15 caracteres.',
         ]);
         $actor = $request->user();
         $portal = $request->routeIs('portal.registration.store');
@@ -149,7 +159,10 @@ class CampaignRegistrationController extends Controller
             abort_unless($actor->canSignIn(), 403);
             $organization = $this->registrationOrganization($actor, $data, $portal);
             $matches = $review->nameMatches($data['child']);
-            $candidateChildren = $portal && empty($data['child']['rut']) ? collect() : $children->potentialDuplicates($actor, $data['child'], $portal);
+            $document = ChildDocument::fromInput($data['child']);
+            $candidateChildren = $portal && $document === null ? collect() : $children->potentialDuplicates($actor, $data['child'], $portal);
+            $justified = ($data['duplicate_resolution'] ?? null) === 'justified';
+            $registeredHere = $this->registeredInCampaign((int) $data['campaign_id'], $candidateChildren->concat($matches)->pluck('id')->unique()->all());
             $foreignCandidate = $portal && $candidateChildren->contains(function (Child $child) use ($actor, $organization): bool {
                 if ((int) $child->created_by !== (int) $actor->id) {
                     return true;
@@ -158,14 +171,29 @@ class CampaignRegistrationController extends Controller
                 return $organization && ! CampaignRegistration::query()->where('child_id', $child->id)
                     ->where('organization_id', $organization->id)->exists();
             });
-            $exact = $portal && ! empty($data['child']['rut']) ? $candidateChildren->first() : null;
+            $exact = $portal && $document !== null ? $candidateChildren->first() : null;
             $sameAuthorizedChild = $exact && ! $foreignCandidate
                 && $exact->birth_date->toDateString() === $data['child']['birth_date']
                 && $exact->mayMatchName($data['child']['first_name'], $data['child']['last_name'], $data['child']['second_last_name'] ?? null);
-            if ($foreignCandidate || ($exact && ! $sameAuthorizedChild)) {
-                return response()->json(['message' => 'La postulación requiere revisión por un funcionario autorizado.'], 409);
+
+            // CR-05: ya no se rechaza automáticamente; se advierte y se exige una justificación.
+            if (! $justified && $portal && ($foreignCandidate || ($exact && ! $sameAuthorizedChild) || $registeredHere !== [])) {
+                return response()->json([
+                    'code' => 'DUPLICATE_JUSTIFICATION_REQUIRED',
+                    'message' => 'El menor ya registra una inscripción. Para continuar escribe una justificación: la postulación quedará observada hasta que la municipalidad revise la duplicidad.',
+                ], JsonResponse::HTTP_CONFLICT);
             }
             $candidateIds = $candidateChildren->pluck('id')->all();
+
+            if ($justified) {
+                $reviewCandidates = $matches->concat($candidateChildren)->unique('id')->values();
+                if ($reviewCandidates->isEmpty()) {
+                    return response()->json(['message' => 'La revisión de duplicados ya no coincide con los registros actuales. Repite la búsqueda.'], JsonResponse::HTTP_CONFLICT);
+                }
+
+                return $this->registerJustifiedDuplicate($actor, $data, $portal, $organization, $reviewCandidates, $children, $guardians, $links, $registrations, $review);
+            }
+
             $resolution = $sameAuthorizedChild ? 'use_existing' : ($data['duplicate_resolution'] ?? null);
             $canonicalId = $sameAuthorizedChild ? $exact->id : (int) ($data['canonical_child_id'] ?? 0);
 
@@ -173,8 +201,20 @@ class CampaignRegistrationController extends Controller
                 return response()->json([
                     'code' => 'DUPLICATE_REVIEW_REQUIRED',
                     'message' => 'Revisa las posibles coincidencias antes de confirmar la inscripción.',
-                    'data' => $candidateChildren->map(fn (Child $child): array => $this->candidate($child))->values(),
+                    'data' => $candidateChildren->map(fn (Child $child): array => $this->candidate($child) + [
+                        'registered_in_campaign' => in_array($child->id, $registeredHere, true),
+                    ])->values(),
                 ], JsonResponse::HTTP_CONFLICT);
+            }
+            if (! $portal && $resolution === null && $registeredHere !== []) {
+                return response()->json([
+                    'code' => 'DUPLICATE_REVIEW_REQUIRED',
+                    'message' => 'El menor ya está inscrito en esta campaña. Para continuar escribe una justificación.',
+                    'data' => $matches->whereIn('id', $registeredHere)->map(fn (Child $child): array => $this->candidate($child) + ['registered_in_campaign' => true])->values(),
+                ], JsonResponse::HTTP_CONFLICT);
+            }
+            if ($resolution === 'use_existing' && in_array($canonicalId, $registeredHere, true)) {
+                throw ValidationException::withMessages(['duplicate_justification' => 'El niño ya está inscrito en esta campaña. Para inscribirlo nuevamente escribe una justificación.']);
             }
             if ($candidateIds === [] && $resolution !== null) {
                 return response()->json(['message' => 'La revisión de duplicados ya no coincide con los registros actuales. Repite la búsqueda.'], JsonResponse::HTTP_CONFLICT);
@@ -254,7 +294,7 @@ class CampaignRegistrationController extends Controller
     public function portalSearch(Request $request, RutProtectionService $rut): JsonResponse
     {
         $data = $request->validate([
-            'type' => ['required', Rule::in(['code', 'child_rut', 'guardian_rut', 'name'])],
+            'type' => ['required', Rule::in(['code', 'child_rut', 'child_ipe', 'guardian_rut', 'name'])],
             'value' => ['required', 'string', 'min:3', 'max:100'],
         ]);
         $value = trim($data['value']);
@@ -266,7 +306,8 @@ class CampaignRegistrationController extends Controller
             ->with(['child', 'campaign', 'deliveryPoint.sector', 'deliveryPoint.schedules', 'latestRejectionRequest', 'organization:id,name']);
         match ($data['type']) {
             'code' => $query->where('code', mb_strtoupper($value)),
-            'child_rut' => $query->whereHas('child', fn (Builder $child) => $child->where('rut_hmac', $rut->lookupHash($value))),
+            'child_rut' => $query->whereHas('child', fn (Builder $child) => $child->where('rut_hmac', $rut->documentLookupHash('rut', $value))),
+            'child_ipe' => $query->whereHas('child', fn (Builder $child) => $child->where('rut_hmac', $rut->documentLookupHash('ipe', $value))),
             'guardian_rut' => $query->whereHas('child.currentGuardians', fn (Builder $guardian) => $guardian->where('guardians.rut_hmac', $rut->lookupHash($value))),
             'name' => $query->whereHas('child', fn (Builder $child) => $child->whereRaw(
                 "strpos(lower(concat_ws(' ', first_name, last_name, second_last_name)), ?) > 0",
@@ -293,6 +334,75 @@ class CampaignRegistrationController extends Controller
         $registration = $this->baseQuery()->where('code', $code)->firstOrFail();
 
         return response()->json(['data' => $this->serialize($registration)]);
+    }
+
+    /** CR-04: el buscador acepta el RUT o el IPE exacto del niño, además del nombre o el código. */
+    private function documentHashes(string $value): array
+    {
+        $protection = app(RutProtectionService::class);
+        $hashes = [];
+        foreach (ChildDocument::TYPES as $type) {
+            try {
+                $hashes[] = $protection->documentLookupHash($type, $value);
+            } catch (ValidationException) {
+                // El texto no tiene forma de ese documento: se busca solo por los demás criterios.
+            }
+        }
+
+        return $hashes;
+    }
+
+    /** Ids de los niños (entre los candidatos) con una inscripción vigente en la campaña. */
+    private function registeredInCampaign(int $campaignId, array $childIds): array
+    {
+        if ($childIds === []) {
+            return [];
+        }
+
+        return CampaignRegistration::query()->where('campaign_id', $campaignId)->whereIn('child_id', $childIds)
+            ->where('status', '<>', 'anulado')->pluck('child_id')->map(fn ($id): int => (int) $id)->unique()->values()->all();
+    }
+
+    /**
+     * CR-05: crea un registro nuevo del menor (aunque repita el documento) y una inscripción "observada"
+     * con la justificación. Las coincidencias quedan pendientes para la revisión municipal, que decide si
+     * es el mismo niño; la entrega sigue bloqueada mientras no se valide y nunca se entrega dos veces.
+     */
+    private function registerJustifiedDuplicate(
+        User $actor,
+        array $data,
+        bool $portal,
+        ?Organization $organization,
+        Collection $candidates,
+        ChildRegistrationService $children,
+        GuardianRegistrationService $guardians,
+        ChildGuardianService $links,
+        CampaignRegistrationService $registrations,
+        MunicipalRegistrationReview $review,
+    ): JsonResponse {
+        abort_if(isset($data['toy_id']), 422, 'Una postulación observada no puede reservar juguete hasta su revisión.');
+        $child = $children->create($actor, $data['child'], $portal, municipalReview: true, allowDuplicateDocument: true);
+        $guardian = $guardians->findOrCreateForRegistration($actor, $data['guardian'], $portal);
+        $links->link($actor, $child, $guardian, [
+            'relationship' => $data['relationship'],
+            'is_primary' => $data['is_primary'] ?? false,
+            'authorized_to_collect' => $data['authorized_to_collect'] ?? false,
+        ], $portal);
+        $registration = $registrations->register(
+            $actor,
+            Campaign::query()->findOrFail($data['campaign_id']),
+            $child,
+            DeliveryPoint::query()->findOrFail($data['delivery_point_id']),
+            $portal,
+            $organization,
+            trim($data['duplicate_justification']),
+            $candidates->count(),
+        );
+        $review->attach($registration, $candidates);
+
+        return response()->json(['data' => $portal
+            ? $this->portalDetails($registration->load(['child', 'campaign', 'deliveryPoint.sector', 'deliveryPoint.schedules', 'latestRejectionRequest']))
+            : $this->serialize($this->baseQuery()->findOrFail($registration->id))], JsonResponse::HTTP_CREATED);
     }
 
     private function registrationOrganization(User $actor, array $data, bool $portal): ?Organization
@@ -362,6 +472,7 @@ class CampaignRegistrationController extends Controller
             'status' => $registration->status->value,
             'registered_at' => $registration->registered_at?->toISOString(),
             'validation_status' => $registration->validation_status,
+            'duplicate_justification' => $registration->duplicate_justification,
             'organization' => $registration->organization?->name,
             'pickup' => $registration->pickupDetails(),
             'campaign' => ['id' => $registration->campaign->id, 'name' => $registration->campaign->name, 'year' => $registration->campaign->year, 'status' => $registration->campaign->status->value],
@@ -371,6 +482,7 @@ class CampaignRegistrationController extends Controller
                 'second_last_name' => $child->second_last_name, 'birth_date' => $child->birth_date->toDateString(),
                 'age_at_campaign_reference' => $age, 'age_group' => $registration->ageGroup(), 'sex' => $child->sex, 'address' => $child->address,
                 'observations' => $child->observations, 'sector' => $child->sector,
+                'document_type' => $child->document_type,
                 'duplicate_review_status' => $child->duplicate_review_status,
                 'guardians' => $child->currentGuardians->map(fn (Guardian $guardian): array => [
                     'id' => $guardian->id,

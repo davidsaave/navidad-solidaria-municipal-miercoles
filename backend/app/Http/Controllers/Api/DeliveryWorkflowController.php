@@ -12,11 +12,13 @@ use App\Models\Delivery;
 use App\Models\DeliveryAuthorization;
 use App\Models\DeliveryPoint;
 use App\Models\Guardian;
+use App\Models\Organization;
 use App\Rules\HasVisibleSignature;
 use App\Services\DeliveryAuthorizationService;
 use App\Services\DeliveryService;
 use App\Services\MunicipalRegistrationReview;
 use App\Services\RutProtectionService;
+use App\Support\IdCardScan;
 use App\Support\PickupQr;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -140,23 +142,39 @@ class DeliveryWorkflowController extends Controller
                 && $validationBlock === null,
             'validation_block' => $validationBlock,
             'pickup' => $registration->pickupDetails(),
+            // CR-07: juntas de vecinos cuyo representante puede firmar un retiro subsidiario.
+            'subsidiary_organizations' => $staff ? Organization::query()->where('is_active', true)->where('type', 'junta_vecinos')
+                ->where(fn ($query) => $query->whereKey($registration->organization_id)->orWhere('sector_id', $registration->deliveryPoint->sector_id))
+                ->orderBy('name')->get(['id', 'name']) : [],
         ]], headers: ['Cache-Control' => 'private, no-store']);
     }
 
     public function store(Request $request, CampaignRegistration $registration, DeliveryService $delivery)
     {
         $data = $request->validate([
-            'recipient_type' => ['required', Rule::in(['apoderado'])],
-            'recipient_id' => ['required', 'integer', 'min:1'], 'recipient_rut' => ['required', 'string', 'max:20'],
+            'recipient_type' => ['required', Rule::in(['apoderado', 'retiro_subsidiario'])],
+            'recipient_id' => ['required_if:recipient_type,apoderado', 'prohibited_if:recipient_type,retiro_subsidiario', 'integer', 'min:1'],
+            'recipient_rut' => ['required_if:recipient_type,apoderado', 'prohibited_if:recipient_type,retiro_subsidiario', 'string', 'max:20'],
             'code' => ['prohibited'],
             'signature' => ['bail', 'required', 'file', 'image', 'mimes:jpeg,png', 'max:5120', 'dimensions:max_width=2048,max_height=2048', new HasVisibleSignature],
             'photo' => ['nullable', 'file', 'image', 'mimes:jpeg,png,webp', 'max:5120'],
+            // CR-06: código leído de la cédula (QR o PDF417).
+            'id_scan_format' => ['nullable', 'required_with:id_scan_payload', Rule::in(IdCardScan::FORMATS)],
+            'id_scan_payload' => ['nullable', 'required_with:id_scan_format', 'string', 'max:2048'],
+            // CR-07: retiro subsidiario por el representante de la junta de vecinos.
+            'subsidiary_justification' => ['required_if:recipient_type,retiro_subsidiario', 'prohibited_unless:recipient_type,retiro_subsidiario', 'string', 'min:15', 'max:1000'],
+            'representative_name' => ['required_if:recipient_type,retiro_subsidiario', 'prohibited_unless:recipient_type,retiro_subsidiario', 'string', 'max:200'],
+            'representative_rut' => ['required_if:recipient_type,retiro_subsidiario', 'prohibited_unless:recipient_type,retiro_subsidiario', 'string', 'max:20'],
+            'representative_organization_id' => ['required_if:recipient_type,retiro_subsidiario', 'prohibited_unless:recipient_type,retiro_subsidiario', 'integer', 'min:1'],
         ]);
         abort_unless($request->user()->canDeliverAt($registration->delivery_point_id), 404);
-        $recipient = $this->guardians($registration)->findOrFail($data['recipient_id']);
-        $receipt = $delivery->deliver($request->user(), $registration, $recipient, $data['signature'], null, $data['recipient_rut'], $data['photo'] ?? null);
-
-        $assignments = $registration->assignments()->where('status', AssignmentStatus::Reserved)->with('inventoryBalance.toy:id,name')->get();
+        $subsidiary = $data['recipient_type'] === 'retiro_subsidiario';
+        $recipient = $subsidiary ? null : $this->guardians($registration)->findOrFail($data['recipient_id']);
+        $idScan = isset($data['id_scan_format']) ? ['format' => $data['id_scan_format'], 'payload' => $data['id_scan_payload']] : null;
+        $receipt = $delivery->deliver($request->user(), $registration, $recipient, $data['signature'], null, $data['recipient_rut'] ?? null, $data['photo'] ?? null, $idScan, $subsidiary ? [
+            'justification' => $data['subsidiary_justification'], 'name' => $data['representative_name'],
+            'rut' => $data['representative_rut'], 'organization_id' => (int) $data['representative_organization_id'],
+        ] : null);
 
         return response()->json(['data' => ['delivery_id' => $receipt->delivery_id]], 201, ['Cache-Control' => 'private, no-store']);
     }

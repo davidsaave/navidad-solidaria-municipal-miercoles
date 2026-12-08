@@ -73,7 +73,9 @@ class MunicipalReviewController extends Controller
                 'm.id', 'r.id as registration_id', 'm.resolution',
                 'source.first_name as source_first_name', 'source.last_name as source_last_name',
                 'source.second_last_name as source_second_last_name', 'source.birth_date as source_birth_date',
-                'c.first_name', 'c.last_name', 'c.second_last_name', 'c.birth_date',
+                'c.first_name', 'c.last_name', 'c.second_last_name', 'c.birth_date', 'c.document_type',
+                // Solo se indica si el documento coincide; el número nunca sale de la base cifrada.
+                DB::raw('coalesce(source.rut_hmac = c.rut_hmac, false) as same_document'),
             ]);
         $history = DB::table('municipal_registration_decisions as d')->join('users as u', 'u.id', '=', 'd.actor_id')
             ->where('campaign_registration_id', $entry->id)->orderByDesc('d.id')
@@ -114,6 +116,8 @@ class MunicipalReviewController extends Controller
             'birth_date' => $entry->child->birth_date->toDateString(), 'sex' => $entry->child->sex,
             'campaign' => $entry->campaign->name, 'territory' => $entry->deliveryPoint->sector->name, 'organization' => $entry->organization?->name,
             'point' => $entry->deliveryPoint->name, 'age' => $entry->ageAtCampaignReference(), 'age_group' => $entry->ageGroup(),
+            'document_type' => $entry->child->document_type,
+            'duplicate_justification' => $entry->duplicate_justification,
         ];
     }
 }

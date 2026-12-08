@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use LogicException;
 
 class ActivityLog extends Model
 {
@@ -15,6 +16,14 @@ class ActivityLog extends Model
         'subject_id',
         'metadata',
     ];
+
+    protected static function booted(): void
+    {
+        // CR-08: la auditoría no se edita ni se borra desde la aplicación; la base de datos también lo impide.
+        $deny = static fn () => throw new LogicException('El registro de auditoría es inmutable.');
+        static::updating($deny);
+        static::deleting($deny);
+    }
 
     protected function casts(): array
     {

@@ -15,8 +15,10 @@ use App\Models\DeliveryReceipt;
 use App\Models\Guardian;
 use App\Models\InventoryBalance;
 use App\Models\InventoryMovement;
+use App\Models\Organization;
 use App\Models\ToyAssignment;
 use App\Models\User;
+use App\Support\IdCardScan;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -33,9 +35,20 @@ class DeliveryService
         private readonly DeliveryEvidenceStorage $storage,
     ) {}
 
-    public function deliver(User $actor, CampaignRegistration $registration, Guardian|DeliveryAuthorization $recipient, ?UploadedFile $signature = null, ?string $code = null, ?string $recipientRut = null, ?UploadedFile $photo = null): DeliveryReceipt
+    /**
+     * @param  array{format: string, payload: string}|null  $idScan  CR-06: código leído de la cédula de quien retira.
+     * @param  array{justification: string, name: string, rut: string, organization_id: int}|null  $subsidiary  CR-07: retiro subsidiario.
+     */
+    public function deliver(User $actor, CampaignRegistration $registration, Guardian|DeliveryAuthorization|null $recipient, ?UploadedFile $signature = null, ?string $code = null, ?string $recipientRut = null, ?UploadedFile $photo = null, ?array $idScan = null, ?array $subsidiary = null): DeliveryReceipt
     {
         $this->authorize($actor, 'deliveries.register');
+        if (($recipient === null) === ($subsidiary === null)) {
+            throw ValidationException::withMessages(['recipient' => 'Indica un receptor o un retiro subsidiario.']);
+        }
+        if ($subsidiary !== null && $signature === null) {
+            throw ValidationException::withMessages(['signature' => 'El retiro subsidiario requiere la firma del representante.']);
+        }
+        $scanEvidence = $idScan === null ? null : $this->verifyIdScan($idScan, $subsidiary['rut'] ?? $recipientRut);
         if ($signature && ! in_array($signature->getMimeType(), ['image/png', 'image/jpeg'], true)) {
             throw ValidationException::withMessages(['signature' => 'La firma debe ser PNG o JPEG.']);
         }
@@ -51,7 +64,7 @@ class DeliveryService
         }
         $photoKeys = [];
         try {
-            $result = DB::transaction(function () use ($actor, $registration, $recipient, $signature, $signaturePath, $code, $recipientRut, $photo, &$photoKeys): DeliveryReceipt {
+            $result = DB::transaction(function () use ($actor, $registration, $recipient, $signature, $signaturePath, $code, $recipientRut, $photo, $scanEvidence, $subsidiary, &$photoKeys): DeliveryReceipt {
                 MunicipalRegistrationReview::lock();
                 $registration = CampaignRegistration::query()->lockForUpdate()->with(['child', 'campaign'])->findOrFail($registration->id);
                 $currentActor = User::query()->lockForUpdate()->findOrFail($actor->id);
@@ -83,7 +96,10 @@ class DeliveryService
                     }
                 }
 
-                [$type, $guardian, $guardianLinkId, $authorization, $recipientName] = $this->resolveRecipient($registration, $recipient, $code, $recipientRut);
+                $representative = $subsidiary === null ? [] : $this->subsidiaryFields($registration, $subsidiary);
+                [$type, $guardian, $guardianLinkId, $authorization, $recipientName] = $subsidiary === null
+                    ? $this->resolveRecipient($registration, $recipient, $code, $recipientRut)
+                    : [DeliveryRecipientType::Subsidiary, null, null, null, $representative['representative_name']];
                 DeliveryAuthorization::query()
                     ->where('campaign_registration_id', $registration->id)
                     ->whereNull('revoked_at')
@@ -98,7 +114,7 @@ class DeliveryService
                     'receiver_guardian_link_id' => $guardianLinkId,
                     'delivery_authorization_id' => $authorization?->id, 'recipient_name_snapshot' => $recipientName,
                     'delivered_by' => $actor->id, 'delivered_at' => now(),
-                ]);
+                ] + $representative + ($scanEvidence ?? []));
                 $itemSnapshots = [];
                 foreach ($assignments as $assignment) {
                     $balance = InventoryBalance::query()->whereKey($assignment->inventory_balance_id)->lockForUpdate()->firstOrFail();
@@ -125,7 +141,15 @@ class DeliveryService
                     'signature_storage_key' => $signaturePath, 'signature_mime_type' => $signature?->getMimeType(),
                     'signature_sha256' => $signature ? hash_file('sha256', $signature->getRealPath()) : null, 'created_by' => $actor->id, 'created_at' => now(),
                 ]);
-                $this->audit->record('delivery.created', $actor, $delivery, ['registration_id' => $registration->id, 'item_count' => count($itemSnapshots)]);
+                $this->audit->record('delivery.created', $actor, $delivery, [
+                    'registration_id' => $registration->id, 'item_count' => count($itemSnapshots),
+                    'recipient_type' => $type->value, 'id_scan_format' => $scanEvidence['id_scan_format'] ?? null,
+                ]);
+                if ($subsidiary !== null) {
+                    $this->audit->record('delivery.subsidiary_pickup', $actor, $delivery, [
+                        'registration_id' => $registration->id, 'organization_id' => $representative['representative_organization_id'],
+                    ]);
+                }
 
                 if ($photo !== null) {
                     $photoKeys[] = $this->evidence->uploadPhoto($actor, $delivery, $photo)->storage_key;
@@ -230,6 +254,40 @@ class DeliveryService
         $authorization->update(['consumed_at' => now(), 'code_hmac' => null]);
 
         return [DeliveryRecipientType::AuthorizedThirdParty, null, null, $authorization, $authorization->authorized_person_name];
+    }
+
+    /** El RUN leído de la cédula debe coincidir con el RUT de quien retira; se guarda solo una huella del código. */
+    private function verifyIdScan(array $idScan, ?string $expectedRut): array
+    {
+        $run = IdCardScan::run($idScan['format'], $idScan['payload']);
+        if ($expectedRut === null || ! hash_equals($this->rutProtection->lookupHash($expectedRut), $this->rutProtection->lookupHash($run))) {
+            throw ValidationException::withMessages(['id_scan_payload' => 'La cédula escaneada no corresponde a la persona que retira.']);
+        }
+
+        return ['id_scan_format' => $idScan['format'], 'id_scan_sha256' => hash('sha256', $idScan['payload']), 'id_scanned_at' => now()];
+    }
+
+    /** CR-07: el representante debe pertenecer a una junta de vecinos activa vinculada a la inscripción o al territorio del punto. */
+    private function subsidiaryFields(CampaignRegistration $registration, array $subsidiary): array
+    {
+        $justification = trim($subsidiary['justification']);
+        $name = trim($subsidiary['name']);
+        if (mb_strlen($justification) < 15 || $name === '') {
+            throw ValidationException::withMessages(['subsidiary_justification' => 'El retiro subsidiario requiere una justificación de al menos 15 caracteres.']);
+        }
+        $organization = Organization::query()->find($subsidiary['organization_id']);
+        $sectorId = $registration->deliveryPoint()->value('sector_id');
+        if (! $organization || ! $organization->is_active || $organization->type !== 'junta_vecinos'
+            || ((int) $organization->id !== (int) $registration->organization_id && (int) $organization->sector_id !== (int) $sectorId)) {
+            throw ValidationException::withMessages(['representative_organization_id' => 'Selecciona una junta de vecinos activa del territorio de la inscripción.']);
+        }
+        $rut = $this->rutProtection->protect($subsidiary['rut']);
+
+        return [
+            'subsidiary_justification' => $justification, 'representative_name' => $name,
+            'representative_rut_ciphertext' => $rut['ciphertext'], 'representative_rut_hmac' => $rut['hmac'],
+            'representative_organization_id' => $organization->id, 'representative_signed_at' => now(),
+        ];
     }
 
     private function maxAuthorizationAttempts(): int

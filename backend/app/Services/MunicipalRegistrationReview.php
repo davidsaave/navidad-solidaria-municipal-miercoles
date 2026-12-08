@@ -6,6 +6,7 @@ use App\Enums\RegistrationStatus;
 use App\Models\CampaignRegistration;
 use App\Models\Child;
 use App\Models\User;
+use App\Support\ChildDocument;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +25,7 @@ class MunicipalRegistrationReview
         return Child::potentialDuplicates($data['birth_date'])->where('status', 'active')
             ->orderBy('id')->cursor()
             ->filter(fn (Child $candidate) => $candidate->mayMatchName($data['first_name'], $data['last_name'], $data['second_last_name'] ?? null))
-            ->filter(fn (Child $candidate) => empty($data['rut']) || $candidate->rut_hmac === null)
+            ->filter(fn (Child $candidate) => ChildDocument::fromInput($data) === null || $candidate->rut_hmac === null)
             ->collect();
     }
 
@@ -106,6 +107,7 @@ class MunicipalRegistrationReview
                 'campaign_registration_id' => $entry->id, 'actor_id' => $actor->id,
                 'municipal_registration_match_id' => $match?->id, 'decision' => $decision, 'reason' => $reason, 'decided_at' => now(),
             ]);
+            $this->audit->record('municipal_review.decided', $actor, $entry, ['registration_id' => $entry->id, 'decision' => $decision]);
         }, attempts: 3);
     }
 

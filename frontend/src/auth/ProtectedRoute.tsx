@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from './useAuth'
+import { ChangePasswordPage } from './ChangePasswordPage'
 
 export function ProtectedRoute() {
   const { user, loading } = useAuth()
@@ -11,6 +12,10 @@ export function ProtectedRoute() {
 
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
+  }
+
+  if (user.must_change_password) {
+    return <ChangePasswordPage />
   }
 
   return <Outlet />

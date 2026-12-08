@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ComponentType } from 'react'
 import { BrowserRouter, Link, NavLink, Navigate, Outlet, Route, Routes } from 'react-router-dom'
-import { Boxes, CalendarDays, ClipboardList, FileBarChart2, Gift, House, Landmark, ListChecks, LogOut, MapPin, Menu, Truck, UsersRound } from 'lucide-react'
+import { Boxes, CalendarDays, ClipboardList, FileBarChart2, Gift, House, Landmark, ListChecks, LogOut, MapPin, Menu, ScrollText, ShieldCheck, Truck, UsersRound } from 'lucide-react'
 import { AuthProvider } from './auth/AuthContext'
 import { useAuth } from './auth/useAuth'
 import { LoginPage } from './auth/LoginPage'
@@ -18,6 +18,8 @@ function page<T>(load: () => Promise<T>, name: keyof T) {
 const HomeDashboard = page(() => import('./reporting/HomeDashboard'), 'HomeDashboard')
 const ReportsHub = page(() => import('./reporting/ReportsHub'), 'ReportsHub')
 const AdminUsersPage = page(() => import('./admin/AdminUsersPage'), 'AdminUsersPage')
+const RolesPage = page(() => import('./admin/RolesPage'), 'RolesPage')
+const AuditPage = page(() => import('./admin/AuditPage'), 'AuditPage')
 const CampaignsPage = page(() => import('./campaign/CampaignPages'), 'CampaignsPage')
 const CampaignRegistrationsPage = page(() => import('./campaign/CampaignPages'), 'CampaignRegistrationsPage')
 const LocationsPage = page(() => import('./campaign/CampaignPages'), 'LocationsPage')
@@ -62,6 +64,8 @@ function AppLayout() {
     ] },
     { label: 'Administración', links: [
       { to: '/admin/users', label: 'Usuarios', Icon: UsersRound, show: hasPermission('users.view') },
+      { to: '/admin/roles', label: 'Roles y permisos', Icon: ShieldCheck, show: hasPermission('permissions.manage') },
+      { to: '/admin/audit', label: 'Auditoría', Icon: ScrollText, show: hasPermission('audit.view') },
     ] },
     { label: 'Informes', links: [
       { to: '/reports', label: 'Reportes', Icon: FileBarChart2, show: hasPermission('reports.view') },
@@ -167,10 +171,14 @@ function AppRoutes() {
           <Route path="/statistics" element={<Navigate to="/reports?vista=estadisticas" replace />} />
           <Route path="/planning" element={<Navigate to="/reports?vista=planificacion" replace />} />
           <Route path="/accountability" element={<Navigate to="/reports?vista=rendicion" replace />} />
-          <Route path="/admin/roles" element={<Navigate to="/admin/users" replace />} />
-          <Route path="/admin/audit" element={<Navigate to="/" replace />} />
+          <Route element={<PermissionRoute permission="audit.view" />}>
+            <Route path="/admin/audit" element={<AuditPage />} />
+          </Route>
           <Route element={<PermissionRoute permission="users.view" />}>
             <Route path="/admin/users" element={<AdminUsersPage />} />
+          </Route>
+          <Route element={<PermissionRoute permission="permissions.manage" />}>
+            <Route path="/admin/roles" element={<RolesPage />} />
           </Route>
           <Route element={<PermissionRoute permission="campaigns.view" />}>
             <Route path="/campaigns" element={<CampaignsPage />} />

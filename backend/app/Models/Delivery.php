@@ -15,14 +15,24 @@ class Delivery extends Model
         'campaign_registration_id', 'child_id', 'status', 'recipient_type', 'receiver_guardian_id', 'receiver_guardian_link_id',
         'delivery_authorization_id', 'recipient_name_snapshot', 'delivered_by', 'delivered_at',
         'voided_by', 'void_approved_by', 'voided_at', 'void_reason',
+        'subsidiary_justification', 'representative_name', 'representative_rut_ciphertext', 'representative_rut_hmac',
+        'representative_organization_id', 'representative_signed_at', 'id_scan_format', 'id_scan_sha256', 'id_scanned_at',
     ];
+
+    protected $hidden = ['representative_rut_ciphertext', 'representative_rut_hmac'];
 
     protected function casts(): array
     {
         return [
             'status' => DeliveryStatus::class, 'recipient_type' => DeliveryRecipientType::class,
             'delivered_at' => 'immutable_datetime', 'voided_at' => 'immutable_datetime',
+            'representative_signed_at' => 'immutable_datetime', 'id_scanned_at' => 'immutable_datetime',
         ];
+    }
+
+    public function representativeOrganization(): BelongsTo
+    {
+        return $this->belongsTo(Organization::class, 'representative_organization_id');
     }
 
     public function registration(): BelongsTo

@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { updatedAt, useAutoRefresh } from '../lib/useAutoRefresh'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, responseMessage } from '../lib/api'
 import { useInventoryOptions } from '../inventory/inventoryApi'
@@ -124,7 +125,7 @@ export function MunicipalPlanningPage({ mode = 'planning', embedded = false }: {
   const initial = { ...filters, ...Object.fromEntries([...incoming].filter(([name]) => Object.hasOwn(filters, name))) }
   const [draft, setDraft] = useState<Filters>(initial)
   const [applied, setApplied] = useState<Filters | undefined>(initial.campaign_id ? initial : undefined)
-  const [result, setResult] = useState<{ key: string; data?: Snapshot; error?: string }>()
+  const [result, setResult] = useState<{ key: string; data?: Snapshot; error?: string; at?: Date }>()
   const accountability = mode === 'accountability'
   const endpoint = accountability ? '/api/municipal-accountability' : '/api/municipal-planning'
   const [exportNotice, setExportNotice] = useState('')
@@ -139,14 +140,16 @@ export function MunicipalPlanningPage({ mode = 'planning', embedded = false }: {
   const error = result?.key === key ? result.error : undefined
   const choices = (items: Option[]): [string, string][] => items.map((item) => [String(item.id), item.name])
 
+  // CR-08: las estadísticas se recargan solas cada 30 segundos mientras la pestaña está visible.
+  const tick = useAutoRefresh()
   useEffect(() => {
     if (!key) return
     const abort = new AbortController()
     api.get<{ data: Snapshot }>(endpoint + '?' + key, { signal: abort.signal })
-      .then(({ data }) => { if (!abort.signal.aborted) setResult({ key, data: data.data }) })
-      .catch((error) => { if (!abort.signal.aborted) setResult({ key, error: responseMessage(error) }) })
+      .then(({ data }) => { if (!abort.signal.aborted) setResult({ key, data: data.data, at: new Date() }) })
+      .catch((error) => { if (!abort.signal.aborted) setResult((previous) => previous?.key === key && previous.data ? previous : { key, error: responseMessage(error) }) })
     return () => abort.abort()
-  }, [endpoint, key])
+  }, [endpoint, key, tick])
 
   function change(name: keyof Filters, value: string) {
     setDraft((previous) => {
@@ -212,6 +215,7 @@ export function MunicipalPlanningPage({ mode = 'planning', embedded = false }: {
       {embedded ? <h2 className="h4 mb-0">{title}</h2> : <h1 className="h2 mb-0">{title}</h1>}
       <button className="btn btn-success" disabled={!data || exporting} onClick={() => void download()}>{exporting ? 'Generando Excel…' : accountability ? 'Exportar rendición Excel' : 'Exportar planificación Excel'}</button>
     </div>
+    {data && result?.at && <p className="small text-secondary" role="status">{updatedAt(result.at)}</p>}
     <form className="card card-body shadow-sm border-0 mb-3" onSubmit={apply}>
       <div className="row g-2 align-items-end">
         <div className="col-6 col-md-3">{select('Año', 'year', [...new Set(catalog.map((item) => item.year).filter(Boolean))].map((year) => [String(year), String(year)]))}</div>

@@ -128,7 +128,8 @@ class PersonalDataAndAuditIntegrationTest extends TestCase
         $this->assertSame(['approved_by' => 999], $log->metadata);
 
         $this->loginAs($this->administrator);
-        $response = $this->getJson('/api/audit-logs')->assertOk();
+        // El inicio de sesión también queda auditado; se filtra el evento que se está comprobando.
+        $response = $this->getJson('/api/audit-logs?event=delivery.voided')->assertOk();
         $response->assertJsonPath('data.0.metadata.approved_by', 999)
             ->assertJsonMissingPath('data.0.metadata.reason')
             ->assertJsonMissingPath('data.0.metadata.rut')

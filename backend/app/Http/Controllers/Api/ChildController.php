@@ -40,8 +40,12 @@ class ChildController extends Controller
     public function potentialDuplicates(Request $request, ChildRegistrationService $children): JsonResponse
     {
         $matches = $children->potentialDuplicates($request->user(), $request->all());
+        $campaignId = $request->validate(['campaign_id' => ['nullable', 'integer', 'min:1']])['campaign_id'] ?? null;
 
         return response()->json(['data' => $matches->map(fn (Child $child): array => [
+            // CR-05: advierte si el menor ya tiene una inscripción vigente en la campaña elegida.
+            'registered_in_campaign' => $campaignId !== null && $child->campaignRegistrations()
+                ->where('campaign_id', $campaignId)->where('status', '<>', 'anulado')->exists(),
             'id' => $child->id,
             'first_name' => $child->first_name,
             'last_name' => $child->last_name,

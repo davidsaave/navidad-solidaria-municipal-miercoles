@@ -14,6 +14,7 @@ class CampaignRegistration extends Model
     protected $fillable = [
         'campaign_id', 'child_id', 'delivery_point_id', 'organization_id', 'sequence_number', 'code', 'status',
         'registered_at', 'cancelled_at', 'cancellation_reason', 'created_by', 'age_reference_on', 'validation_status',
+        'duplicate_justification',
     ];
 
     protected function casts(): array

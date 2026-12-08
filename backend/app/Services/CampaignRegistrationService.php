@@ -20,11 +20,15 @@ class CampaignRegistrationService
 {
     public function __construct(private readonly ActivityLogger $activityLogger) {}
 
-    public function register(User $actor, Campaign $campaign, Child $child, DeliveryPoint $deliveryPoint, bool $portal = false, ?Organization $organization = null): CampaignRegistration
+    /**
+     * @param  string|null  $duplicateJustification  CR-05: la inscripción de un menor ya registrado queda
+     *                                               "observada" con su justificación hasta la revisión municipal.
+     */
+    public function register(User $actor, Campaign $campaign, Child $child, DeliveryPoint $deliveryPoint, bool $portal = false, ?Organization $organization = null, ?string $duplicateJustification = null, int $candidateCount = 0): CampaignRegistration
     {
         $this->assertPermission($actor, $portal ? 'campaign_registrations.create' : 'children.create');
 
-        return DB::transaction(function () use ($actor, $campaign, $child, $deliveryPoint, $portal, $organization): CampaignRegistration {
+        return DB::transaction(function () use ($actor, $campaign, $child, $deliveryPoint, $portal, $organization, $duplicateJustification, $candidateCount): CampaignRegistration {
             MunicipalRegistrationReview::lock();
             $campaign = Campaign::query()->lockForUpdate()->findOrFail($campaign->getKey());
 
@@ -88,7 +92,8 @@ class CampaignRegistrationService
                 'status' => RegistrationStatus::Registered,
                 'registered_at' => now(),
                 'age_reference_on' => $ageDate->toDateString(),
-                'validation_status' => 'pending',
+                'validation_status' => $duplicateJustification === null ? 'pending' : 'observed',
+                'duplicate_justification' => $duplicateJustification,
                 'created_by' => $actor->getKey(),
             ]);
 
@@ -97,6 +102,11 @@ class CampaignRegistrationService
                 'child_id' => $child->id,
                 'delivery_point_id' => $deliveryPoint->id,
             ]);
+            if ($duplicateJustification !== null) {
+                $this->activityLogger->record('campaign_registration.duplicate_justified', $actor, $registration, [
+                    'candidate_count' => $candidateCount,
+                ]);
+            }
 
             return $registration;
         }, attempts: 3);

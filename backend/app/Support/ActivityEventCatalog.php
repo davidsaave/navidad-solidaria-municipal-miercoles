@@ -14,6 +14,7 @@ final class ActivityEventCatalog
         'auth.login_succeeded' => [],
         'auth.logout' => [],
         'auth.password_reset' => [],
+        'auth.password_changed' => [],
         'user.created' => ['roles' => 'string_list', 'active' => 'bool'],
         'user.activation_review_released' => ['approval_id' => 'int'],
         'user.updated' => ['fields' => 'user_fields'],
@@ -26,6 +27,9 @@ final class ActivityEventCatalog
         'user.roles_changed' => ['from' => 'string_list', 'to' => 'string_list'],
         'user.registration_permissions_changed' => ['from' => 'string_list', 'to' => 'string_list'],
         'role.permissions_changed' => ['permissions' => 'string_list'],
+        'role.created' => ['name' => 'role_name', 'permissions' => 'string_list'],
+        'role.renamed' => ['from' => 'role_name', 'name' => 'role_name'],
+        'role.deleted' => ['name' => 'role_name'],
         'child.created' => ['rut_provided' => 'bool', 'duplicate_review_required' => 'bool'],
         'child.duplicate_review_required' => ['candidate_count' => 'int'],
         'child.rut_recorded' => [],
@@ -56,13 +60,16 @@ final class ActivityEventCatalog
         'child.guardian_link_ended' => ['guardian_id' => 'int'],
         'campaign_registration.created' => ['campaign_id' => 'int', 'child_id' => 'int', 'delivery_point_id' => 'int'],
         'campaign_registration.cancelled' => [],
+        'campaign_registration.duplicate_justified' => ['candidate_count' => 'int'],
+        'municipal_review.decided' => ['registration_id' => 'int', 'decision' => 'municipal_decision'],
         'registration_rejection.requested' => ['registration_id' => 'int'],
         'registration_rejection.approved' => ['registration_id' => 'int'],
         'registration_rejection.denied' => ['registration_id' => 'int'],
         'user.delivery_point_changed' => ['previous_delivery_point_id' => 'int', 'delivery_point_id' => 'int'],
         'inventory.reserved' => ['quantity' => 'int', 'toy_id' => 'int'],
         'inventory.reservation_cancelled' => ['quantity' => 'int'],
-        'delivery.created' => ['registration_id' => 'int', 'item_count' => 'int'],
+        'delivery.created' => ['registration_id' => 'int', 'item_count' => 'int', 'recipient_type' => 'recipient_type', 'id_scan_format' => 'id_scan_format'],
+        'delivery.subsidiary_pickup' => ['registration_id' => 'int', 'organization_id' => 'int'],
         'delivery.voided' => ['approved_by' => 'int'],
         'delivery.authorization_issued' => ['method' => 'authorization_method'],
         'delivery.authorization_documented' => ['method' => 'authorization_method'],
@@ -75,6 +82,7 @@ final class ActivityEventCatalog
         'delivery.evidence_access_denied' => ['operation' => 'evidence_operation'],
         'purchase.receipt_posted' => ['quantity' => 'int', 'purchase_id' => 'int'],
         'planning.exported' => ['row_count' => 'int'],
+        'projection.exported' => ['row_count' => 'int'],
         'report.exported' => ['report' => 'report_name', 'format' => 'report_format', 'row_count' => 'int', 'filters' => 'report_filters', 'result' => 'report_result'],
     ];
 
@@ -93,6 +101,7 @@ final class ActivityEventCatalog
                 'bool' => is_bool($value) ? $value : null,
                 'int' => is_int($value) && $value >= 0 ? $value : null,
                 'string_list' => self::safeStringList($value),
+                'role_name' => is_string($value) && preg_match('/\A[\pL\pN][\pL\pN ._-]{2,59}\z/u', $value) ? $value : null,
                 'user_fields' => self::safeUserFields($value),
                 'renewal_reason' => in_array($value, ['continuity_review', 'assignment_extended', 'expiry_alignment'], true) ? $value : null,
                 'campaign_fields' => self::safeFields($value, ['name', 'description', 'year', 'starts_on', 'ends_on']),
@@ -110,6 +119,9 @@ final class ActivityEventCatalog
                 'report_format' => in_array($value, ['csv', 'xlsx'], true) ? $value : null,
                 'duplicate_decision' => in_array($value, ['no_duplicado', 'duplicado_confirmado'], true) ? $value : null,
                 'authorization_method' => in_array($value, ['codigo_unico', 'presencial'], true) ? $value : null,
+                'recipient_type' => in_array($value, ['apoderado', 'tercero_autorizado', 'retiro_subsidiario'], true) ? $value : null,
+                'municipal_decision' => in_array($value, ['validated', 'observed', 'distinct', 'duplicate'], true) ? $value : null,
+                'id_scan_format' => in_array($value, ['qr', 'pdf417'], true) ? $value : null,
                 'evidence_operation' => in_array($value, ['view', 'download', 'upload'], true) ? $value : null,
                 default => null,
             };
@@ -130,7 +142,8 @@ final class ActivityEventCatalog
 
         $items = [];
         foreach ($value as $item) {
-            if (! is_string($item) || ! preg_match('/^[\pL\pN_.-]{1,100}$/u', $item)) {
+            // Se admiten espacios porque los roles creados desde el panel pueden tenerlos.
+            if (! is_string($item) || ! preg_match('/^[\pL\pN _.-]{1,100}$/u', $item)) {
                 return null;
             }
             $items[] = $item;

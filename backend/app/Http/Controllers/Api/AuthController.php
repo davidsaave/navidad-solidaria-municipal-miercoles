@@ -112,6 +112,7 @@ class AuthController extends Controller
                     'password' => Hash::make($password),
                     'remember_token' => Str::random(60),
                     'session_generation' => (int) $user->session_generation + 1,
+                    'must_change_password' => false,
                 ])->save();
 
                 DB::table('sessions')->where('user_id', $user->getKey())->delete();
@@ -127,5 +128,51 @@ class AuthController extends Controller
         }
 
         return response()->json(['message' => 'La contraseña se restableció correctamente.']);
+    }
+
+    public function changePassword(Request $request, ActivityLogger $activityLogger): JsonResponse
+    {
+        $data = $request->validate([
+            'current_password' => ['required', 'string', 'max:255', 'current_password:web'],
+            'password' => [
+                'bail', 'required', 'string', 'confirmed', 'different:current_password',
+                PasswordRule::min(12)->mixedCase()->numbers()->symbols(),
+                function (string $attribute, string $value, \Closure $fail): void {
+                    if (strlen($value) > 72 || str_contains($value, "\0")) {
+                        $fail('La contraseña admite hasta 72 bytes y no puede incluir caracteres nulos.');
+                    }
+                },
+            ],
+        ], [
+            'current_password.current_password' => 'La contraseña actual no es correcta.',
+            'password.different' => 'La nueva contraseña debe ser distinta de la actual.',
+            'password.confirmed' => 'Las contraseñas no coinciden.',
+        ]);
+
+        $user = DB::transaction(function () use ($request, $data, $activityLogger): User {
+            $user = User::query()->lockForUpdate()->findOrFail($request->user()->getKey());
+            $user->forceFill([
+                'password' => Hash::make($data['password']),
+                'remember_token' => Str::random(60),
+                'session_generation' => (int) $user->session_generation + 1,
+                'must_change_password' => false,
+            ])->save();
+
+            // Se cierran las demás sesiones; la actual sigue válida con la nueva generación.
+            DB::table('sessions')->where('user_id', $user->getKey())
+                ->where('id', '<>', $request->session()->getId())->delete();
+            $activityLogger->record('auth.password_changed', $user, $user);
+
+            return $user;
+        });
+
+        $request->session()->regenerate();
+        $request->session()->put('auth.session_generation', (int) $user->session_generation);
+        Auth::guard('web')->setUser($user);
+
+        return response()->json([
+            'message' => 'La contraseña se actualizó correctamente.',
+            'data' => new AuthenticatedUserResource($user->loadMissing('roles')),
+        ]);
     }
 }

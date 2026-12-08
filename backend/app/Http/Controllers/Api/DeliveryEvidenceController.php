@@ -26,6 +26,13 @@ class DeliveryEvidenceController extends Controller
             'sector' => $registration->deliveryPoint->sector->name,
             'delivery_point' => $registration->deliveryPoint->only(['id', 'name']),
             'delivery_status' => $delivery->status,
+            'id_scan' => $delivery->id_scan_format ? ['format' => $delivery->id_scan_format, 'scanned_at' => $delivery->id_scanned_at] : null,
+            'subsidiary' => $delivery->subsidiary_justification === null ? null : [
+                'justification' => $delivery->subsidiary_justification,
+                'representative_name' => $delivery->representative_name,
+                'organization' => $delivery->representativeOrganization?->name,
+                'signed_at' => $delivery->representative_signed_at,
+            ],
         ]], 200, [
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
