@@ -3,7 +3,7 @@
   "script": {
     "parrafos": [
       "El archivo Base_de_datos.sql, incluido en la carpeta 01_Sistema de la entrega, contiene el DDL y el DML del sistema en un solo script para PostgreSQL 17. El DDL se obtuvo con pg_dump a partir de las migraciones de Laravel y crea 48 tablas con 48 claves primarias, 89 claves foráneas y 69 restricciones CHECK, además de sus secuencias e índices. El esquema emplea identificadores bigint, fechas para vigencias, tipos timestamp para el registro de eventos y restricciones CHECK para los dominios admitidos.",
-      "El DML carga primero los datos base del sistema: el registro de migraciones aplicadas, 4 roles, 37 permisos y su asignación. Luego agrega datos de prueba ficticios: 3 sectores, 3 organizaciones, 3 puntos de entrega con su fecha y horario, 1 campaña abierta, 4 categorías y 4 juguetes, 11 saldos de inventario, 6 niños sin RUT y 6 inscripciones con distintos estados de validación. Los INSERT se ordenan desde las entidades referenciadas hasta las inscripciones, y el contador de códigos queda sincronizado con la última inscripción cargada.",
+      "El DML carga primero los datos base del sistema: el registro de migraciones aplicadas, 5 roles (incluido Supervisor), 38 permisos y su asignación. Luego agrega datos de prueba ficticios: 3 sectores, 3 organizaciones, 3 puntos de entrega con su fecha y horario, 1 campaña abierta, 4 categorías y 4 juguetes, 11 saldos de inventario, 6 niños sin RUT y 6 inscripciones con distintos estados de validación. Los INSERT se ordenan desde las entidades referenciadas hasta las inscripciones, y el contador de códigos queda sincronizado con la última inscripción cargada.",
       "La Figura 12 muestra la ejecución del script con psql en una base vacía del servidor PostgreSQL 17 local. La carga terminó con código de salida 0. Los recuentos posteriores confirmaron las 48 tablas, las 89 claves foráneas y las filas de cada tabla de prueba. Al final se comprobó la integridad: PostgreSQL rechazó un punto de entrega asociado a un sector inexistente (clave foránea) y una campaña con un año fuera del rango admitido (CHECK)."
     ],
     "figura": "Figura 12. Ejecución de Base_de_datos.sql con psql en PostgreSQL 17"
@@ -99,9 +99,9 @@
       "caso": "Regresión de todo el backend",
       "entrada": "Todas las pruebas de backend/tests sobre una base desechable",
       "esperado": "Todas las pruebas aprobadas",
-      "obtenido": "190 pruebas aprobadas, 2.662 aserciones, en 1 min 31 s",
+      "obtenido": "197 pruebas aprobadas, 2.706 aserciones, en 1 min 31 s",
       "evidencia": "Figura 34",
-      "detalle": "Herramienta: PHPUnit. Caso: regresión completa después de los cambios finales. Entrada: todas las pruebas de backend/tests, incluidas las de reportes con 13.500 inscripciones sintéticas, sobre una base PostgreSQL desechable. Resultado esperado: todas las pruebas aprobadas. Resultado obtenido: 190 pruebas aprobadas, 2.662 aserciones, en 1 min 31 s.",
+      "detalle": "Herramienta: PHPUnit. Caso: regresión completa después de los cambios finales. Entrada: todas las pruebas de backend/tests, incluidas las de reportes con 13.500 inscripciones sintéticas, sobre una base PostgreSQL desechable. Resultado esperado: todas las pruebas aprobadas. Resultado obtenido: 197 pruebas aprobadas, 2.706 aserciones, en 1 min 31 s.",
       "figura": "Figura 34. P7 · Batería completa de pruebas del backend"
     },
     {
@@ -557,7 +557,7 @@
   "reemplazos": [],
   "modelo": {
     "parrafos": [
-      "El modelo de datos de esta sección es físico: describe las tablas tal como existen en PostgreSQL 17, con sus columnas, tipos de datos, llaves primarias (PK), llaves foráneas (FK) y restricciones. Para que el diagrama corresponda exactamente al sistema, no se dibujó a mano. El script Export-Esquema.ps1 aplica las 35 migraciones de Laravel en una base local vacía y lee el catálogo del motor (pg_catalog); luego erd.mjs dibuja los diagramas en notación pata de gallo y Chrome los exporta como imágenes y como PDF (PostgreSQL Global Development Group, s. f.).",
+      "El modelo de datos de esta sección es físico: describe las tablas tal como existen en PostgreSQL 17, con sus columnas, tipos de datos, llaves primarias (PK), llaves foráneas (FK) y restricciones. Para que el diagrama corresponda exactamente al sistema, no se dibujó a mano. El script Export-Esquema.ps1 aplica las 42 migraciones de Laravel en una base local vacía y lee el catálogo del motor (pg_catalog); luego erd.mjs dibuja los diagramas en notación pata de gallo y Chrome los exporta como imágenes y como PDF (PostgreSQL Global Development Group, s. f.).",
       "El esquema tiene 48 tablas, 419 columnas, 48 llaves primarias, 89 llaves foráneas, 54 índices únicos y 69 restricciones CHECK. Las 89 FK forman 86 relaciones distintas, porque tres FK compuestas refuerzan a una FK simple sobre la misma tabla y se dibujan como una sola línea.",
       "La Figura 101 presenta la vista general: las 48 tablas, coloreadas por módulo, y sus relaciones principales. Para que sea legible, omite las referencias de auditoría a users (columnas como created_by o approved_by), que sí aparecen en los diagramas por módulo. De la Figura 102 a la Figura 108 se muestra cada módulo con todas sus columnas: Acceso y seguridad (10 tablas); Territorio, organizaciones y campañas (7); Beneficiarios e inscripciones (7); Catálogo, compras y recepción (7); Existencias y asignación (3); Autorización y entrega (6), e Infraestructura de Laravel (8). Las tablas de otro módulo aparecen con borde punteado y solo con la columna referenciada. El archivo Modelo_de_datos.pdf, en la carpeta 01_Sistema, contiene los mismos diagramas en formato vectorial A3, que se pueden ampliar sin perder nitidez."
     ],
@@ -742,7 +742,7 @@
       "parrafos": [
         "Se construyó una aplicación web completa con React 19 y TypeScript en el frontend, una API REST en Laravel 13 y PostgreSQL 17 como base de datos. El modelo tiene 48 tablas, 89 llaves foráneas y 69 restricciones CHECK, de modo que la propia base rechaza los datos incoherentes aunque fallara una validación de la aplicación.",
         "Cada endpoint verifica el rol, el permiso y el ámbito del usuario (organización o punto de entrega). El RUT, los contactos de los apoderados, los motivos de rechazo y los códigos QR se guardan cifrados, y el RUT se busca mediante un HMAC sin descifrarlo. Las operaciones críticas, como reservar un juguete o registrar una entrega, se ejecutan en transacciones con bloqueos, para que dos usuarios simultáneos no puedan entregar dos veces ni reservar más existencias de las disponibles.",
-        "La calidad se verificó con 190 pruebas automatizadas del backend (2.662 aserciones), ocho pruebas de sistema y un recorrido completo en Chrome con 68 comprobaciones aprobadas. Contra la base remota de Supabase, las pantallas medidas pasaron a responder entre cuatro y seis veces más rápido después de reducir los viajes de red por consulta."
+        "La calidad se verificó con 197 pruebas automatizadas del backend (2.706 aserciones), ocho pruebas de sistema y un recorrido completo en Chrome con 68 comprobaciones aprobadas. Contra la base remota de Supabase, las pantallas medidas pasaron a responder entre cuatro y seis veces más rápido después de reducir los viajes de red por consulta."
       ]
     },
     {
@@ -885,7 +885,7 @@
             "CR-01",
             "Eliminar el autorregistro público.",
             "Cumplido",
-            "No existe ruta ni endpoint de registro. Solo crean cuentas los roles con el permiso users.create (Administrador o Supervisor). Las cuentas con alcance por organización se crean asociadas a su junta de vecinos (DynamicRbacScopeTest)."
+            "No existe ruta ni endpoint de registro. Solo crean cuentas los roles con el permiso users.create (Administrador o Supervisor). Las cuentas con alcance por organización se crean asociadas a su junta de vecinos u organización y no pueden quedar sin ella al cambiar el rol ni al quitar una organización (DynamicRbacScopeTest)."
           ],
           [
             "CR-02",
@@ -897,7 +897,7 @@
             "CR-03",
             "Roles dinámicos (RBAC).",
             "Cumplido",
-            "La autorización usa permisos en lugar de nombres de rol, incluidos los permisos de alcance scope.organization y scope.delivery_point. Desde Roles y permisos se crean roles y se editan sus permisos; un rol para jardines infantiles funciona sin cambiar código (DynamicRbacScopeTest)."
+            "La autorización usa permisos en lugar de nombres de rol, incluidos los permisos de alcance scope.organization y scope.delivery_point. Desde Roles y permisos se crean roles y se editan sus permisos; un rol para jardines infantiles funciona sin cambiar código. La pantalla avisa qué permisos no tendrán efecto por el alcance del rol (DynamicRbacScopeTest)."
           ],
           [
             "CR-04",
@@ -909,13 +909,13 @@
             "CR-05",
             "Duplicidades justificadas.",
             "Cumplido",
-            "Se eliminó el índice único del documento. El sistema advierte la duplicidad, exige una justificación y guarda la inscripción como observada para que la municipalidad la apruebe o rechace. La doble entrega sigue bloqueada (ChildDocumentAndDuplicateTest)."
+            "Se eliminó el índice único del documento. El sistema advierte la duplicidad, exige una justificación y guarda la inscripción como observada para que la municipalidad la apruebe o rechace. La doble entrega sigue bloqueada: dos registros con el mismo documento no pueden declararse distintos y un documento que ya recibió regalo bloquea sus otros registros (ChildDocumentAndDuplicateTest)."
           ],
           [
             "CR-06",
             "Escaneo de cédula QR o PDF417.",
             "Cumplido en código; pendiente prueba con teléfono",
-            "Lector con BarcodeDetector y cámara trasera, ingreso manual de respaldo; se guarda el formato y el SHA-256 del código como evidencia (SubsidiaryPickupAndIdScanTest)."
+            "Lector con la cámara trasera: BarcodeDetector cuando el navegador lee PDF417 y, si no, zxing-wasm servido por la propia aplicación; ingreso manual de respaldo; se guarda el formato y el SHA-256 del código como evidencia (SubsidiaryPickupAndIdScanTest)."
           ],
           [
             "CR-07",
@@ -927,7 +927,7 @@
             "CR-08",
             "Panel analítico y auditoría inmutable.",
             "Cumplido",
-            "Actualización automática cada 30 segundos, página de Auditoría con filtro de operaciones críticas y un disparador de PostgreSQL que impide modificar o borrar activity_logs (AuditTrailTest)."
+            "Actualización automática cada 30 segundos, página de Auditoría con filtro de operaciones críticas y un disparador de PostgreSQL que impide modificar o borrar activity_logs; el modo de mantenimiento solo vale para el dueño de la tabla. Anular entregas exige el permiso propio deliveries.void (AuditTrailTest)."
           ],
           [
             "CR-09",
