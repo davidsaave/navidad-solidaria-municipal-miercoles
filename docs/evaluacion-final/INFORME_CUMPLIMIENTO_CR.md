@@ -18,7 +18,7 @@ Las pruebas se ejecutaron en local, sobre un clúster PostgreSQL 17 desechable (
 | CR-08 | Panel analítico y auditoría inmutable | Cumple | Disparador en la migración `000004` (líneas 14-39); `/audit-logs` en `routes/api.php:83-84`; `useAutoRefresh.ts`; `AuditEvents::CRITICAL`; `AuditTrailTest` |
 | CR-09 | Proyección de futuras compras | Cumple | `MunicipalProjection.php:27-86`; `routes/api.php:45-46`; `ProjectionPage.tsx`; `HistoricalCampaignSeeder.php`; `MunicipalProjectionTest` |
 
-Resultado de las pruebas: **PHPUnit 197 aprobadas, 0 fallidas (2.706 aserciones)** tras las correcciones de la auditoría (sección 2.1) y **E2E 68 comprobaciones aprobadas, 0 fallidas** (corrida anterior, commit `9d0c689`). Detalle en la sección 5.
+Resultado de las pruebas: **PHPUnit 197 aprobadas, 0 fallidas (2.706 aserciones)** tras las correcciones de la auditoría (sección 2.1) y **E2E 68 comprobaciones aprobadas, 0 fallidas** (corrida del 8-dic sobre `cc36855`, con las correcciones). Detalle en la sección 5.
 
 ## 2. Detalle por CR
 
@@ -63,7 +63,7 @@ Excepciones declaradas: se conserva `RoleNames::ADMINISTRATOR` para impedir quit
 | --- | --- | --- | --- | --- |
 | Selector RUT o IPE | Cumple | `frontend/src/campaign/ChildDocumentFields.tsx`, `childDocument.ts`, `RegistrationPortal.tsx`, `CampaignPages.tsx` | `ChildDocumentAndDuplicateTest::test_child_can_be_identified_with_rut_or_ipe_and_each_document_is_validated` (aprobada) | **Inscripciones**: elegir IPE o RUT en el documento del niño. |
 | Validación matemática del RUT | Cumple | `backend/app/Support/ChildDocument.php` y `RutProtectionService.php` | Misma prueba | Un RUT con dígito verificador incorrecto se rechaza. |
-| Validación alfanumérica del IPE | Cumple | `ChildDocument.php` (`rules`, línea 25) | Misma prueba | Un IPE con símbolos se rechaza. |
+| Validación alfanumérica del IPE | Cumple | `RutProtectionService.php` (`canonicalizeIpe`: de 5 a 20 letras o números, con al menos un número); `ChildDocument.php` limita el largo a 20 | Misma prueba | Un IPE con símbolos se rechaza. |
 | Base de datos, búsquedas, formularios, reportes y exportaciones | Cumple | Migración `000002` (`children.document_type`, HMAC con prefijo por tipo); búsqueda `child_rut`/`child_ipe` (`CampaignRegistrationController.php:296-310`); columna **Tipo de documento** en el reporte y la exportación de inscripciones (`CampaignReporting.php:42`, sin exponer el número); advertencia de identidad en la rendición (`MunicipalAccountability.php:42`) | `ReportingTest` (columnas del reporte), `ChildDocumentAndDuplicateTest` (aprobadas) | **Consultar postulación** por IPE; **Reportes > Reportes y exportación > Inscripciones**: columna Tipo de documento. |
 
 Migraciones: `2026_12_08_000002_add_child_documents_and_duplicate_justification.php`.
@@ -159,7 +159,7 @@ Se ajustaron dos pruebas anteriores que dejaban una cuenta territorial sin organ
 ## 4. Despliegue y repositorio
 
 - **Render:** no hay un servicio desplegado. El repositorio solo contiene la plantilla `deploy/produccion.env.example` con una URL de ejemplo. No hay CLI de Render en el equipo, y el despliegue requiere crear el servicio en el panel con la autorización del equipo. **No hay URL pública, fecha de despliegue ni verificación en producción.**
-- **Supabase:** no se aplicó ninguna migración. El rol de la aplicación (`nsm_academica_runtime`) no puede alterar tablas y la contraseña del dueño (`postgres`) no está en la bóveda. Se prepararon dos scripts para ejecutarlos en orden en el SQL Editor del panel:
+- **Supabase:** no se aplicó ninguna migración. El rol de la aplicación (`nsm_academica_runtime`) no puede alterar tablas y la contraseña del dueño (`postgres`) no está en la bóveda. Se prepararon tres scripts para ejecutarlos en orden en el SQL Editor del panel:
   1. `deploy/supabase-migraciones-cr01-cr09.sql` (migraciones `000001` a `000004`).
   2. `deploy/supabase-migraciones-cr03-cr07-complemento.sql` (migraciones `000005` y `000006`).
   3. `deploy/supabase-migraciones-anulaciones-auditoria.sql` (migración `000007`: permiso `deliveries.void` y auditoría endurecida). Este script no se probó en una copia del estado de Supabase; su SQL es el mismo de la migración, que sí pasó las pruebas.
@@ -172,7 +172,7 @@ Se ajustaron dos pruebas anteriores que dejaban una cuenta territorial sin organ
 | Batería | Comando | Resultado observado (8-dic-2026) |
 | --- | --- | --- |
 | PHPUnit (backend) | `scripts/test/Run-DisposableTests.ps1` | **197 aprobadas, 0 fallidas, 2.706 aserciones** (8-dic, tras las correcciones de la auditoría) |
-| E2E (Chrome, escritorio y móvil) | `scripts/test/Run-E2E.ps1` | **68 aprobadas, 0 fallidas** |
+| E2E (Chrome, escritorio y móvil) | `scripts/test/Run-E2E.ps1` | **68 aprobadas, 0 fallidas** (8-dic, sobre `cc36855`) |
 | Estilo PHP | `php vendor/bin/pint --test` | Correcto |
 | Tipos y lint del frontend | `npx tsc -b`, `npx oxlint` | Sin errores |
 | SQL para Supabase | Prueba local de ambos scripts | Código 0; esquema equivalente |
@@ -182,10 +182,10 @@ Pruebas nuevas o ampliadas en esta etapa: `DynamicRbacScopeTest` (5 pruebas), `A
 ## 6. Pendientes y riesgos
 
 1. **Despliegue en Render y verificación en producción:** no realizados (sección 4).
-2. **Migraciones en Supabase:** hay que ejecutar los dos scripts en el SQL Editor con el rol `postgres` y después reiniciar el backend o ejecutar `php artisan permission:cache-reset`.
-3. **Push:** las correcciones de la sección 2.1 deben subirse a GitHub.
+2. **Migraciones en Supabase:** hay que ejecutar los tres scripts, en orden, en el SQL Editor con el rol `postgres` y después reiniciar el backend o ejecutar `php artisan permission:cache-reset`.
+3. **Push:** hecho. Las correcciones de la sección 2.1 están en `master` y en GitHub (`cc36855`).
 4. **CR-06 en un teléfono real:** falta la prueba física por HTTPS. Desde la incorporación de `zxing-wasm`, el PDF417 también se lee en iPhone.
 5. **Datos históricos de CR-09:** son sintéticos. Para una licitación real hay que cargar las campañas reales de años anteriores.
-6. **Prueba de volumen** `ReportingTest::test_detailed_xlsx_exports_all_volume_boundaries_in_stable_order`: el 8-dic, al agregar el Supervisor y zxing-wasm, falló tres veces seguidas por tiempo límite de consulta (60 s), incluso con la CPU al 3 % y también sin esos cambios. Es un problema previo de la prueba o del clúster desechable; las otras 189 pruebas aprueban.
+6. **Prueba de volumen** `ReportingTest::test_detailed_xlsx_exports_all_volume_boundaries_in_stable_order`: roza el límite de 60 s por consulta. El 8-dic falló algunas veces por tiempo límite, también sin los cambios de ese día, y aprobó en las corridas posteriores, incluida la final de 197 pruebas. Depende de la carga del equipo: si falla, repetirla con el equipo libre antes de concluir que hay un error.
 7. **Riesgo de seguridad conocido:** la `APP_KEY` académica (bóveda DPAPI) quedó pendiente de rotación después de la defensa, por decisión del equipo.
 8. **ZIP de entrega:** `Navidad-Solidaria-Municipal.zip` se genera desde un commit, así que hay que regenerarlo después del commit final, junto con `EntregaFinal_Saavedra_Castro_TIHI43.zip`, y subirlo al AAI.

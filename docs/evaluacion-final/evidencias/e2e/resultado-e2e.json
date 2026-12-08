@@ -1,10 +1,10 @@
 {
-  "started_at": "2026-12-08T10:42:21.409Z",
+  "started_at": "2026-12-08T18:31:05.926Z",
   "checks": [
     {
       "name": "Administrador inicia sesión",
       "ok": true,
-      "detail": "1231 ms"
+      "detail": "3192 ms"
     },
     {
       "name": "Menú del Administrador agrupado según lo solicitado",
@@ -219,17 +219,17 @@
     {
       "name": "Administrador crea Encargado con organización",
       "ok": true,
-      "detail": "Usuario Encargada Demostración creado y habilitado. Al iniciar sesión con el correo encargada.mxekm4ra@example.test deberá cambiar la contraseña inicial."
+      "detail": "Usuario Encargada Demostración creado y habilitado. Al iniciar sesión con el correo encargada.mxf1d29i@example.test deberá cambiar la contraseña inicial."
     },
     {
       "name": "Administrador crea Entregador con punto",
       "ok": true,
-      "detail": "Usuario Entregador Demostración creado y habilitado. Al iniciar sesión con el correo entregador.mxekm4ra@example.test deberá cambiar la contraseña inicial."
+      "detail": "Usuario Entregador Demostración creado y habilitado. Al iniciar sesión con el correo entregador.mxf1d29i@example.test deberá cambiar la contraseña inicial."
     },
     {
       "name": "Administrador crea otro Administrador",
       "ok": true,
-      "detail": "Usuario Administradora Demostración creado y habilitado. Al iniciar sesión con el correo administradora.mxekm4ra@example.test deberá cambiar la contraseña inicial."
+      "detail": "Usuario Administradora Demostración creado y habilitado. Al iniciar sesión con el correo administradora.mxf1d29i@example.test deberá cambiar la contraseña inicial."
     },
     {
       "name": "Usuarios creados persisten y aparecen activos",
@@ -252,14 +252,14 @@
       "detail": ""
     },
     {
-      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (encargada.mxekm4ra@example.test)",
+      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (encargada.mxf1d29i@example.test)",
       "ok": true,
       "detail": ""
     },
     {
       "name": "Encargado nuevo inicia sesión sin aprobación adicional",
       "ok": true,
-      "detail": "432 ms"
+      "detail": "433 ms"
     },
     {
       "name": "Encargado nuevo cambia la contraseña inicial antes de continuar",
@@ -282,14 +282,14 @@
       "detail": ""
     },
     {
-      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (entregador.mxekm4ra@example.test)",
+      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (entregador.mxf1d29i@example.test)",
       "ok": true,
       "detail": ""
     },
     {
       "name": "Entregador nuevo inicia sesión",
       "ok": true,
-      "detail": "434 ms"
+      "detail": "436 ms"
     },
     {
       "name": "Entregador no administra usuarios",
@@ -327,7 +327,7 @@
       "detail": ""
     },
     {
-      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (administradora.mxekm4ra@example.test)",
+      "name": "Cuenta nueva bloqueada hasta cambiar la contraseña (administradora.mxf1d29i@example.test)",
       "ok": true,
       "detail": ""
     },
@@ -346,97 +346,97 @@
     {
       "page": "Inicio de sesión del Administrador",
       "path": "/login",
-      "ms": 1231
+      "ms": 3192
     },
     {
       "page": "Inicio",
       "path": "/",
-      "ms": 840
+      "ms": 828
     },
     {
       "page": "Campañas",
       "path": "/campaigns",
-      "ms": 602
+      "ms": 615
     },
     {
       "page": "Territorios y puntos",
       "path": "/locations",
-      "ms": 718
+      "ms": 824
     },
     {
       "page": "Organizaciones",
       "path": "/organizations",
-      "ms": 722
+      "ms": 726
     },
     {
       "page": "Inscripciones",
       "path": "/registrations",
-      "ms": 721
+      "ms": 711
     },
     {
       "page": "Validación municipal",
       "path": "/admin/validacion",
-      "ms": 1154
+      "ms": 1147
     },
     {
       "page": "Solicitudes",
       "path": "/admin/solicitudes-rechazo",
-      "ms": 407
+      "ms": 388
     },
     {
       "page": "Abastecimiento",
       "path": "/toys",
-      "ms": 610
+      "ms": 599
     },
     {
       "page": "Asignaciones",
       "path": "/toy-assignments",
-      "ms": 613
+      "ms": 611
     },
     {
       "page": "Entregas",
       "path": "/deliveries",
-      "ms": 727
+      "ms": 920
     },
     {
       "page": "Usuarios",
       "path": "/admin/users",
-      "ms": 608
+      "ms": 820
     },
     {
       "page": "Roles y permisos",
       "path": "/admin/roles",
-      "ms": 607
+      "ms": 599
     },
     {
       "page": "Auditoría",
       "path": "/admin/audit",
-      "ms": 722
+      "ms": 714
     },
     {
       "page": "Reportes · Estadísticas",
       "path": "/reports?vista=estadisticas",
-      "ms": 498
+      "ms": 501
     },
     {
       "page": "Reportes · Planificación",
       "path": "/reports?vista=planificacion",
-      "ms": 928
+      "ms": 832
     },
     {
       "page": "Reportes · Rendición",
       "path": "/reports?vista=rendicion",
-      "ms": 951
+      "ms": 827
     },
     {
       "page": "Reportes · Proyección de compras",
       "path": "/reports?vista=proyeccion",
-      "ms": 942
+      "ms": 939
     },
     {
       "page": "Reportes · Exportación",
       "path": "/reports?vista=exportacion",
-      "ms": 1154
+      "ms": 1052
     }
   ],
   "screenshots": [
@@ -587,7 +587,7 @@
     "Regalos entregados 0",
     "Entregas pendientes 0"
   ],
-  "finished_at": "2026-12-08T10:43:19.929Z",
+  "finished_at": "2026-12-08T18:32:10.137Z",
   "passed": 68,
   "failed": 0
 }

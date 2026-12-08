@@ -1,6 +1,6 @@
 ﻿Destino E2E verificado: 127.0.0.1:55432/navidad_solidaria_e2e
-﻿Administrador inicial creado.
-OK    Administrador inicia sesión · 1231 ms
+Administrador inicial creado.
+OK    Administrador inicia sesión · 3192 ms
 OK    Menú del Administrador agrupado según lo solicitado · [{"group":"Resumen","links":["Inicio"]},{"group":"Gestión de campaña","links":["Campañas","Territorios y puntos","Organizaciones","Inscripciones","Validación municipal","Solicitudes"]},{"group":"Inventario","links":["Abastecimiento"]},{"group":"Distribución","links":["Asignaciones","Entregas"]},{"group":"Administración","links":["Usuarios","Roles y permisos","Auditoría"]},{"group":"Informes","links":["Reportes"]}]
 OK    Sin estado vacío durante la carga: Inicio
 OK    Sin desplazamiento horizontal en móvil: Inicio
@@ -43,21 +43,21 @@ OK    Ruta retirada redirige: /dashboard
 OK    Ruta retirada redirige: /statistics
 OK    Ruta retirada redirige: /planning
 OK    Ruta retirada redirige: /accountability
-OK    Administrador crea Encargado con organización · Usuario Encargada Demostración creado y habilitado. Al iniciar sesión con el correo encargada.mxekm4ra@example.test deberá cambiar la contraseña inicial.
-OK    Administrador crea Entregador con punto · Usuario Entregador Demostración creado y habilitado. Al iniciar sesión con el correo entregador.mxekm4ra@example.test deberá cambiar la contraseña inicial.
-OK    Administrador crea otro Administrador · Usuario Administradora Demostración creado y habilitado. Al iniciar sesión con el correo administradora.mxekm4ra@example.test deberá cambiar la contraseña inicial.
+OK    Administrador crea Encargado con organización · Usuario Encargada Demostración creado y habilitado. Al iniciar sesión con el correo encargada.mxf1d29i@example.test deberá cambiar la contraseña inicial.
+OK    Administrador crea Entregador con punto · Usuario Entregador Demostración creado y habilitado. Al iniciar sesión con el correo entregador.mxf1d29i@example.test deberá cambiar la contraseña inicial.
+OK    Administrador crea otro Administrador · Usuario Administradora Demostración creado y habilitado. Al iniciar sesión con el correo administradora.mxf1d29i@example.test deberá cambiar la contraseña inicial.
 OK    Usuarios creados persisten y aparecen activos
 OK    El Administrador no ve acción de estado sobre su propia cuenta
 OK    Cierre de sesión vuelve al inicio de sesión
 OK    Sesión cerrada no accede a la API
-OK    Cuenta nueva bloqueada hasta cambiar la contraseña (encargada.mxekm4ra@example.test)
-OK    Encargado nuevo inicia sesión sin aprobación adicional · 432 ms
+OK    Cuenta nueva bloqueada hasta cambiar la contraseña (encargada.mxf1d29i@example.test)
+OK    Encargado nuevo inicia sesión sin aprobación adicional · 433 ms
 OK    Encargado nuevo cambia la contraseña inicial antes de continuar
 OK    Encargado no administra usuarios
 OK    Encargado no accede al resumen administrativo
 OK    La sesión del Encargado persiste al recargar
-OK    Cuenta nueva bloqueada hasta cambiar la contraseña (entregador.mxekm4ra@example.test)
-OK    Entregador nuevo inicia sesión · 434 ms
+OK    Cuenta nueva bloqueada hasta cambiar la contraseña (entregador.mxf1d29i@example.test)
+OK    Entregador nuevo inicia sesión · 436 ms
 OK    Entregador no administra usuarios
 OK    Entregador no crea campañas
 OK    Administrador vuelve a iniciar sesión
@@ -65,7 +65,7 @@ OK    Administrador desactiva al Entregador
 OK    Cuenta desactivada no puede iniciar sesión
 OK    Administrador reactiva al Entregador
 OK    Cuenta reactivada vuelve a iniciar sesión
-OK    Cuenta nueva bloqueada hasta cambiar la contraseña (administradora.mxekm4ra@example.test)
+OK    Cuenta nueva bloqueada hasta cambiar la contraseña (administradora.mxf1d29i@example.test)
 OK    Segundo Administrador inicia sesión y ve Usuarios
 OK    Sin excepciones de JavaScript en el navegador
 Comprobaciones: 68 aprobadas, 0 fallidas
