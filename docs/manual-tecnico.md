@@ -93,6 +93,6 @@ Migraciones de los CR:
 | Estilo PHP | `php vendor/bin/pint --test` en `backend/` | Correcto |
 | Frontend | `npx tsc -b` y `npx oxlint` en `frontend/` | Sin errores |
 
-Los scripts de `scripts/test/` usan un clúster PostgreSQL local desechable y nunca la base de producción. Las salidas completas están en `docs/evaluacion-final/evidencias/cr/` y el detalle por CR en `docs/evaluacion-final/INFORME_CUMPLIMIENTO_CR.md`.
+Los scripts de `scripts/test/` usan un clúster PostgreSQL local desechable y nunca la base de producción. Las salidas completas están en `docs/evaluacion-final/evidencias/cr/`.
 
 Consulta también el [manual de usuario](manual-usuario.md) y el [plan de mantenimiento](plan-mantenimiento.md).

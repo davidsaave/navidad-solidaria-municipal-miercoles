@@ -6,7 +6,7 @@ Proyecto Integrado (TIHI43) · INACAP Sede Santiago Sur. Integrantes: David Saav
 
 **Producción:** https://navidad-solidaria-municipal.onrender.com (Render, con la base en Supabase).
 
-Incluye los cambios CR-01 a CR-09 del Informe de Control de Cambios de la Municipalidad de San Joaquín. El detalle de su cumplimiento, con archivos y pruebas, está en [docs/evaluacion-final/INFORME_CUMPLIMIENTO_CR.md](docs/evaluacion-final/INFORME_CUMPLIMIENTO_CR.md).
+Incluye los cambios CR-01 a CR-09 del Informe de Control de Cambios de la Municipalidad de San Joaquín.
 
 | Código | Cambio |
 | --- | --- |
@@ -166,8 +166,6 @@ Los scripts de `scripts/test/` usan un clúster PostgreSQL local desechable y nu
 - [Manual de usuario](docs/manual-usuario.md)
 - [Manual técnico](docs/manual-tecnico.md) (arquitectura, seguridad, modelo de datos, despliegue y pruebas)
 - [Plan de mantenimiento](docs/plan-mantenimiento.md)
-- [Cumplimiento de CR-01 a CR-09](docs/evaluacion-final/INFORME_CUMPLIMIENTO_CR.md)
-- [Guion de defensa](docs/evaluacion-final/cierre-final/guion-defensa-cr.md)
 - Modelo de datos y script SQL: `docs/evaluacion-final/cierre-final/` (`Modelo_de_datos.pdf` y `Base_de_datos.sql`)
 
 ## Seguridad

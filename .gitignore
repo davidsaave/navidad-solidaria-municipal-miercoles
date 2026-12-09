@@ -77,13 +77,6 @@ $RECYCLE.BIN/
 *.swp
 *.swo
 
-# Configuración local de asistentes de código
-/.claude/
-/.agents/
-/CLAUDE.md
-/AGENTS.md
-/skills-lock.json
-
 # Material de revisión de etapas anteriores y laboratorio local de pruebas (solo en el equipo)
 docs/evaluacion-final/Revision_E3.8.2/
 docs/evaluacion-final/Revision_E3.8.3/
