@@ -229,6 +229,13 @@ export function PortalWizard() {
     return () => controller.abort()
   }, [age, campaign, organization, point, toyKey])
 
+  // Vuelve a consultar el stock del punto sin perder el juguete elegido, si sigue disponible.
+  const refreshToys = () => {
+    const next = toyReload + 1
+    setToyChoice((choice) => choice?.key === toyKey ? { ...choice, key: [campaign, point, organization, age, next].join('|') } : choice)
+    setToyReload(next)
+  }
+
   if (receipt) return <section>
     <h1 tabIndex={-1} ref={title}>Inscripción registrada correctamente.</h1>
     <div className="card card-body mb-3">
@@ -273,7 +280,11 @@ export function PortalWizard() {
         {campaign && sector && <PointAvailability status="ready" points={availablePoints} campaign={selectedCampaign} />}
         {pickup && <PickupDetails pickup={pickup} />}
         <div className="mb-3">
-          <label className="form-label" htmlFor="portal-registration-toy">Juguete para reservar</label>
+          <div className="d-flex align-items-center justify-content-between gap-2">
+            <label className="form-label" htmlFor="portal-registration-toy">Juguete para reservar</label>
+            <button className="btn btn-link btn-sm p-0 mb-2" type="button" onClick={refreshToys}
+              disabled={!toyKey || !currentToys}>Actualizar</button>
+          </div>
           <select className="form-select form-select-lg" id="portal-registration-toy" aria-describedby="portal-toy-status"
             disabled={!currentToys?.items.length} value={selectedToy?.toy_id ?? ''}
             onChange={(event) => setToyChoice({ key: toyKey, id: event.target.value })}>
@@ -285,7 +296,7 @@ export function PortalWizard() {
           <div className="form-text" id="portal-toy-status" role="status">
             {!toyKey && 'Completa los datos de campaña y entrega para consultar el stock.'}
             {toyKey && !currentToys && 'Consultando stock del punto de entrega…'}
-            {currentToys?.error && <>{currentToys.error} <button className="btn btn-sm btn-link p-0" type="button" onClick={() => setToyReload((value) => value + 1)}>Reintentar</button></>}
+            {currentToys?.error && <>{currentToys.error} <button className="btn btn-sm btn-link p-0" type="button" onClick={refreshToys}>Reintentar</button></>}
             {currentToys && !currentToys.error && (currentToys.items.length
               ? 'Al confirmar la postulación, se reservará una unidad.'
               : 'No hay juguetes compatibles con stock disponible en este punto.')}

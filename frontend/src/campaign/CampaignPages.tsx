@@ -249,6 +249,13 @@ export function CampaignRegistrationsPage() {
     return () => controller.abort()
   }, [age, pointId, toyKey])
 
+  // Vuelve a consultar el stock del punto sin perder el juguete elegido, si sigue disponible.
+  const refreshToys = () => {
+    const next = toyReload + 1
+    setToyChoice((choice) => choice?.key === toyKey ? { ...choice, key: [campaignId, pointId, age, next].join('|') } : choice)
+    setToyReload(next)
+  }
+
   useEffect(() => {
     if (!campaignId || !child.sector_id) return
     const controller = new AbortController()
@@ -352,7 +359,11 @@ export function CampaignRegistrationsPage() {
         {duplicateChoice === 'justified' && <DuplicateJustification id="registration-justification" value={justification} onChange={setJustification} />}
       </div>}
       {canAssign && <div className="mt-4">
-        <label className="form-label" htmlFor="registration-toy">Juguete para reservar</label>
+        <div className="d-flex align-items-center justify-content-between gap-2">
+          <label className="form-label" htmlFor="registration-toy">Juguete para reservar</label>
+          <button className="btn btn-link btn-sm p-0 mb-2" type="button" onClick={refreshToys}
+            disabled={busy || !toyKey || !currentToys}>Actualizar</button>
+        </div>
         <select className="form-select" id="registration-toy" value={toyId}
           onChange={(event) => setToyChoice({ key: toyKey, id: event.target.value })}
           disabled={busy || !currentToys?.items.length} aria-describedby="registration-toy-help">
@@ -364,7 +375,7 @@ export function CampaignRegistrationsPage() {
         <div className="form-text" id="registration-toy-help" role="status">
           {!toyKey && 'Selecciona el punto de entrega e indica una fecha de nacimiento válida.'}
           {toyKey && !currentToys && 'Consultando stock del punto de entrega…'}
-          {currentToys?.error && <>{currentToys.error} <button className="btn btn-link btn-sm p-0" type="button" onClick={() => setToyReload((value) => value + 1)}>Reintentar</button></>}
+          {currentToys?.error && <>{currentToys.error} <button className="btn btn-link btn-sm p-0" type="button" onClick={refreshToys}>Reintentar</button></>}
           {currentToys && !currentToys.error && (currentToys.items.length
             ? 'Al confirmar, se reservará una unidad del juguete seleccionado. La entrega requiere validación municipal.'
             : 'No hay juguetes compatibles con stock disponible en este punto de entrega.')}
